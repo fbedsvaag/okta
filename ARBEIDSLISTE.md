@@ -1116,6 +1116,40 @@ Tegning: `docs/lerret/Oktkort.dc.html`. Samme ark i to moduser, Skåring og logg
 - [x] **32.1 Elever i en klasse uten fag og uten mentor.** «Forhåndsvis» var grå med «Uten fag» valgt, så man fikk ikke lagt inn 2STC uten å være mentor for dem. Rettet; valget heter nå «Uten fag». Parseren leser også «Navn, 2STC» som navn og klasse (før ble «2STC» fornavnet).
 - [x] **32.2 Sveip tilbake er for lett.** En kollega ble tatt ut av klassekartet igjen og igjen. Sveipet må nå være dobbelt så langt (340), gjør ingenting mens noe dras, og er av i Plasser og grupper. ‹ › og ⌘[ ⌘] virker overalt.
 
+## 33. Høyreklikk (27.10) — tegnet
+
+Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra §2 (i dag bare på økt). Én kontekstmeny-komponent i hele appen, tegnet i appen (ikke systemmenyen), slik at den kan vise lys-prikker, fargeprøver og hint.
+
+- [ ] **33.1 Komponenten.** Åpnes ved pekeren, snus ved kanten, esc / klikk utenfor lukker. ↑↓ ↵, → åpner undermeny. Hurtigtasten til høyre på hver linje. Overskrift med navnet når menyen gjelder én ting. Farlige valg nederst i rødt, uten bekreftelsesboks: «Angre»-melding i 8 sekunder. 140 ms inn, ingen sprett. ctrl-klikk gir det samme.
+- [ ] **33.2 Slå av nettleserens meny** (Inspiser, Last inn på nytt) i release. I tekstfelt og editoren vises vår meny med Klipp ut / Kopier / Lim inn / Lim inn som ren tekst.
+- [ ] **33.3 Samme handlinger som ⋯ og ⌘K.** Høyreklikk er aldri eneste vei. Én liste med handlinger per ting, som menyen, ⋯-knappen og ⌘K leser fra.
+- [ ] **33.4 Elev i øktkortet:** Rød 1 · Gul 2 · Grønn 3 · Borte 0 · Notat N · Åpne elevkort ↵ (over, §29) · Legg i Følg opp F.
+- [ ] **33.5 Økt i Økter-lista:** Åpne · Planlegg · Bytt med neste økt ⌥↓ · Flytt innholdet til › (neste økt, neste uke, dato) · Dupliser ⌘D · Avlys økta (datoen står, innholdet skyves) · Kopier «Til elevene» · Slett innholdet.
+- [ ] **33.6 Vurdering:** Før karakterer · Endre frist · Dupliser til et annet fag › · Kopier til Teams · Eksporter tidsplan · Arkiver · Slett.
+- [ ] **33.7 Plass i klassekartet:** Bytt plass med … · Lås plassen (stokk hopper over) · Gjør plassen tom · Farge på gruppa › · Skal sitte med … (§26) · Åpne elevkort.
+- [ ] **33.8 Fag i sidemenyen:** Ny økt · Ny vurdering · Innstillinger for faget (§29.2) · Farge › · Skjul fra sidemenyen · Arkiver faget.
+- [ ] **33.9 Markert tekst i notat** (§29.1): Klipp ut / Kopier / Lim inn / Lim inn som ren tekst · Gjør til › (overskrift, punktliste, sjekkliste, sitat) · Gjør til gjøremål på I dag · Nevn en elev @.
+- [ ] **33.10 Flere valgt** (⇧/⌘-klikk): overskrift «3 elever», bare handlinger som gir mening for alle. Tomt område gir «Ny …» for siden du står på.
+
+## 34. Ønsker 15.11 — ikke tegnet
+
+- [x] **34.1 Slette en planlagt vurdering, tydelig.** Før: en liten grå linje nederst i Planlegg og under Oppsett i føringsarket, og ingen handlinger på radene i oversikten.
+  - Bygget 15.11: «⋯» ytterst i arkhodet på muntlig vurdering, føring og mentorrunde, med «Slett …» i rødt. I Vurderinger og samtaler kommer «⋯» fram på raden når musa er over, og høyreklikk gir samme meny (Åpne · Slett). Appen spør bare når noe følger med, og sier hva: «Tidsplanen med 26 samtaler og 4 resultater forsvinner.» Tidsplanen slettes sammen med vurderingen. Etterpå «Slettet «…»» nederst med Angre (⌘Z). `data/slettvurdering.ts`, `skjermer/Slettmeny.tsx`.
+- [ ] **34.2 Gruppesamtaler i den nye tidsplanen.** Den gamle samtaletrekkeren hadde dem (SPEC §4.10: par, tre og tre … seks og seks, navnene som merkelapper som dras mellom gruppene). De ble ikke med da muntlig vurdering og mentorsamtaler fikk nytt ark (§28–29); STATUS sa «ikke gjort». Ønsket: velg «Enkeltvis · I grupper» og størrelse i Tidsplan-boksen, generer tidspunkt per gruppe, og vis elevene som piller i hver gruppe som kan dras til en annen gruppe. Går det ikke opp, blir de siste gruppene én større. Datalaget finnes (`delIGrupper`, `samlePaTid`: flere samtalerader på samme klokkeslett), så ingen migrering.
+  - Må avklares: gjelder det muntlig vurdering, mentorsamtaler eller begge? Og i Gjennomfør: hele gruppa inne samtidig, med karakter og notat per elev?
+
+## 35. Elevkortet, gjennomgang 15.11
+
+Funnet ved å lese koden mot SPEC §4.5/§7.1, ARBEIDSLISTE 9.11 og lerretet ElevArk.
+
+- [ ] **35.1 Slå sammen to elever** (SPEC §7.1, «Slå sammen med…» i ⋯-menyen i 9.11). Ikke bygget. Det er sikkerhetsnettet for duplikater ved import.
+- [ ] **35.2 «Åpne i Samtaler →»** på en kommende muntlig vurdering tar deg ut av elevkortet til den gamle samtaletrekkeren. Skal åpne vurderingsarket over kortet (§29).
+- [ ] **35.3 Utkast vises som vanlige vurderinger** på elevkortet (§24 dekket Året, Økter, Vurderinger og fagoversikten, ikke elevkortet). Skjul dem eller merk dem «utkast».
+- [ ] **35.4 «Sitter foran»** (31.1) hører til eleven, men kan bare ses og settes i klassekartpanelet. Bør stå i Klassekart-boksen på elevkortet.
+- [ ] **35.5 Mål fra mentorsamtalene** («Til neste gang») vises i mentorarket og Følg opp, men ikke på elevkortet. Avklar om de skal stå under «Åpent for <fornavn>».
+- [ ] **35.6 «Ny møtelogg» (M) og «Nytt notat» (N)** gjør nøyaktig det samme. Enten én linje i menyen, eller M som åpner med «skal følges opp» klar.
+- [ ] **35.7 Flere elever samtidig:** bare Mentorelever og Slett er bygget. Fag og klasse for mange på en gang mangler (bestillingen i `docs/bestilling-masseredigering.md` er ikke tegnet).
+
 ## Ikke nå
 
 Ting som er vurdert og lagt bort med vilje. Står her så de ikke dukker opp

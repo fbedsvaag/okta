@@ -1,11 +1,10 @@
+import { Slettmeny, slettVurderingMedSporsmal } from "../Slettmeny";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import {
   hentOktvalg,
   hentSkalaverdier,
   hentVurderingElever,
   hentVurderingsskalaer,
-  slettVurdering,
   type Oktvalg,
   type Vurdering,
   type VurderingElev,
@@ -265,6 +264,14 @@ export function ForingArk({
         >
           {kopiert ? "Kopiert ✓" : "Kopier til Teams"}
         </button>
+        <Slettmeny
+          tekst="Slett vurderingen…"
+          onSlett={async () => {
+            if (!(await slettVurderingMedSporsmal(v))) return;
+            onLukk();
+            onEndret();
+          }}
+        />
       </header>
 
       {modus === "oppsett" ? (
@@ -286,9 +293,7 @@ export function ForingArk({
             </div>
             <button
               onClick={async () => {
-                if (!(await bekreft(`Slette vurderingen «${v.tittel}»?`)))
-                  return;
-                await slettVurdering(v.id);
+                if (!(await slettVurderingMedSporsmal(v))) return;
                 onLukk();
                 onEndret();
               }}

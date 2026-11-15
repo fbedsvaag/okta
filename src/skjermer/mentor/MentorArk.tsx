@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
+import { Slettmeny, slettRundeMedSporsmal } from "../Slettmeny";
 import {
   hentSamtaledager,
   opprettSamtaledag,
@@ -21,7 +21,6 @@ import {
   settNadd,
   hentMentorklasse,
   slettMal,
-  slettRunde,
   type Elevoversikt,
   type Samtaledetaljer,
   type Samtalemal,
@@ -266,6 +265,13 @@ export function MentorArk({
         >
           {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
         </button>
+        <Slettmeny
+          tekst="Slett runden…"
+          under="Notatene og målene blir stående på elevene"
+          onSlett={async () => {
+            if (await slettRundeMedSporsmal(runde)) onLukk();
+          }}
+        />
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)] gap-[26px] px-6">
@@ -565,14 +571,7 @@ function Planlegg({
       </label>
       <button
         onClick={async () => {
-          if (
-            !(await bekreft(
-              `Slette «${runde.navn}»? Dagene og tidsplanen forsvinner. Notatene og målene blir stående på elevene.`,
-            ))
-          )
-            return;
-          await slettRunde(runde.id);
-          onSlettet();
+          if (await slettRundeMedSporsmal(runde)) onSlettet();
         }}
         className="text-liten text-blekk-svak hover:text-feil"
       >

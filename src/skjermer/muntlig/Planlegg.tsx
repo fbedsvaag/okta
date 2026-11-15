@@ -4,7 +4,6 @@ import {
   hentSamtaledager,
   leggDagIOkt,
   opprettSamtaledag,
-  slettTrekning,
 } from "../../data/samtale";
 import {
   endreOppgavekort,
@@ -20,11 +19,10 @@ import {
 } from "../../data/muntlig";
 import type { Utlagtdag } from "../../data/tidsplan";
 import { nyId } from "../../db";
-import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
+import { slettVurderingMedSporsmal } from "../Slettmeny";
 import {
   hentOktvalg,
   hentVurderingsskalaer,
-  slettVurdering,
   type Oktvalg,
 } from "../../data/vurderinger";
 import type { Skala } from "../../skala";
@@ -157,9 +155,7 @@ function OmVurderingen({
       </div>
       <button
         onClick={async () => {
-          if (!(await bekreft(`Slette vurderingen «${v.tittel}»?`))) return;
-          await slettTrekning(data.dager);
-          await slettVurdering(v.id);
+          if (!(await slettVurderingMedSporsmal(v))) return;
           onLukk();
           onEndret();
         }}

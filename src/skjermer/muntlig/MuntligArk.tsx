@@ -35,6 +35,7 @@ import { Planlegg } from "./Planlegg";
 import { Gjennomfor } from "./Gjennomfor";
 import { Resultater } from "./Resultater";
 import { kopierTidsplan } from "./eksport";
+import { Slettmeny, slettVurderingMedSporsmal } from "../Slettmeny";
 
 export type Modus = "plan" | "gj" | "res";
 
@@ -243,6 +244,15 @@ export function MuntligArk({
         >
           {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
         </button>
+        <Slettmeny
+          tekst="Slett vurderingen…"
+          under={data.harPlan ? "Tidsplanen slettes også" : undefined}
+          onSlett={async () => {
+            if (!(await slettVurderingMedSporsmal(v))) return;
+            onLukk();
+            onEndret();
+          }}
+        />
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] gap-[26px] px-6">

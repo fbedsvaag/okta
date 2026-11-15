@@ -36,7 +36,21 @@ import { iDag } from "./tidsplan/Generator";
 import { oktetikett } from "./Vurderingsfelter";
 import type { FagIAr } from "../data/fag";
 import type { Skala } from "../skala";
-import { Fagfirkant, Felt, Kappet, Knapp } from "../ui/felles";
+import {
+  Fagfirkant,
+  Felt,
+  Kappet,
+  Knapp,
+  Kontekstmeny,
+  Menylinje,
+  Menyskille,
+  Menyvalg,
+} from "../ui/felles";
+import {
+  slettRundeMedSporsmal,
+  slettTrekningMedSporsmal,
+  slettVurderingMedSporsmal,
+} from "./Slettmeny";
 import { Tomside } from "../ui/Tomside";
 import { useArk } from "../ui/Arkstabel";
 import { lyttVurderinger } from "../data/endringer";
@@ -166,6 +180,33 @@ export function Vurderinger({
     if ("vurdering" in r.apner) ark.apneVurdering(r.apner.vurdering);
     else if ("runde" in r.apner) ark.apneRunde(r.apner.runde);
     else onApneTrekning(r.apner.trekning);
+  }
+
+  // Sletting rett fra raden (34.1): vurderingen med tidsplanen, runden,
+  // eller en trekning fra samtaletrekkeren.
+  async function slettRad(r: Oversiktsrad) {
+    if ("vurdering" in r.apner)
+      await slettVurderingMedSporsmal({
+        id: r.apner.vurdering,
+        tittel: r.tittel,
+      });
+    else if ("runde" in r.apner)
+      await slettRundeMedSporsmal({ id: r.apner.runde, navn: r.tittel });
+    else {
+      const hvem = r.apner.trekning;
+      await slettTrekningMedSporsmal(
+        r.tittel,
+        dager.filter(
+          (d) =>
+            !d.vurderingId &&
+            !d.samtalerundeId &&
+            (hvem === "mentor"
+              ? d.skolearFagId === null
+              : d.skolearFagId === hvem),
+        ),
+      );
+    }
+    await last();
   }
 
   const typer: [Oversiktstype | "alle", string][] = [
@@ -324,6 +365,7 @@ export function Vurderinger({
                     rad={r}
                     valgt={valgt === r.id}
                     onVelg={() => apne(r)}
+                    onSlett={() => void slettRad(r)}
                     mentorklasse={mentorklasse}
                   />
                 ))}
@@ -544,78 +586,124 @@ function Rad({
   rad: r,
   valgt,
   onVelg,
+  onSlett,
   mentorklasse,
 }: {
   rad: Oversiktsrad;
   valgt: boolean;
   onVelg: () => void;
+  onSlett: () => void;
   mentorklasse: string | null;
 }) {
   const mentor = r.type === "mentor";
   const pst = r.av > 0 ? Math.min(100, Math.round((r.ant / r.av) * 100)) : 0;
+  // «⋯» ved raden og høyreklikk gir samme meny.
+  const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
+  const slettetekst =
+    "vurdering" in r.apner
+      ? "Slett vurderingen…"
+      : "runde" in r.apner
+        ? "Slett runden…"
+        : "Slett planen…";
   return (
-    <button
-      onClick={onVelg}
-      className={`mb-2 grid w-full grid-cols-[30px_minmax(0,1fr)_170px_150px_24px] items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left transition-shadow duration-200 ${
-        mentor ? "bg-flate-svak" : "bg-ark"
-      } ${
-        r.pagar
-          ? "shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_6px_18px_rgba(74,61,125,.1)]"
-          : valgt
-            ? "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-            : "shadow-[inset_0_0_0_1px_var(--color-linje-svak)] hover:shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-      } ${r.utkast ? "opacity-60" : ""}`}
+    <div
+      className="group relative mb-2"
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setMeny({ x: e.clientX, y: e.clientY });
+      }}
     >
-      <Typeikon type={r.type} />
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-center gap-2">
-          <Kappet
-            verdi={r.tittel}
-            klasse="min-w-0 text-[calc(14px*var(--tekst-skala))] font-medium"
-          />
-          {r.utkast && <Utkastmerke />}
+      <button
+        onClick={onVelg}
+        className={`grid w-full grid-cols-[30px_minmax(0,1fr)_170px_150px_24px] items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left transition-shadow duration-200 ${
+          mentor ? "bg-flate-svak" : "bg-ark"
+        } ${
+          r.pagar
+            ? "shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_6px_18px_rgba(74,61,125,.1)]"
+            : valgt
+              ? "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
+              : "shadow-[inset_0_0_0_1px_var(--color-linje-svak)] hover:shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
+        } ${r.utkast ? "opacity-60" : ""}`}
+      >
+        <Typeikon type={r.type} />
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <Kappet
+              verdi={r.tittel}
+              klasse="min-w-0 text-[calc(14px*var(--tekst-skala))] font-medium"
+            />
+            {r.utkast && <Utkastmerke />}
+          </div>
+          <div className="mt-[3px] flex items-center gap-[7px] text-liten text-blekk-svak">
+            {r.fagKode && <Fagfirkant farge={r.farge} />}
+            {mentor && mentorklasse && (
+              <span className="h-2 w-2 shrink-0 rounded-[2px] bg-aksent" />
+            )}
+            <span className="truncate">
+              {(mentor
+                ? mentorklasse
+                  ? [mentorklasse, MENTORORD.samtaler]
+                  : [MENTORORD.gruppe, "ingen karakter"]
+                : [r.fagKode, TYPENAVN[r.type], r.skalaNavn]
+              )
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </div>
         </div>
-        <div className="mt-[3px] flex items-center gap-[7px] text-liten text-blekk-svak">
-          {r.fagKode && <Fagfirkant farge={r.farge} />}
-          {mentor && mentorklasse && (
-            <span className="h-2 w-2 shrink-0 rounded-[2px] bg-aksent" />
-          )}
-          <span className="truncate">
-            {(mentor
-              ? mentorklasse
-                ? [mentorklasse, MENTORORD.samtaler]
-                : [MENTORORD.gruppe, "ingen karakter"]
-              : [r.fagKode, TYPENAVN[r.type], r.skalaNavn]
-            )
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
+        <div className="min-w-0">
+          <div className="truncate text-[calc(13px*var(--tekst-skala))] tabular-nums">
+            {r.dato}
+          </div>
+          <div className="mt-[3px] flex items-center gap-[7px] text-liten text-blekk-svak">
+            {r.pagar && (
+              <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#3f9d49] shadow-[0_0_0_3px_#3f9d4926]" />
+            )}
+            <span className="truncate">{r.info}</span>
+          </div>
         </div>
-      </div>
-      <div className="min-w-0">
-        <div className="truncate text-[calc(13px*var(--tekst-skala))] tabular-nums">
-          {r.dato}
+        <div>
+          <div className="h-[5px] overflow-hidden rounded-[3px] bg-flate">
+            <span
+              className={`block h-full rounded-[3px] ${mentor ? "bg-aksent" : "bg-aksent/70"}`}
+              style={{ width: `${pst}%` }}
+            />
+          </div>
+          <div className="mt-[3px] text-liten tabular-nums text-blekk-svak">
+            {r.av > 0 ? `${r.ant} av ${r.av}` : ""}
+          </div>
         </div>
-        <div className="mt-[3px] flex items-center gap-[7px] text-liten text-blekk-svak">
-          {r.pagar && (
-            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#3f9d49] shadow-[0_0_0_3px_#3f9d4926]" />
-          )}
-          <span className="truncate">{r.info}</span>
-        </div>
-      </div>
-      <div>
-        <div className="h-[5px] overflow-hidden rounded-[3px] bg-flate">
-          <span
-            className={`block h-full rounded-[3px] ${mentor ? "bg-aksent" : "bg-aksent/70"}`}
-            style={{ width: `${pst}%` }}
-          />
-        </div>
-        <div className="mt-[3px] text-liten tabular-nums text-blekk-svak">
-          {r.av > 0 ? `${r.ant} av ${r.av}` : ""}
-        </div>
-      </div>
-      <span className="text-[16px] text-blekk-svakest">›</span>
-    </button>
+        <span
+          className={`text-[16px] text-blekk-svakest group-hover:invisible group-focus-within:invisible ${meny ? "invisible" : ""}`}
+        >
+          ›
+        </span>
+      </button>
+      <button
+        aria-label={`Mer for ${r.tittel}`}
+        aria-expanded={!!meny}
+        onClick={(e) => {
+          const b = e.currentTarget.getBoundingClientRect();
+          setMeny(meny ? null : { x: b.right - 280, y: b.bottom + 6 });
+        }}
+        className={`absolute right-2 top-1/2 grid h-[30px] w-[30px] -translate-y-1/2 place-items-center rounded-full text-blekk-dempet hover:bg-flate focus-visible:opacity-100 group-hover:opacity-100 ${
+          meny ? "bg-flate opacity-100" : "opacity-0"
+        }`}
+      >
+        ⋯
+      </button>
+      {meny && (
+        <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
+          <Menyvalg onKlikk={onVelg}>
+            <Menylinje>Åpne</Menylinje>
+          </Menyvalg>
+          <Menyskille />
+          <Menyvalg farlig onKlikk={onSlett}>
+            <Menylinje>{slettetekst}</Menylinje>
+          </Menyvalg>
+        </Kontekstmeny>
+      )}
+    </div>
   );
 }
 
