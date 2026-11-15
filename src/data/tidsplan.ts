@@ -1,9 +1,13 @@
 import {
+  delIGrupper,
   endreSamtaledag,
+  enhetId,
   hentSamtaler,
   kapasitet,
   lagreTrekning,
   leggUtDagen,
+  medlemmerAv,
+  samlePaTid,
   tiderITrekning,
   tilKlokke,
   tilMin,
@@ -22,6 +26,11 @@ import {
  * økt har øktas start og slutt som ramme: den tar ikke flere enn det er
  * plass til, og resten går til de andre dagene. Får ikke alle plass, står
  * de på den siste dagen, og `forMange` sier fra.
+ *
+ * **Gruppesamtaler (34.2):** rekkefølgen er en liste med plasser. En plass
+ * er en elev-id, eller en gruppe (`enhetId` fra samtaletrekkeren). Alt her
+ * regner på plasser; først når planen skrives, får hver elev sin rad, på
+ * gruppas klokkeslett (SPEC §3.6).
  */
 
 export type Tidsplandag = {
@@ -35,6 +44,7 @@ export type Tidsplandag = {
   til?: string;
 };
 
+/** `elevId` er plassen: en elev, eller en gruppe (se `medlemmerAv`). */
 export type Tidsplanrad = { elevId: string; fra: string; til: string };
 
 export type Utlagtdag = {
@@ -164,11 +174,61 @@ export function flytt<T>(liste: T[], fra: number, til: number): T[] {
   return ut;
 }
 
-/** «14 elever · ferdig 12:58» — eller med flere dager, siste dags slutt. */
+/**
+ * «14 elever · ferdig 12:58» — eller med flere dager, siste dags slutt. Med
+ * grupper: «5 grupper · 14 elever · ferdig 10:25».
+ */
 export function oppsummering(utlagt: Utlagtdag[]): string {
-  const n = utlagt.reduce((s, d) => s + d.rader.length, 0);
+  const plasser = utlagt.flatMap((d) => d.rader.map((r) => r.elevId));
+  const n = plasser.reduce((s, p) => s + medlemmerAv(p).length, 0);
+  const grupper = plasser.filter((p) => medlemmerAv(p).length > 1).length;
   const slutt = [...utlagt].reverse().find((d) => d.slutt)?.slutt;
-  return `${n} ${n === 1 ? "elev" : "elever"}${slutt ? ` · ferdig ${slutt}` : ""}`;
+  return (
+    (grupper > 0 ? `${plasser.length} grupper · ` : "") +
+    `${n} ${n === 1 ? "elev" : "elever"}${slutt ? ` · ferdig ${slutt}` : ""}`
+  );
+}
+
+// ---------------------------------------------------------------- grupper
+
+/** Elevene i rekkefølgen, én og én, uansett hvordan de er gruppert. */
+export function eleveneI(rekke: string[]): string[] {
+  return rekke.flatMap(medlemmerAv);
+}
+
+/**
+ * Deler rekkefølgen i grupper på `storrelse`, i den rekkefølgen elevene
+ * står. Går det ikke opp, blir de siste gruppene én større; ingen står
+ * alene. `storrelse` 1 løser opp gruppene.
+ */
+export function iGrupper(rekke: string[], storrelse: number): string[] {
+  return delIGrupper(eleveneI(rekke), storrelse).map(enhetId);
+}
+
+/**
+ * Flytter én elev til en annen plass (pilla dras over i en annen gruppe),
+ * eller til en egen plass rett etter den eleven kom fra (`til` = null).
+ * En gruppe som blir tom, forsvinner; rekkefølgen ellers står.
+ */
+export function flyttMedlem(
+  rekke: string[],
+  elevId: string,
+  til: string | null,
+): string[] {
+  const fra = rekke.find((p) => medlemmerAv(p).includes(elevId));
+  if (!fra || fra === til) return rekke;
+  if (til === null && medlemmerAv(fra).length === 1) return rekke;
+  if (til !== null && !rekke.includes(til)) return rekke;
+  const ut: string[] = [];
+  for (const p of rekke) {
+    if (p === fra) {
+      const igjen = medlemmerAv(p).filter((id) => id !== elevId);
+      if (igjen.length > 0) ut.push(enhetId(igjen));
+      if (til === null) ut.push(elevId);
+    } else if (p === til) ut.push(enhetId([...medlemmerAv(p), elevId]));
+    else ut.push(p);
+  }
+  return ut;
 }
 
 /** Hvor langt ut i samtalen klokka er, 0–1; null når den ikke pågår. */
@@ -216,17 +276,26 @@ export function rekkefolgeIDagene<T extends { klokkeslett: string }>(
   );
 }
 
+/**
+ * `grupper`: elever på samme klokkeslett samme dag leses som én plass
+ * (muntlig vurdering). Uten den er hver elev sin egen plass, som før.
+ */
 export async function lesTidsplan(
   dager: Samtaledag[],
   elever: { elevId: string; fornavn: string }[],
+  grupper = false,
 ): Promise<Lesttidsplan> {
-  const alle = rekkefolgeIDagene(
-    await Promise.all(dager.map((d) => hentSamtaler(d.id))),
-  );
+  const perDag = await Promise.all(dager.map((d) => hentSamtaler(d.id)));
+  const alle = rekkefolgeIDagene(perDag);
   const tider = tiderITrekning(
     dager.map((d) =>
       alle
         .filter(({ x }) => x.samtaledagId === d.id)
+        // Én gang per klokkeslett: en gruppe er én samtale.
+        .filter(
+          ({ x }, i, l) =>
+            l.findIndex((y) => y.x.klokkeslett === x.klokkeslett) === i,
+        )
         .map(({ x }) => ({
           fra: x.klokkeslett,
           til: tilKlokke(tilMin(x.klokkeslett) + x.varighetMin),
@@ -239,17 +308,34 @@ export async function lesTidsplan(
     if (!f || (!f.motte && x.motte)) samtale.set(x.elevId, x);
   }
   const med = new Set(elever.map((e) => e.elevId));
-  const rekke = [
-    ...new Set(alle.map(({ x }) => x.elevId).filter((id) => med.has(id))),
-  ];
+  // Hver elev står én gang, på den første plassen sin.
+  const sett = new Set<string>();
+  const rekke: string[] = [];
+  for (const dag of perDag)
+    for (const plass of grupper
+      ? samlePaTid(dag)
+      : samlePaTid(dag)
+          .flat()
+          .map((x) => [x])) {
+      const ider = plass
+        .map((x) => x.elevId)
+        .filter((id) => med.has(id) && !sett.has(id));
+      if (ider.length === 0) continue;
+      ider.forEach((id) => sett.add(id));
+      rekke.push(enhetId(ider));
+    }
   for (const e of [...elever].sort((a, b) =>
     a.fornavn.localeCompare(b.fornavn, "nb"),
   ))
-    if (!rekke.includes(e.elevId)) rekke.push(e.elevId);
+    if (!sett.has(e.elevId)) rekke.push(e.elevId);
   return { samtale, rekke, harPlan: alle.length > 0, tider };
 }
 
-/** Skriver rekkefølgen ut på dagene, med samtaletrekkerens lagring. */
+/**
+ * Skriver rekkefølgen ut på dagene, med samtaletrekkerens lagring. En
+ * gruppe blir én rad per elev, på samme klokkeslett og med samme tema;
+ * `tema` spørres om plassen.
+ */
 export async function skrivTidsplan(
   rekke: string[],
   dager: Tidsplandag[],
@@ -260,12 +346,14 @@ export async function skrivTidsplan(
   for (const d of leggUtTidsplan(rekke, dager, min, pause)) {
     await lagreTrekning(
       d.dag.id,
-      d.rader.map((r) => ({
-        elevId: r.elevId,
-        klokkeslett: r.fra,
-        varighetMin: min,
-        tema: tema(r.elevId),
-      })),
+      d.rader.flatMap((r) =>
+        medlemmerAv(r.elevId).map((elevId) => ({
+          elevId,
+          klokkeslett: r.fra,
+          varighetMin: min,
+          tema: tema(r.elevId),
+        })),
+      ),
     );
     // En dag i en økt beholder øktas slutt.
     if (!d.dag.oktId)

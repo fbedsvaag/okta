@@ -390,6 +390,7 @@ CREATE TABLE vurdering (
   type      TEXT,                       -- muntlig | skriftlig | praktisk
   frist     TEXT,
   beskrivelse TEXT,
+  gruppe_storrelse INTEGER NOT NULL DEFAULT 1,  -- muntlig: elever inne samtidig
   opprettet TEXT NOT NULL,
   endret    TEXT NOT NULL,
   slettet   TEXT
@@ -1061,7 +1062,10 @@ som er inne: trukket oppgave og spørsmål, avkrysning eller rubrikk med
 karakterforslag, notat, karakter med tast, «Neste elev ⌘↵») og *Resultater*
 (tabell, utskrift av tilbakemeldinger, karakterlista til Teams). Tidsplanen
 er samtaledager med vurderingens id, lagt ut med samtaletrekkerens kode;
-elevene fordeles jevnt på dagene. Rubrikker kan lagres som maler
+elevene fordeles jevnt på dagene. Samtalene kan holdes **i grupper**
+(ARBEIDSLISTE 34.2): to til seks elever på samme tid, som piller i
+tidsplanen som kan dras mellom gruppene. Under samtalen er hele gruppa
+inne, med felles oppgave og karakter og notat per elev. Rubrikker kan lagres som maler
 (Innstillinger → Skalaer) og følger med i «Hent fra i fjor» og oppsettfila.
 Karakterforslaget er snittet av nivåene lagt på 2–6, bare et forslag.
 

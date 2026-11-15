@@ -1135,8 +1135,13 @@ Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra 
 
 - [x] **34.1 Slette en planlagt vurdering, tydelig.** Før: en liten grå linje nederst i Planlegg og under Oppsett i føringsarket, og ingen handlinger på radene i oversikten.
   - Bygget 15.11: «⋯» ytterst i arkhodet på muntlig vurdering, føring og mentorrunde, med «Slett …» i rødt. I Vurderinger og samtaler kommer «⋯» fram på raden når musa er over, og høyreklikk gir samme meny (Åpne · Slett). Appen spør bare når noe følger med, og sier hva: «Tidsplanen med 26 samtaler og 4 resultater forsvinner.» Tidsplanen slettes sammen med vurderingen. Etterpå «Slettet «…»» nederst med Angre (⌘Z). `data/slettvurdering.ts`, `skjermer/Slettmeny.tsx`.
-- [ ] **34.2 Gruppesamtaler i den nye tidsplanen.** Den gamle samtaletrekkeren hadde dem (SPEC §4.10: par, tre og tre … seks og seks, navnene som merkelapper som dras mellom gruppene). De ble ikke med da muntlig vurdering og mentorsamtaler fikk nytt ark (§28–29); STATUS sa «ikke gjort». Ønsket: velg «Enkeltvis · I grupper» og størrelse i Tidsplan-boksen, generer tidspunkt per gruppe, og vis elevene som piller i hver gruppe som kan dras til en annen gruppe. Går det ikke opp, blir de siste gruppene én større. Datalaget finnes (`delIGrupper`, `samlePaTid`: flere samtalerader på samme klokkeslett), så ingen migrering.
-  - Må avklares: gjelder det muntlig vurdering, mentorsamtaler eller begge? Og i Gjennomfør: hele gruppa inne samtidig, med karakter og notat per elev?
+- [x] **34.2 Gruppesamtaler i muntlig vurdering.** Den gamle samtaletrekkeren hadde dem (SPEC §4.10), men de ble ikke med da muntlig vurdering fikk nytt ark (§28).
+  - Bygget 15.11 (ikke tegnet). Avklart: gjelder muntlig vurdering; hele gruppa er inne samtidig, med karakter og notat per elev.
+  - *Planlegg:* «Samtalene er enkeltvis · i grupper» med − / + for størrelsen (2–6). Trekk rekkefølge, Alfabetisk og Trekk oppgaver virker på gruppene; går det ikke opp, blir de siste gruppene én større. Minuttene gjelder hele gruppa.
+  - *Tidsplanen:* én rad per gruppe med tida og elevene som piller («Tony S.»). ⋮⋮ flytter gruppa til en annen tid. En pille dras over i en annen gruppe (gruppa lyser), eller ned til «Slipp her for en egen plass». En gruppe som blir tom, forsvinner.
+  - *Gjennomfør:* oppgaven og spørsmålene er felles; ett kort per elev med karakter, kriterier/rubrikk (foldet sammen), notat og «Møtte ikke». Tastene 1–6 gjelder eleven som er markert, og markeringen går videre. «Neste gruppe ⌘↵».
+  - Teams-kopien har gruppa på én linje. Mentorsamtalene er som før.
+  - Lagring: flere samtalerader på samme klokkeslett (SPEC §3.6). Størrelsen ligger på vurderingen (`gruppe_storrelse`, migrasjon 041) og følger med i «Hent fra i fjor». `data/tidsplan.ts` (`iGrupper`, `flyttMedlem`), `muntlig/GjennomforGruppe.tsx`.
 
 ## 35. Elevkortet, gjennomgang 15.11
 

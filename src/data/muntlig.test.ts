@@ -235,3 +235,71 @@ describe("tidsplan i økter", () => {
     expect(ut[0].forMange).toBe(0);
   });
 });
+
+describe("gruppesamtaler i basen (34.2)", () => {
+  it("en gruppe skrives på samme klokkeslett og leses som én plass", async () => {
+    base.nullstill();
+    const { opprettSamtaledag, hentSamtaledager, hentSamtaler } =
+      await import("./samtale");
+    const { koblePaFag } = await import("./elever");
+    const ar = await opprettSkolear("2026/27", "2026-08-17", "2027-06-20");
+    const fag = await leggFagIAr(ar, "MFL1", "Markedsføring", null);
+    const [skala] = await base.select<{ id: string }[]>(
+      "SELECT id FROM skala WHERE bruksomrade = 'vurdering' LIMIT 1",
+    );
+    const v = await opprettVurdering(fag, skala.id, "Muntlig", "muntlig", null);
+    const navn = ["Tony", "Carmela", "Meadow", "Anthony", "Janice"];
+    const ider: string[] = [];
+    for (const n of navn) {
+      const id = await opprettElev(n, "Soprano");
+      await koblePaFag(id, fag);
+      ider.push(id);
+    }
+    await opprettSamtaledag(ar, {
+      skolearFagId: fag,
+      vurderingId: v,
+      dato: "2026-10-15",
+      fra: "08:30",
+      til: "08:30",
+      lunsjFra: null,
+      lunsjMin: null,
+    });
+    const dager = await hentSamtaledager(ar);
+    const elever = ider.map((elevId, i) => ({ elevId, fornavn: navn[i] }));
+
+    // Standard er enkeltvis; størrelsen lagres på vurderingen.
+    expect((await m.hentMuntlig(v)).gruppe).toBe(1);
+    await m.settMuntlig(v, { gruppe: 2 });
+    expect((await m.hentMuntlig(v)).gruppe).toBe(2);
+
+    const rekke = t.iGrupper(ider, 2);
+    await t.skrivTidsplan(rekke, dager, 20, 5, (plass) =>
+      plass === rekke[0] ? "Oppgave 1" : "Oppgave 2",
+    );
+    const rader = await hentSamtaler(dager[0].id);
+    expect(rader).toHaveLength(5);
+    expect(new Set(rader.map((r) => r.klokkeslett))).toEqual(
+      new Set(["08:30", "08:55"]),
+    );
+    // Hele gruppa har samme oppgave.
+    expect(
+      rader.filter((r) => r.klokkeslett === "08:55").map((r) => r.tema),
+    ).toEqual(["Oppgave 2", "Oppgave 2", "Oppgave 2"]);
+
+    const lest = await t.lesTidsplan(dager, elever, true);
+    expect(lest.rekke.map((p) => t.eleveneI([p]).sort())).toEqual(
+      rekke.map((p) => t.eleveneI([p]).sort()),
+    );
+    expect(lest.tider).toEqual({ minutter: 20, pause: 5 });
+    // Mentorsamtalene leser som før: én elev per plass.
+    const enkelt = await t.lesTidsplan(dager, elever);
+    expect(enkelt.rekke).toHaveLength(5);
+
+    // En elev dras over i den andre gruppa og lagres.
+    const ny = t.flyttMedlem(lest.rekke, ider[4], lest.rekke[0]);
+    await t.skrivTidsplan(ny, dager, 20, 5, () => null);
+    const igjen = await t.lesTidsplan(dager, elever, true);
+    expect(igjen.rekke.map((p) => t.eleveneI([p]).length)).toEqual([3, 2]);
+    expect(await hentSamtaler(dager[0].id)).toHaveLength(5);
+  });
+});

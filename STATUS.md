@@ -1,13 +1,33 @@
 # Status
 
-Pr. 2026-10-25 (§28–30 bygget; siste utgivelse 0.5). Beskriver hvor appen faktisk står, ikke hva
+Pr. 2026-11-15 (§28–32 bygget, 34 og deler av 35; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
-**881 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
-`tsc --noEmit` er ren. `npm run build` går gjennom. 39 migrasjoner.** Testene kjører på GitHub ved hver push (`tester.yml`, Mac).
+**904 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
+`tsc --noEmit` er ren. `npm run build` går gjennom. 41 migrasjoner.** Testene kjører på GitHub ved hver push (`tester.yml`, Mac).
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Sletting, gruppesamtaler og elevkortet (15.11, ARBEIDSLISTE §34–35)
+
+- **Slett vurdering (34.1):** «⋯» i arkhodet på muntlig, føring og
+  mentorrunde, og «⋯» / høyreklikk på raden i Vurderinger og samtaler.
+  Appen sier hva som følger med, tidsplanen slettes sammen med vurderingen,
+  og «Slettet «…»» har Angre. `data/slettvurdering.ts`, `Slettmeny.tsx`.
+- **Gruppesamtaler i muntlig (34.2):** «enkeltvis · i grupper» i Planlegg,
+  piller i tidsplanen som dras mellom gruppene, og Gjennomfør med ett kort
+  per elev (`GjennomforGruppe.tsx`). Rekkefølgen i tidsplanen er *plasser*:
+  en elev-id, eller en gruppe (`enhetId` fra samtaletrekkeren).
+  Mentorsamtalene leser fortsatt én elev per plass. Migrasjon 041.
+- **Elevkortet (35.2, 35.3):** «Åpne tidsplanen →» åpner vurderingen over
+  kortet; utkast er dempet og merket.
+- Prøvd i systemets WebKit mot en kopi av dummybasen (klikk, taster og dra
+  med syntetiske pekere). Ikke prøvd i selve appen med mus.
+- Ikke gjort: §35.1 (slå sammen elever), 35.4–35.7, og §33 (høyreklikk).
+  Gruppesamtalen viser ikke «Tidligere i faget» per elev.
+- ARBEIDSLISTE har mange åpne bokser i §5–§20 som er bygget; lista er ikke
+  ryddet.
 
 ## §28–29 sammenlignet med tegningene, bilde mot bilde (25.10)
 

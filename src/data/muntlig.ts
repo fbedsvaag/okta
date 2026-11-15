@@ -93,6 +93,8 @@ export type Muntligoppsett = {
   pauseMin: number;
   trekkFlere: boolean;
   trekkNa: boolean;
+  /** elever inne samtidig når tidsplanen lages; 1 = enkeltvis (34.2) */
+  gruppe: number;
   /** minutter og pause er satt på vurderingen (ellers standard) */
   egneTider: boolean;
 };
@@ -110,10 +112,11 @@ export async function hentMuntlig(
     pauseMin: number | null;
     trekkFlere: number;
     trekkNa: number;
+    gruppe: number | null;
   }>(
     `SELECT vurderingsform AS form, rubrikk, samtale_min AS samtaleMin,
             pause_min AS pauseMin, trekk_flere AS trekkFlere,
-            trekk_na AS trekkNa
+            trekk_na AS trekkNa, gruppe_storrelse AS gruppe
        FROM vurdering WHERE id = $1`,
     [vurderingId],
   );
@@ -124,6 +127,7 @@ export async function hentMuntlig(
     pauseMin: r?.pauseMin ?? STANDARD_PAUSE,
     trekkFlere: (r?.trekkFlere ?? 1) === 1,
     trekkNa: (r?.trekkNa ?? 1) === 1,
+    gruppe: Math.max(1, r?.gruppe ?? 1),
     egneTider: r?.samtaleMin != null,
   };
 }
@@ -140,6 +144,8 @@ export async function settMuntlig(
   if (felter.trekkFlere !== undefined)
     ut.trekk_flere = felter.trekkFlere ? 1 : 0;
   if (felter.trekkNa !== undefined) ut.trekk_na = felter.trekkNa ? 1 : 0;
+  if (felter.gruppe !== undefined)
+    ut.gruppe_storrelse = Math.max(1, felter.gruppe);
   await oppdater("vurdering", vurderingId, ut);
   varsleVurderinger();
 }

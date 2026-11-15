@@ -262,6 +262,12 @@ fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/040_plass_foran.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 41,
+            description: "muntlig: gruppesamtaler",
+            sql: include_str!("../migrations/041_gruppesamtaler.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

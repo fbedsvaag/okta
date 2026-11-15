@@ -1,7 +1,9 @@
 import { flytt, type Utlagtdag } from "../../data/tidsplan";
+import { medlemmerAv } from "../../data/samtale";
 import { nyPlass, useDra, type Mal } from "../../ui/dra";
 import { langDato } from "../samtaler/deler";
-import type { ReactNode } from "react";
+import { useState, type PointerEvent as Trykk, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Ticker } from "../../ui/Ticker";
 
 /** Det som står på raden for en elev, utenom tida og navnet. */
@@ -21,10 +23,15 @@ export type Radinfo = {
  * 28.3, 29.6). I Planlegg kan rekkefølgen dras (⋮⋮) med samtaletimeplanens
  * dra-mekanikk, og tidene følger med. Ellers er dra skrudd av, og et klikk
  * velger eleven.
+ *
+ * Med `grupper` (34.2) er hver rad en plass med elevene som piller. Raden
+ * dras som før; en pille dras over i en annen gruppe, eller ned til «egen
+ * plass». Tida står på plassen, så hele gruppa har den samme.
  */
 export function Tidsplanliste({
   utlagt,
   navn,
+  kortnavn,
   min,
   pause,
   kanDra,
@@ -32,16 +39,24 @@ export function Tidsplanliste({
   rad,
   onVelg,
   onFlytt,
+  grupper = false,
+  onFlyttMedlem,
 }: {
   utlagt: Utlagtdag[];
   navn: Map<string, string>;
+  /** «Tony S.», til pillene */
+  kortnavn?: Map<string, string>;
   min: number;
   pause: number;
   kanDra: boolean;
+  /** plassen som er valgt: en elev-id, eller gruppas id */
   valgt: string | null;
   rad: (elevId: string) => Radinfo;
-  onVelg: (elevId: string) => void;
+  onVelg: (plass: string) => void;
   onFlytt: (rekke: string[]) => void;
+  grupper?: boolean;
+  /** eleven flyttes til plassen `til`, eller til en egen plass (null) */
+  onFlyttMedlem?: (elevId: string, til: string | null) => void;
 }) {
   const flat = utlagt.flatMap((d) => d.rader.map((r) => r.elevId));
   const start = (dag: number) =>
@@ -66,6 +81,59 @@ export function Tidsplanliste({
       utlagt[malPlass.gruppe]?.rader[malPlass.nr - 1])
     : undefined;
 
+  // En pille som dras: den følger pekeren, og plassen den er over, lyser.
+  // `over`: plassen, null = egen plass, undefined = ingen steder.
+  const [pille, setPille] = useState<{
+    elevId: string;
+    fra: string;
+    x: number;
+    y: number;
+    over: string | null | undefined;
+  } | null>(null);
+  const kanFlytteMedlem = kanDra && grupper && !!onFlyttMedlem;
+
+  function begynnPille(e: Trykk, elevId: string, fra: string) {
+    if (e.button !== 0 || !kanFlytteMedlem) return;
+    e.preventDefault();
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let aktiv = false;
+    let over: string | null | undefined;
+    const flyttPille = (ev: PointerEvent) => {
+      if (!aktiv) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+        aktiv = true;
+        draget.current = true;
+        document.documentElement.dataset.drar = "";
+        window.getSelection()?.removeAllRanges();
+      }
+      const under = document.elementFromPoint(
+        ev.clientX,
+        ev.clientY,
+      ) as HTMLElement | null;
+      const plass = under?.closest<HTMLElement>("[data-plass]")?.dataset.plass;
+      over = under?.closest("[data-egen-plass]")
+        ? null
+        : plass && plass !== fra
+          ? plass
+          : undefined;
+      setPille({ elevId, fra, x: ev.clientX, y: ev.clientY, over });
+    };
+    const slipp = () => {
+      window.removeEventListener("pointermove", flyttPille);
+      window.removeEventListener("pointerup", slipp);
+      window.removeEventListener("pointercancel", slipp);
+      delete document.documentElement.dataset.drar;
+      setPille(null);
+      if (aktiv && over !== undefined) onFlyttMedlem?.(elevId, over);
+      // Klikket som kommer etter slippet, er ikke et klikk.
+      window.setTimeout(() => (draget.current = false), 0);
+    };
+    window.addEventListener("pointermove", flyttPille);
+    window.addEventListener("pointerup", slipp);
+    window.addEventListener("pointercancel", slipp);
+  }
+
   if (utlagt.length === 0)
     return (
       <p className="mx-1 mt-1 text-liten text-blekk-svak">
@@ -73,6 +141,8 @@ export function Tidsplanliste({
         her.
       </p>
     );
+
+  const visNavn = (id: string) => kortnavn?.get(id) ?? navn.get(id) ?? "?";
 
   return (
     <div>
@@ -89,9 +159,11 @@ export function Tidsplanliste({
             </span>
           </div>
           {d.rader.map((r, ri) => {
-            const info = rad(r.elevId);
+            const medlemmer = medlemmerAv(r.elevId);
+            const info = rad(medlemmer[0]);
             const borte = info.borte;
             const erValgt = valgt === r.elevId;
+            const slippHer = pille?.over === r.elevId;
             // Lunsjen står foran den første samtalen etter den.
             const lunsjHer =
               d.lunsj &&
@@ -104,6 +176,7 @@ export function Tidsplanliste({
                 )}
                 <div
                   ref={reg({ gruppe: di, nr: ri })}
+                  data-plass={r.elevId}
                   onPointerDown={
                     kanDra
                       ? (e) => begynn(e, { gruppe: di, nr: ri })
@@ -113,16 +186,20 @@ export function Tidsplanliste({
                     if (draget.current) return;
                     onVelg(r.elevId);
                   }}
-                  className={`group relative grid h-11 cursor-pointer select-none items-center gap-2.5 rounded-[10px] px-2.5 text-[calc(13.5px*var(--tekst-skala))] transition-[background-color,box-shadow] duration-200 ${
+                  className={`group relative grid cursor-pointer select-none items-center gap-2.5 rounded-[10px] px-2.5 text-[calc(13.5px*var(--tekst-skala))] transition-[background-color,box-shadow] duration-200 ${
+                    grupper ? "min-h-11 py-1.5" : "h-11"
+                  } ${
                     kanDra
                       ? "touch-none grid-cols-[14px_96px_minmax(0,1fr)]"
                       : "grid-cols-[96px_minmax(0,1fr)]"
                   } ${
-                    erValgt
-                      ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(74,61,125,.12)]"
-                      : dra
-                        ? ""
-                        : "hover:bg-flate-svak"
+                    slippHer
+                      ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+                      : erValgt
+                        ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(74,61,125,.12)]"
+                        : dra || pille
+                          ? ""
+                          : "hover:bg-flate-svak"
                   }`}
                 >
                   {kanDra && (
@@ -153,63 +230,144 @@ export function Tidsplanliste({
                       </span>
                     )}
                   </span>
-                  <div
-                    data-dra-innhold={r.elevId}
-                    style={kanDra ? stil({ gruppe: di, nr: ri }) : undefined}
-                    className={`grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(34px,auto)] items-center gap-2.5 ${
-                      erDratt({ gruppe: di, nr: ri })
-                        ? "relative z-20 -my-1.5 -ml-2 rounded-[10px] bg-ark py-1.5 pl-2 shadow-[var(--shadow-ark)]"
-                        : ""
-                    }`}
-                  >
-                    <span
-                      className={`min-w-0 truncate ${
-                        borte
-                          ? "text-blekk-svakest line-through"
-                          : info.fylt
-                            ? "text-blekk-dempet"
-                            : ""
+                  {grupper ? (
+                    <div
+                      data-dra-innhold={r.elevId}
+                      style={kanDra ? stil({ gruppe: di, nr: ri }) : undefined}
+                      className={`min-w-0 ${
+                        erDratt({ gruppe: di, nr: ri })
+                          ? "relative z-20 -my-1.5 -ml-2 rounded-[10px] bg-ark py-1.5 pl-2 shadow-[var(--shadow-ark)]"
+                          : ""
                       }`}
                     >
-                      {navn.get(r.elevId) ?? "?"}
-                      <small className="mt-px block truncate text-[11.5px] text-blekk-svak no-underline">
-                        {info.under}
-                      </small>
-                    </span>
-                    {info.merke === null ? (
-                      <span />
-                    ) : info.fylt && info.merke === "✓" ? (
-                      <span className="inline-grid h-[22px] w-[22px] place-items-center justify-self-center rounded-full bg-aksent text-[11px] text-ark">
-                        ✓
-                      </span>
-                    ) : info.merke === "–" ? (
-                      // Møtte ikke: bare streken, uten rute (tegningen).
-                      <span className="justify-self-center text-[13px] text-blekk-svak">
-                        –
-                      </span>
-                    ) : (
+                      <div className="flex flex-wrap gap-1">
+                        {medlemmer.map((id) => {
+                          const m = rad(id);
+                          return (
+                            <span
+                              key={id}
+                              data-ikke-dra
+                              onPointerDown={(e) =>
+                                begynnPille(e, id, r.elevId)
+                              }
+                              title={navn.get(id)}
+                              className={`inline-flex h-[24px] max-w-full items-center gap-1.5 rounded-full px-2 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)] transition-opacity duration-200 ${
+                                kanFlytteMedlem ? "cursor-grab touch-none" : ""
+                              } ${
+                                pille?.elevId === id
+                                  ? "opacity-30"
+                                  : erValgt
+                                    ? "bg-flate"
+                                    : "bg-ark"
+                              } ${
+                                m.borte
+                                  ? "text-blekk-svakest line-through"
+                                  : m.fylt
+                                    ? "text-blekk-dempet"
+                                    : ""
+                              }`}
+                            >
+                              <span className="truncate">{visNavn(id)}</span>
+                              {m.merke !== null && m.merke !== "–" && (
+                                <b className="font-semibold text-blekk no-underline">
+                                  {m.merke}
+                                </b>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      {info.under && !borte && (
+                        <small className="ml-0.5 mt-1 block truncate text-[11.5px] text-blekk-svak">
+                          {info.under}
+                        </small>
+                      )}
+                    </div>
+                  ) : (
+                    <div
+                      data-dra-innhold={r.elevId}
+                      style={kanDra ? stil({ gruppe: di, nr: ri }) : undefined}
+                      className={`grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(34px,auto)] items-center gap-2.5 ${
+                        erDratt({ gruppe: di, nr: ri })
+                          ? "relative z-20 -my-1.5 -ml-2 rounded-[10px] bg-ark py-1.5 pl-2 shadow-[var(--shadow-ark)]"
+                          : ""
+                      }`}
+                    >
                       <span
-                        className={`inline-grid h-7 min-w-7 place-items-center justify-self-end rounded-lg px-1.5 text-[13px] font-semibold ${
-                          info.fylt
-                            ? "bg-flate"
-                            : "shadow-[inset_0_0_0_1.5px_var(--color-linje)] [border-style:dashed]"
+                        className={`min-w-0 truncate ${
+                          borte
+                            ? "text-blekk-svakest line-through"
+                            : info.fylt
+                              ? "text-blekk-dempet"
+                              : ""
                         }`}
                       >
-                        {info.merke}
+                        {navn.get(r.elevId) ?? "?"}
+                        <small className="mt-px block truncate text-[11.5px] text-blekk-svak no-underline">
+                          {info.under}
+                        </small>
                       </span>
-                    )}
-                  </div>
+                      {info.merke === null ? (
+                        <span />
+                      ) : info.fylt && info.merke === "✓" ? (
+                        <span className="inline-grid h-[22px] w-[22px] place-items-center justify-self-center rounded-full bg-aksent text-[11px] text-ark">
+                          ✓
+                        </span>
+                      ) : info.merke === "–" ? (
+                        // Møtte ikke: bare streken, uten rute (tegningen).
+                        <span className="justify-self-center text-[13px] text-blekk-svak">
+                          –
+                        </span>
+                      ) : (
+                        <span
+                          className={`inline-grid h-7 min-w-7 place-items-center justify-self-end rounded-lg px-1.5 text-[13px] font-semibold ${
+                            info.fylt
+                              ? "bg-flate"
+                              : "shadow-[inset_0_0_0_1.5px_var(--color-linje)] [border-style:dashed]"
+                          }`}
+                        >
+                          {info.merke}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
       ))}
+      {/* Mens en pille dras: slipp her, så får eleven en egen plass. */}
+      {pille && medlemmerAv(pille.fra).length > 1 && (
+        <div
+          data-egen-plass
+          className={`mx-1 mb-2 grid h-11 place-items-center rounded-[10px] border border-dashed text-liten transition-colors duration-200 ${
+            pille.over === null
+              ? "border-aksent bg-valgt text-blekk"
+              : "border-linje-sterk text-blekk-svak"
+          }`}
+        >
+          Slipp her for en egen plass
+        </div>
+      )}
       {kanDra && (
         <p className="mx-1.5 my-3 text-liten text-blekk-svak">
-          Dra i ⋮⋮ for å endre rekkefølgen. Tidene står på plassene.
+          {grupper
+            ? "Dra i ⋮⋮ for å bytte tid. Dra et navn over i en annen gruppe for å flytte eleven."
+            : "Dra i ⋮⋮ for å endre rekkefølgen. Tidene står på plassene."}
         </p>
       )}
+      {pille &&
+        createPortal(
+          <span
+            aria-hidden
+            className="pointer-events-none fixed z-[80] inline-flex h-[26px] items-center rounded-full bg-ark px-3 text-[12.5px] shadow-[var(--shadow-ark)]"
+            style={{ left: pille.x + 10, top: pille.y - 13 }}
+          >
+            {visNavn(pille.elevId)}
+          </span>,
+          document.body,
+        )}
     </div>
   );
 }

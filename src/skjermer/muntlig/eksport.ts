@@ -1,4 +1,4 @@
-import { somMarkdown, somTeamsHtml } from "../../data/samtale";
+import { medlemmerAv, somMarkdown, somTeamsHtml } from "../../data/samtale";
 import type { Utlagtdag } from "../../data/tidsplan";
 import type { Muntligdata } from "./MuntligArk";
 
@@ -28,15 +28,19 @@ export async function kopierTidsplan(data: Muntligdata, utlagt: Utlagtdag[]) {
   const dager = utlagt.map((d) => ({
     dato: d.dag.dato,
     lunsj: d.lunsj,
-    rader: d.rader.map((r) => ({
-      navn: navn.get(r.elevId) ?? "",
-      tema: data.oppsett.trekkNa
-        ? (data.samtale.get(r.elevId)?.tema ?? null)
-        : null,
-      fra: r.fra,
-      til: r.til,
-      motte: data.samtale.get(r.elevId)?.motte !== false,
-    })),
+    // En gruppe står på én linje, med navnene etter hverandre.
+    rader: d.rader.map((r) => {
+      const ider = medlemmerAv(r.elevId);
+      return {
+        navn: ider.map((id) => navn.get(id) ?? "").join(", "),
+        tema: data.oppsett.trekkNa
+          ? (data.samtale.get(ider[0])?.tema ?? null)
+          : null,
+        fra: r.fra,
+        til: r.til,
+        motte: ider.some((id) => data.samtale.get(id)?.motte !== false),
+      };
+    }),
   }));
   const medTema = data.oppsett.trekkNa && data.kort.length > 0;
   await tilUtklipp(somTeamsHtml(dager, medTema), somMarkdown(dager, medTema));

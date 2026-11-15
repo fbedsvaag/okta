@@ -10,6 +10,8 @@ import {
   type Samtaledag,
 } from "../../data/samtale";
 import {
+  eleveneI,
+  iGrupper,
   oppsummering,
   type Tidsplandag,
   type Utlagtdag,
@@ -23,11 +25,16 @@ import type { Oktvalg } from "../../data/vurderinger";
  * mentorsamtalene (29.6): dager, starttid, minutter per elev, pause, lunsj,
  * trukket eller alfabetisk rekkefølge. Alle tider regnes ut på nytt med en
  * gang.
+ *
+ * Med `gruppe` (muntlig, 34.2) kan samtalene holdes i grupper: rekkefølgen
+ * er da plasser, og en plass er en elev eller en gruppe (data/tidsplan.ts).
  */
 
 export type LagrePlan = (
+  /** plassene i rekkefølge: elever, eller grupper */
   rekke: string[],
-  tema: (elevId: string) => string | null,
+  /** oppgaven på plassen */
+  tema: (plass: string) => string | null,
   dager?: Tidsplandag[],
   min?: number,
   pause?: number,
@@ -68,7 +75,13 @@ export function Generator({
   trekk,
   okter,
   tittel,
+  gruppe,
 }: {
+  /**
+   * Gruppesamtaler (muntlig): hvor mange som er inne samtidig, 1 =
+   * enkeltvis. Utelates for mentorsamtaler.
+   */
+  gruppe?: { storrelse: number; sett: (n: number) => Promise<void> };
   /** «Planlegg mentorsamtaler», «Planlegg samtalene» */
   tittel: string;
   kilde: Plankilde;
@@ -102,6 +115,20 @@ export function Generator({
   };
 }) {
   const tp = () => tilTidsplandager(k.dager);
+  const storrelse = gruppe?.storrelse ?? 1;
+  // En ny rekkefølge deles i grupper når samtalene holdes slik.
+  const plasser = (elever: string[]) =>
+    storrelse > 1 ? iGrupper(elever, storrelse) : elever;
+  // Før planen finnes, står elevene én og én: da deles de først.
+  const rekkeNa = () => (k.harPlan ? k.rekke : plasser(eleveneI(k.rekke)));
+
+  async function settGruppe(n: number) {
+    if (!gruppe) return;
+    await gruppe.sett(n);
+    // Elevene blir stående i rekkefølgen sin, og deles på nytt.
+    if (k.harPlan) await lagrePlan(iGrupper(k.rekke, n), k.tema);
+    else await last();
+  }
   const temaNa = (rekke: string[]) => {
     if (!trekk?.na) return k.tema;
     const kart = tildelTema(rekke, trekk.titler);
@@ -118,7 +145,8 @@ export function Generator({
     const ny = { dato, fra, lunsjFra, lunsjMin: lunsjFra ? lunsjMin : null };
     const id = await opprettDag(ny);
     // Første dag: elevene legges ut i rekkefølgen som står, alfabetisk.
-    await lagrePlan(k.rekke, k.harPlan ? k.tema : temaNa(k.rekke), [
+    const rekke = rekkeNa();
+    await lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke), [
       ...tp(),
       { id, ...ny },
     ]);
@@ -138,10 +166,8 @@ export function Generator({
     if (!okter) return;
     const ny = await okter.leggI(oktId);
     if (!ny) return;
-    await lagrePlan(k.rekke, k.harPlan ? k.tema : temaNa(k.rekke), [
-      ...tp(),
-      ny,
-    ]);
+    const rekke = rekkeNa();
+    await lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke), [...tp(), ny]);
   }
 
   async function fjernDag(id: string) {
@@ -192,7 +218,7 @@ export function Generator({
         <button
           disabled={k.dager.length === 0}
           onClick={() => {
-            const rekke = stokk(k.elever.map((e) => e.elevId));
+            const rekke = plasser(stokk(k.elever.map((e) => e.elevId)));
             void lagrePlan(rekke, temaNa(rekke));
           }}
           className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
@@ -205,7 +231,9 @@ export function Generator({
             title={
               trekk.titler.length === 0
                 ? "Legg inn oppgaver under Oppgaver først"
-                : "Hver elev trekker en oppgave. Rekkefølgen står."
+                : storrelse > 1
+                  ? "Hver gruppe trekker en oppgave. Rekkefølgen står."
+                  : "Hver elev trekker en oppgave. Rekkefølgen står."
             }
             onClick={() => {
               const kart = tildelTema(k.rekke, trekk.titler);
@@ -220,9 +248,11 @@ export function Generator({
           disabled={k.dager.length === 0}
           title="Legger elevene ut alfabetisk"
           onClick={() => {
-            const rekke = [...k.elever]
-              .sort((a, b) => a.fornavn.localeCompare(b.fornavn, "nb"))
-              .map((e) => e.elevId);
+            const rekke = plasser(
+              [...k.elever]
+                .sort((a, b) => a.fornavn.localeCompare(b.fornavn, "nb"))
+                .map((e) => e.elevId),
+            );
             void lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke));
           }}
           className="h-[32px] rounded-full bg-aksent px-4 text-[13px] font-medium text-ark hover:bg-aksent-mork disabled:opacity-40"
@@ -349,7 +379,9 @@ export function Generator({
           >
             <div className="flex flex-col gap-2.5 text-[13px]">
               <span className="flex items-center gap-2">
-                <span className="w-16 text-blekk-dempet">Per elev</span>
+                <span className="w-16 text-blekk-dempet">
+                  {storrelse > 1 ? "Per gruppe" : "Per elev"}
+                </span>
                 <Steg
                   verdi={`${k.min} min`}
                   onMinus={() =>
@@ -438,6 +470,34 @@ export function Generator({
           </Klikkbar>
         </div>
 
+        {gruppe && (
+          <div className="col-span-3 -mt-1 flex flex-wrap items-center gap-2.5 border-t border-linje-svak pt-3">
+            <span className="text-liten text-blekk-dempet">Samtalene er</span>
+            <Bryter
+              storrelse="liten"
+              verdi={storrelse > 1 ? "gruppe" : "en"}
+              settVerdi={(x) => void settGruppe(x === "gruppe" ? 2 : 1)}
+              valg={[
+                { id: "en", navn: "enkeltvis" },
+                { id: "gruppe", navn: "i grupper" },
+              ]}
+            />
+            {storrelse > 1 && (
+              <>
+                <Steg
+                  verdi={`${storrelse} per gruppe`}
+                  bred
+                  onMinus={() => void settGruppe(Math.max(2, storrelse - 1))}
+                  onPluss={() => void settGruppe(Math.min(6, storrelse + 1))}
+                />
+                <span className="text-liten text-blekk-svak">
+                  Går det ikke opp, blir de siste gruppene én større. Dra et
+                  navn i tidsplanen for å flytte en elev.
+                </span>
+              </>
+            )}
+          </div>
+        )}
         {trekk && (
           <div className="col-span-3 -mt-1 flex items-center gap-2.5 border-t border-linje-svak pt-3">
             <span className="text-liten text-blekk-dempet">
@@ -478,7 +538,15 @@ export function Generator({
             .filter((d) => d.forMange > 0)
             .map(
               (d) =>
-                `${d.forMange} ${d.forMange === 1 ? "elev går" : "elever går"} over økta ${oktdato(d.dag.dato)} (slutter ${d.dag.til})`,
+                `${d.forMange} ${
+                  storrelse > 1
+                    ? d.forMange === 1
+                      ? "gruppe går"
+                      : "grupper går"
+                    : d.forMange === 1
+                      ? "elev går"
+                      : "elever går"
+                } over økta ${oktdato(d.dag.dato)} (slutter ${d.dag.til})`,
             )
             .join(" · ")}
           . Legg til en dag til, eller kort ned minuttene.
@@ -596,10 +664,13 @@ function Steg({
   verdi,
   onMinus,
   onPluss,
+  bred,
 }: {
   verdi: string;
   onMinus: () => void;
   onPluss: () => void;
+  /** plass til en lengre tekst («3 per gruppe») */
+  bred?: boolean;
 }) {
   const k =
     "grid h-6 w-6 place-items-center rounded-full text-blekk-dempet hover:bg-flate hover:text-blekk";
@@ -608,7 +679,9 @@ function Steg({
       <button onClick={onMinus} className={k} aria-label="Mindre">
         −
       </button>
-      <span className="min-w-[46px] text-center text-[13px] tabular-nums">
+      <span
+        className={`${bred ? "min-w-[92px]" : "min-w-[46px]"} text-center text-[13px] tabular-nums`}
+      >
         {verdi}
       </span>
       <button onClick={onPluss} className={k} aria-label="Mer">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   fjernDagFraOkt,
   hentSamtaledager,
+  medlemmerAv,
   leggDagIOkt,
   opprettSamtaledag,
 } from "../../data/samtale";
@@ -66,7 +67,13 @@ export function Planlegg({
           harPlan: data.harPlan,
           min: data.oppsett.samtaleMin,
           pause: data.oppsett.pauseMin,
-          tema: (id) => data.samtale.get(id)?.tema ?? null,
+          // Oppgaven hører til plassen; en gruppe har den samme.
+          tema: (plass) =>
+            data.samtale.get(medlemmerAv(plass)[0])?.tema ?? null,
+        }}
+        gruppe={{
+          storrelse: data.oppsett.gruppe,
+          sett: (n) => settMuntlig(data.vurdering.id, { gruppe: n }),
         }}
         utlagt={utlagt}
         lagrePlan={lagrePlan}

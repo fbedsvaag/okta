@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   dagrekkefolge,
+  eleveneI,
   flytt,
+  flyttMedlem,
+  iGrupper,
   leggUtTidsplan,
+  oppsummering,
   rekkefolgeIDagene,
   type Tidsplandag,
 } from "./tidsplan";
@@ -55,5 +59,50 @@ describe("rekkefølgen i tidsplanen", () => {
       "b",
       "0",
     ]);
+  });
+});
+
+describe("gruppesamtaler (34.2)", () => {
+  const elever = ["a", "b", "c", "d", "e", "f", "g"];
+
+  it("deler i grupper i rekkefølgen som står, og ingen blir alene", () => {
+    const g = iGrupper(elever, 3);
+    expect(g).toEqual(["g:a+b+c", "g:d+e+f+g"]);
+    expect(eleveneI(g)).toEqual(elever);
+    // Ny størrelse deler de samme elevene på nytt; 1 løser opp.
+    expect(iGrupper(g, 2)).toEqual(["g:a+b", "g:c+d", "g:e+f+g"]);
+    expect(iGrupper(g, 1)).toEqual(elever);
+  });
+
+  it("en gruppe er én plass i tidsplanen", () => {
+    const ut = leggUtTidsplan(
+      iGrupper(elever, 3),
+      [dag("1", "2026-10-28")],
+      20,
+      5,
+    );
+    expect(ut[0].rader.map((r) => [r.elevId, r.fra])).toEqual([
+      ["g:a+b+c", "08:30"],
+      ["g:d+e+f+g", "08:55"],
+    ]);
+    expect(oppsummering(ut)).toBe("2 grupper · 7 elever · ferdig 09:15");
+  });
+
+  it("flytter én elev til en annen gruppe, og tomme grupper forsvinner", () => {
+    const g = ["g:a+b", "g:c+d", "e"];
+    expect(flyttMedlem(g, "a", "g:c+d")).toEqual(["b", "g:c+d+a", "e"]);
+    expect(flyttMedlem(g, "e", "g:a+b")).toEqual(["g:a+b+e", "g:c+d"]);
+    // To enkeltelever blir et par.
+    expect(flyttMedlem(["a", "b"], "a", "b")).toEqual(["g:b+a"]);
+  });
+
+  it("tar en elev ut til en egen plass rett etter gruppa", () => {
+    expect(flyttMedlem(["g:a+b+c", "d"], "b", null)).toEqual([
+      "g:a+c",
+      "b",
+      "d",
+    ]);
+    // En som alt står alene, blir stående.
+    expect(flyttMedlem(["a", "b"], "a", null)).toEqual(["a", "b"]);
   });
 });

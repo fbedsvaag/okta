@@ -7,6 +7,7 @@ import {
 } from "../../data/vurderinger";
 import {
   hentSamtaledager,
+  medlemmerAv,
   type Samtale,
   type Samtaledag,
 } from "../../data/samtale";
@@ -20,6 +21,7 @@ import {
 } from "../../data/muntlig";
 import {
   dagrekkefolge,
+  flyttMedlem,
   lesTidsplan,
   leggUtTidsplan,
   type Tidsplandag,
@@ -33,6 +35,7 @@ import { useLagrePlan } from "../tidsplan/bruk";
 import { Ferdigkort, ferdiglinje } from "../tidsplan/Ferdigkort";
 import { Planlegg } from "./Planlegg";
 import { Gjennomfor } from "./Gjennomfor";
+import { GjennomforGruppe } from "./GjennomforGruppe";
 import { Resultater } from "./Resultater";
 import { kopierTidsplan } from "./eksport";
 import { Slettmeny, slettVurderingMedSporsmal } from "../Slettmeny";
@@ -51,7 +54,10 @@ export type Muntligdata = {
   samtale: Map<string, Samtale>;
   resultater: Map<string, Muntligresultat>;
   verdier: Skalaverdi[];
-  /** rekkefølgen i tidsplanen, elev-id-er */
+  /**
+   * rekkefølgen i tidsplanen: plasser. En plass er en elev-id, eller en
+   * gruppe (34.2, `medlemmerAv`).
+   */
   rekke: string[];
   harPlan: boolean;
 };
@@ -93,7 +99,7 @@ export function MuntligArk({
     const dager = alleDager
       .filter((d) => d.vurderingId === vurdering.id)
       .sort(dagrekkefolge);
-    const plan = await lesTidsplan(dager, elever);
+    const plan = await lesTidsplan(dager, elever, true);
     // En tidsplan som er trukket i samtaletrekkeren, har sine egne tider.
     // De gjelder til noe settes her.
     if (!oppsett.egneTider && plan.tider) {
@@ -166,18 +172,24 @@ export function MuntligArk({
     );
   }, [data, modus, ferdige]);
 
-  // Gjeldende elev: den første som verken har karakter eller er borte.
+  // Gjeldende plass: den første der noen verken har karakter eller er
+  // borte. En plass er en elev, eller en gruppe som er inne samtidig.
+  const venter = useCallback(
+    (plass: string) =>
+      !!data &&
+      medlemmerAv(plass).some(
+        (id) =>
+          !data.resultater.get(id)?.skalaverdiId &&
+          data.samtale.get(id)?.motte !== false,
+      ),
+    [data],
+  );
   const gjeldende = useMemo(() => {
     if (!data) return null;
     for (const d of utlagt)
-      for (const r of d.rader)
-        if (
-          !data.resultater.get(r.elevId)?.skalaverdiId &&
-          data.samtale.get(r.elevId)?.motte !== false
-        )
-          return r.elevId;
+      for (const r of d.rader) if (venter(r.elevId)) return r.elevId;
     return utlagt[0]?.rader[0]?.elevId ?? null;
-  }, [data, utlagt]);
+  }, [data, utlagt, venter]);
   // Eleven står til du går videre selv: en karakter flytter ikke valget.
   useEffect(() => {
     if (valgt === null && gjeldende) setValgt(gjeldende);
@@ -187,7 +199,11 @@ export function MuntligArk({
   useEffect(() => {
     if (modus !== "gj") setFerdig(false);
   }, [modus]);
-  const valgtElev = valgt ?? gjeldende;
+  // Deles gruppene på nytt, finnes ikke den valgte plassen lenger.
+  const valgtElev = valgt && data?.rekke.includes(valgt) ? valgt : gjeldende;
+  // Oppgaven hører til plassen: hele gruppa har den samme.
+  const temaFor = (plass: string) =>
+    data?.samtale.get(medlemmerAv(plass)[0])?.tema ?? null;
 
   const lagrePlan = useLagrePlan({
     dager: tpDager,
@@ -255,7 +271,14 @@ export function MuntligArk({
         />
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)] gap-[26px] px-6">
+      <div
+        className={`grid min-h-0 flex-1 gap-[26px] px-6 ${
+          // Gruppene trenger plass til navnene ved siden av hverandre.
+          data.rekke.some((p) => medlemmerAv(p).length > 1)
+            ? "grid-cols-[400px_minmax(0,1fr)]"
+            : "grid-cols-[340px_minmax(0,1fr)]"
+        }`}
+      >
         <div className="min-h-0 overflow-auto pb-5">
           <Tidsplanliste
             utlagt={utlagt}
@@ -269,6 +292,21 @@ export function MuntligArk({
             }
             min={data.oppsett.samtaleMin}
             pause={data.oppsett.pauseMin}
+            kortnavn={
+              new Map(
+                data.elever.map((e) => [
+                  e.elevId,
+                  `${e.fornavn} ${e.etternavn.slice(0, 1)}.`,
+                ]),
+              )
+            }
+            grupper={
+              data.oppsett.gruppe > 1 ||
+              data.rekke.some((p) => medlemmerAv(p).length > 1)
+            }
+            onFlyttMedlem={(elevId, til) =>
+              void lagrePlan(flyttMedlem(data.rekke, elevId, til), temaFor)
+            }
             kanDra={modus === "plan" && data.harPlan}
             rad={(id) => {
               const s = data.samtale.get(id);
@@ -290,9 +328,7 @@ export function MuntligArk({
               setValgt(id);
               if (modus === "res") setModus("gj");
             }}
-            onFlytt={(rekke) =>
-              void lagrePlan(rekke, (id) => data.samtale.get(id)?.tema ?? null)
-            }
+            onFlytt={(rekke) => void lagrePlan(rekke, temaFor)}
           />
         </div>
         <div className="min-h-0 overflow-auto pb-5">
@@ -344,33 +380,44 @@ export function MuntligArk({
               onTilbake={() => setFerdig(false)}
             />
           )}
-          {modus === "gj" && !ferdig && valgtElev && (
-            <Gjennomfor
-              key={valgtElev}
-              data={data}
-              utlagt={utlagt}
-              elevId={valgtElev}
-              onNeste={() => {
+          {modus === "gj" &&
+            !ferdig &&
+            valgtElev &&
+            (() => {
+              const neste = () => {
                 const rekke = utlagt.flatMap((d) =>
                   d.rader.map((r) => r.elevId),
                 );
                 const i = rekke.indexOf(valgtElev);
-                const neste = [
-                  ...rekke.slice(i + 1),
-                  ...rekke.slice(0, i),
-                ].find(
-                  (id) =>
-                    !data.resultater.get(id)?.skalaverdiId &&
-                    data.samtale.get(id)?.motte !== false,
+                const n = [...rekke.slice(i + 1), ...rekke.slice(0, i)].find(
+                  venter,
                 );
-                // Siste elev: gratulerer før resultatene (31.4).
-                if (neste) setValgt(neste);
+                // Siste samtale: gratulerer før resultatene (31.4).
+                if (n) setValgt(n);
                 else setFerdig(true);
-              }}
-              onApneElev={onApneElev}
-              last={last}
-            />
-          )}
+              };
+              return medlemmerAv(valgtElev).length > 1 ? (
+                <GjennomforGruppe
+                  key={valgtElev}
+                  data={data}
+                  utlagt={utlagt}
+                  plass={valgtElev}
+                  onNeste={neste}
+                  onApneElev={onApneElev}
+                  last={last}
+                />
+              ) : (
+                <Gjennomfor
+                  key={valgtElev}
+                  data={data}
+                  utlagt={utlagt}
+                  elevId={valgtElev}
+                  onNeste={neste}
+                  onApneElev={onApneElev}
+                  last={last}
+                />
+              );
+            })()}
           {modus === "gj" && !ferdig && !valgtElev && (
             <p className="mt-10 text-center text-brod text-blekk-dempet">
               Ingen tidsplan ennå. Sett den opp under Planlegg.
