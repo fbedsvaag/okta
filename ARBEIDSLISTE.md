@@ -1143,8 +1143,8 @@ Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra 
 Funnet ved å lese koden mot SPEC §4.5/§7.1, ARBEIDSLISTE 9.11 og lerretet ElevArk.
 
 - [ ] **35.1 Slå sammen to elever** (SPEC §7.1, «Slå sammen med…» i ⋯-menyen i 9.11). Ikke bygget. Det er sikkerhetsnettet for duplikater ved import.
-- [ ] **35.2 «Åpne i Samtaler →»** på en kommende muntlig vurdering tar deg ut av elevkortet til den gamle samtaletrekkeren. Skal åpne vurderingsarket over kortet (§29).
-- [ ] **35.3 Utkast vises som vanlige vurderinger** på elevkortet (§24 dekket Året, Økter, Vurderinger og fagoversikten, ikke elevkortet). Skjul dem eller merk dem «utkast».
+- [x] **35.2 «Åpne i Samtaler →»** på en kommende muntlig vurdering tok deg ut av elevkortet til den gamle samtaletrekkeren. Heter nå «Åpne tidsplanen →» og åpner vurderingen over kortet (§29). Bygget 15.11.
+- [x] **35.3 Utkast** fra i fjor er dempet og merket «utkast» på elevkortet, som i resten av appen (§24). Bygget 15.11.
 - [ ] **35.4 «Sitter foran»** (31.1) hører til eleven, men kan bare ses og settes i klassekartpanelet. Bør stå i Klassekart-boksen på elevkortet.
 - [ ] **35.5 Mål fra mentorsamtalene** («Til neste gang») vises i mentorarket og Følg opp, men ikke på elevkortet. Avklar om de skal stå under «Åpent for <fornavn>».
 - [ ] **35.6 «Ny møtelogg» (M) og «Nytt notat» (N)** gjør nøyaktig det samme. Enten én linje i menyen, eller M som åpner med «skal følges opp» klar.

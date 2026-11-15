@@ -9,7 +9,10 @@ vi.mock("@tauri-apps/plugin-sql", () => ({
 const { opprettElev, koblePaFag, frakobleFag } = await import("./elever");
 const { leggFagIAr } = await import("./fag");
 const { opprettSkolear } = await import("./skolear");
-const { hentElevFag, hentHeatmap } = await import("./elevportal");
+const { hentElevFag, hentHeatmap, hentElevVurderinger } =
+  await import("./elevportal");
+const { opprettVurdering } = await import("./vurderinger");
+const { oppdater } = await import("../db");
 
 let skolearId = "";
 let fagId = "";
@@ -43,5 +46,19 @@ describe("fag fra elevkortet", () => {
     const elev = await opprettElev("Tony", "Soprano");
     await koblePaFag(elev, fagId);
     await expect(hentHeatmap(elev, skolearId)).resolves.toBeDefined();
+  });
+
+  it("vurderinger hentet fra i fjor kommer med som utkast", async () => {
+    const elev = await opprettElev("Tony", "Soprano");
+    await koblePaFag(elev, fagId);
+    const [skala] = await base.select<{ id: string }[]>(
+      "SELECT id FROM skala WHERE bruksomrade = 'vurdering' LIMIT 1",
+    );
+    const a = await opprettVurdering(fagId, skala.id, "Prøve", null, null);
+    const b = await opprettVurdering(fagId, skala.id, "Fra i fjor", null, null);
+    await oppdater("vurdering", b, { utkast: 1 });
+    const v = await hentElevVurderinger(elev, skolearId);
+    expect(v.find((x) => x.vurderingId === a)?.utkast).toBe(0);
+    expect(v.find((x) => x.vurderingId === b)?.utkast).toBe(1);
   });
 });

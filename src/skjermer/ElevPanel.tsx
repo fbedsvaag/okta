@@ -10,7 +10,7 @@ import {
 } from "../data/elevbilde";
 import { elevfilFor } from "../data/arkiv";
 import { hentSkolear, type Skolear } from "../data/skolear";
-import { Vurderingsikon } from "../ui/Vurderingsikon";
+import { Utkastmerke, Vurderingsikon } from "../ui/Vurderingsikon";
 import { Karakterlinje } from "./elevkort/Karakterlinje";
 import { lyttElever, lyttKlassekart, lyttVurderinger } from "../data/endringer";
 import {
@@ -783,9 +783,6 @@ export function ElevPanel({
                               key={v.vurderingId}
                               v={v}
                               onApne={() => ark.apneVurdering(v.vurderingId)}
-                              onSamtaler={() =>
-                                ark.gaTil("samtaler", v.skolearFagId)
-                              }
                             />
                           ))}
                           <Karakterlinje
@@ -1120,27 +1117,33 @@ function Innsatsrute({
 }
 /**
  * En vurdering på elevkortet: ikon, tittel og kommentar, dato og resultat.
- * En kommende muntlig vurdering har en vei til Samtaler. Alt i nøytrale
+ * En kommende muntlig vurdering har en vei til tidsplanen, som åpnes over
+ * kortet (§29). Utkast fra i fjor er dempet og merket (§24). Alt i nøytrale
  * farger: gullet hører hjemme i Økter og Året, her stjal det blikket.
  */
 function Vurderingsrad({
   v,
   onApne,
-  onSamtaler,
 }: {
   v: ElevVurdering;
   onApne: () => void;
-  onSamtaler: () => void;
 }) {
   const type = (v.type as "muntlig" | "skriftlig" | "praktisk" | null) ?? null;
   const kommende = !v.resultat && !!v.frist && v.frist >= idagIso();
   const gull = kommende && type === "muntlig";
   return (
-    <div className="grid grid-cols-[16px_minmax(0,1fr)_56px_minmax(0,120px)] items-center gap-x-2.5 border-b border-linje-svak py-2.5">
+    <div
+      className={`grid grid-cols-[16px_minmax(0,1fr)_56px_minmax(0,120px)] items-center gap-x-2.5 border-b border-linje-svak py-2.5 ${
+        v.utkast ? "opacity-60" : ""
+      }`}
+    >
       <Vurderingsikon type={type} noytral />
       <button onClick={onApne} className="min-w-0 text-left">
-        <span className="block truncate font-medium hover:underline">
-          {v.tittel}
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-medium hover:underline">
+            {v.tittel}
+          </span>
+          {!!v.utkast && <Utkastmerke />}
         </span>
         {v.kommentar && (
           <span className="block truncate text-etikett text-blekk-dempet">
@@ -1153,10 +1156,10 @@ function Vurderingsrad({
       </span>
       {gull ? (
         <button
-          onClick={onSamtaler}
+          onClick={onApne}
           className="whitespace-nowrap text-right text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet hover:text-blekk hover:underline"
         >
-          Åpne i <i>Samtaler</i> →
+          Åpne tidsplanen →
         </button>
       ) : (
         <span className="text-right font-semibold tabular-nums">

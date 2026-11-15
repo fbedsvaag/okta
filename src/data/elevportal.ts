@@ -56,6 +56,8 @@ export type ElevVurdering = {
   tittel: string;
   type: string | null;
   frist: string | null;
+  /** 1 = hentet fra i fjor og ikke bekreftet ennå (§24) */
+  utkast: number;
   resultat: string | null;
   levert: number;
   kommentar: string | null;
@@ -192,7 +194,7 @@ export async function hentElevVurderinger(
     `SELECT vu.id AS vurderingId,
             sf.id AS skolearFagId,
             COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
-            vu.tittel, vu.type, vu.frist,
+            vu.tittel, vu.type, vu.frist, vu.utkast,
             sv.kode AS resultat,
             COALESCE(r.levert, 0) AS levert,
             r.kommentar
