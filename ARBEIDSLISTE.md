@@ -1147,12 +1147,12 @@ Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra 
 
 Funnet ved å lese koden mot SPEC §4.5/§7.1, ARBEIDSLISTE 9.11 og lerretet ElevArk.
 
-- [ ] **35.1 Slå sammen to elever** (SPEC §7.1, «Slå sammen med…» i ⋯-menyen i 9.11). Ikke bygget. Det er sikkerhetsnettet for duplikater ved import.
+- [x] **35.1 Slå sammen to elever** (SPEC §7.1, «Slå sammen med…» i ⋯-menyen i 9.11). Ikke bygget. Det er sikkerhetsnettet for duplikater ved import. Bygget 15.11: «Slå sammen med…» i ⋯-menyen på elevkortet (`data/slasammen.ts`), én transaksjon, kan angres.
 - [x] **35.2 «Åpne i Samtaler →»** på en kommende muntlig vurdering tok deg ut av elevkortet til den gamle samtaletrekkeren. Heter nå «Åpne tidsplanen →» og åpner vurderingen over kortet (§29). Bygget 15.11.
 - [x] **35.3 Utkast** fra i fjor er dempet og merket «utkast» på elevkortet, som i resten av appen (§24). Bygget 15.11.
-- [ ] **35.4 «Sitter foran»** (31.1) hører til eleven, men kan bare ses og settes i klassekartpanelet. Bør stå i Klassekart-boksen på elevkortet.
-- [ ] **35.5 Mål fra mentorsamtalene** («Til neste gang») vises i mentorarket og Følg opp, men ikke på elevkortet. Avklar om de skal stå under «Åpent for <fornavn>».
-- [ ] **35.6 «Ny møtelogg» (M) og «Nytt notat» (N)** gjør nøyaktig det samme. Enten én linje i menyen, eller M som åpner med «skal følges opp» klar.
+- [x] **35.4 «Sitter foran»** (31.1) hører til eleven, men kan bare ses og settes i klassekartpanelet. Bør stå i Klassekart-boksen på elevkortet. Bygget 15.11: «Skal sitte foran» i ⋯-menyen, og en linje over Klassekart når det er satt.
+- [x] **35.5 Mål fra mentorsamtalene** («Til neste gang») vises i mentorarket og Følg opp, men ikke på elevkortet. Avklar om de skal stå under «Åpent for <fornavn>». Bygget 15.11: åpne mål står under «Åpent for …» og krysses av der.
+- [x] **35.6 «Ny møtelogg» (M) og «Nytt notat» (N)** gjør nøyaktig det samme. Enten én linje i menyen, eller M som åpner med «skal følges opp» klar. Bygget 15.11: M er «Nytt oppfølgingspunkt» (åpner med «Skal følges opp» krysset av).
 - [ ] **35.7 Flere elever samtidig:** bare Mentorelever og Slett er bygget. Fag og klasse for mange på en gang mangler (bestillingen i `docs/bestilling-masseredigering.md` er ikke tegnet).
 
 ## Ikke nå

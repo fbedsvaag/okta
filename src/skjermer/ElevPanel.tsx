@@ -37,6 +37,7 @@ import {
   finnEllerOpprettKlasse,
   frakobleFag,
   frakobletekst,
+  hentElevvalg,
   hentKlasser,
   koblePaFag,
   settKjonn,
@@ -84,6 +85,12 @@ import { Klassevelger, Navnefelt } from "./elevkort/Redigering";
 import { Motelogg } from "./elevkort/Notater";
 import { Stille } from "./elevkort/deler";
 import { Velger } from "../ui/Velger";
+import { Elevsok } from "./Elevsok";
+import { hentMal, settNadd, type Samtalemal } from "../data/samtalerunde";
+import { hentForan, settForan } from "../data/klassekart";
+import { slaSammenElever } from "../data/slasammen";
+import { leggTilAngring, sisteAngring } from "../ui/angre";
+import { visToast } from "../ui/Toast";
 
 /**
  * Elevkortet, SPEC §4.5 og DESIGN.md §10 (lerretet «ElevArk»).
@@ -161,7 +168,27 @@ export function ElevPanel({
   const [rediger, setRediger] = useState(false);
   const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
   const [nyttNotat, setNyttNotat] = useState(0);
+  // M: det nye notatet er et oppfølgingspunkt (35.6).
+  const [medOppfolging, setMedOppfolging] = useState(false);
+  // Mål fra mentorsamtalene som ikke er nådd (35.5), og «sitter foran» (35.4).
+  const [mal, setMal] = useState<Samtalemal[]>([]);
+  const [foran, setForan] = useState(false);
+  useEffect(() => {
+    const les = () => {
+      void hentMal(elevId).then((m) => setMal(m.filter((x) => !x.nadd)));
+      void hentForan(elevId).then(setForan);
+    };
+    les();
+    const a = lyttElever(les);
+    const b = lyttKlassekart(les);
+    return () => {
+      a();
+      b();
+    };
+  }, [elevId]);
   const [melding, setMelding] = useState<string | null>(null);
+  // «Slå sammen med…» (§7.1): søket etter den andre eleven står åpent.
+  const [slarSammen, setSlarSammen] = useState(false);
   const bildefelt = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -253,6 +280,7 @@ export function ElevPanel({
       if (!iFelt && !harModifikator(e) && !e.altKey) {
         if (e.key === "n" || e.key === "m") {
           e.preventDefault();
+          setMedOppfolging(e.key === "m");
           setNyttNotat((n) => n + 1);
         }
       }
@@ -283,6 +311,44 @@ export function ElevPanel({
     if (!md) return setMelding("Fant ikke eleven i arkivet for året.");
     await navigator.clipboard.writeText(md);
     setMelding("Elevens data er kopiert som markdown.");
+  }
+
+  /**
+   * Slår en annen elev inn i denne (§7.1). Denne beholder navnet; alt den
+   * andre har, flyttes hit, og den andre forsvinner fra lista.
+   */
+  async function slaSammen(andreId: string) {
+    if (!elev) return;
+    const andre = (await hentElevvalg(aktivtSkolearId)).find(
+      (e) => e.id === andreId,
+    );
+    if (!andre) return;
+    const n = await tellForElev(andreId);
+    const hva = [
+      n.skaringer && `${n.skaringer} skåringer`,
+      n.vurderinger && `${n.vurderinger} vurderingsresultater`,
+      n.notater && `${n.notater} notater`,
+    ].filter(Boolean);
+    const andreNavn = `${andre.fornavn} ${andre.etternavn}`;
+    const ok = await bekreft(
+      `Slå ${andreNavn}${andre.klasse ? ` (${andre.klasse})` : ""} sammen med ${elev.fornavn} ${elev.etternavn}?
+
+` +
+        `${elev.fornavn} ${elev.etternavn} beholder navnet og klassen sin. ` +
+        (hva.length > 0
+          ? `${hva.join(", ")} og fagene flyttes hit. `
+          : "Fagene flyttes hit. ") +
+        `Den andre forsvinner fra elevlista.
+
+` +
+        "Gjør dette bare når de to er samme person. Du kan angre med en gang etterpå.",
+    );
+    if (!ok) return;
+    await slaSammenElever(elevId, andreId);
+    const tekst = `Slo ${andreNavn} sammen med ${elev.fornavn} ${elev.etternavn}`;
+    leggTilAngring({ tekst, angre: () => undefined });
+    visToast(tekst, { angring: sisteAngring() ?? undefined });
+    await lastFag();
   }
 
   async function slett() {
@@ -377,11 +443,23 @@ export function ElevPanel({
 
       {meny && (
         <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
-          <Menyvalg onKlikk={() => setNyttNotat((n) => n + 1)}>
+          <Menyvalg
+            onKlikk={() => {
+              setMedOppfolging(false);
+              setNyttNotat((n) => n + 1);
+            }}
+          >
             <Menylinje tast="N">Nytt notat</Menylinje>
           </Menyvalg>
-          <Menyvalg onKlikk={() => setNyttNotat((n) => n + 1)}>
-            <Menylinje tast="M">Ny møtelogg</Menylinje>
+          <Menyvalg
+            onKlikk={() => {
+              setMedOppfolging(true);
+              setNyttNotat((n) => n + 1);
+            }}
+          >
+            <Menylinje tast="M" under="Havner i Gjøremål på I dag">
+              Nytt oppfølgingspunkt
+            </Menylinje>
           </Menyvalg>
           <Menyvalg onKlikk={() => setRediger(true)}>
             <Menylinje>Legg til i fag…</Menylinje>
@@ -427,6 +505,16 @@ export function ElevPanel({
               Bytt klasse…
             </Menylinje>
           </Menyvalg>
+          <Menyvalg onKlikk={() => void settForan(elevId, !foran)}>
+            <Menylinje under="I alle klassekart">
+              {foran ? "Skal ikke lenger sitte foran" : "Skal sitte foran"}
+            </Menylinje>
+          </Menyvalg>
+          <Menyvalg onKlikk={() => setSlarSammen(true)}>
+            <Menylinje under="Når samme elev står to ganger">
+              Slå sammen med…
+            </Menylinje>
+          </Menyvalg>
           <Menyskille />
           <Menyvalg onKlikk={() => void eksporter()}>
             <Menylinje tast={visTast("⇧⌘E")} under="Innsyn, som markdown">
@@ -458,6 +546,35 @@ export function ElevPanel({
             <Menylinje>Slett eleven…</Menylinje>
           </Menyvalg>
         </Kontekstmeny>
+      )}
+
+      {slarSammen && elev && (
+        <div className="mx-[30px] mb-3 rounded-xl bg-flate px-3.5 py-3">
+          <div className="mb-2 flex items-baseline gap-3 text-liten">
+            <span className="font-semibold text-blekk">
+              Slå en annen elev sammen med {elev.fornavn}
+            </span>
+            <span className="text-blekk-dempet">
+              Velg duplikaten. Den forsvinner, og alt den har, flyttes hit.
+            </span>
+            <button
+              onClick={() => setSlarSammen(false)}
+              className="ml-auto text-blekk-svak hover:text-blekk"
+            >
+              Avbryt
+            </button>
+          </div>
+          <div className="max-w-sm">
+            <Elevsok
+              skolearId={aktivtSkolearId}
+              utenom={new Set([elevId])}
+              startApen
+              utenNy
+              onLukk={() => setSlarSammen(false)}
+              onVelg={(id) => slaSammen(id)}
+            />
+          </div>
+        </div>
       )}
 
       {/* «Legg til bilde…»: et bilde fra disk, i gråtoner som de fra InSchool. */}
@@ -805,12 +922,13 @@ export function ElevPanel({
                   elevId={elev.id}
                   skolearId={aktivtSkolearId}
                   nyttNotat={nyttNotat}
+                  medOppfolging={medOppfolging}
                 />
               </div>
             </div>
 
             <aside className="flex flex-col gap-[22px]">
-              {apne.length > 0 && (
+              {(apne.length > 0 || mal.length > 0) && (
                 <div className="rounded-xl bg-flate px-3.5 py-3.5">
                   <h2 className="mb-2 text-[calc(13px*var(--tekst-skala))] font-semibold">
                     Åpent for {elev.fornavn}
@@ -846,7 +964,40 @@ export function ElevPanel({
                       </span>
                     </label>
                   ))}
+                  {/* Mål fra mentorsamtalene som ikke er nådd (35.5). */}
+                  {mal.map((m) => (
+                    <label
+                      key={m.id}
+                      className="flex items-baseline gap-2 py-[3px] text-liten"
+                    >
+                      <input
+                        type="checkbox"
+                        onChange={() => void settNadd(m.id, true)}
+                        className="translate-y-0.5 accent-[var(--color-aksent)]"
+                      />
+                      <span>
+                        {m.tekst}{" "}
+                        <span className="text-etikett text-blekk-dempet">
+                          mål{m.dato ? ` fra ${kortDato(m.dato)}` : ""}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
                 </div>
+              )}
+              {foran && (
+                <p className="flex items-baseline gap-2 text-liten">
+                  <span className="min-w-0 flex-1">
+                    Sitter alltid foran i klassekartet
+                  </span>
+                  <button
+                    onClick={() => void settForan(elevId, false)}
+                    aria-label="Skal ikke lenger sitte foran"
+                    className="text-blekk-svak hover:text-blekk"
+                  >
+                    ×
+                  </button>
+                </p>
               )}
               <Klassekartboks elevId={elevId} skolearId={aktivtSkolearId} />
               <Fravaersboks

@@ -17,7 +17,10 @@ export function Elevsok({
   tekst = "+ Legg til",
   startApen = false,
   onLukk,
+  utenNy = false,
 }: {
+  /** bare elever som finnes kan velges (slå sammen, 35.1) */
+  utenNy?: boolean;
   skolearId: string;
   /** elever som ikke skal kunne velges (eleven selv, de som alt er valgt) */
   utenom: Set<string>;
@@ -119,7 +122,7 @@ export function Elevsok({
   const eksakt = alle.some(
     (k) => `${k.fornavn} ${k.etternavn}`.toLocaleLowerCase("nb-NO") === q,
   );
-  const kanLage = sok.trim().length >= 2 && !eksakt;
+  const kanLage = !utenNy && sok.trim().length >= 2 && !eksakt;
 
   return (
     <div className="w-full">

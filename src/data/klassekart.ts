@@ -818,9 +818,18 @@ export async function hentRegler(
   );
 }
 
+export async function hentForan(elevId: string): Promise<boolean> {
+  const [r] = await hent<{ foran: number }>(
+    "SELECT plass_foran AS foran FROM elev WHERE id = $1",
+    [elevId],
+  );
+  return r?.foran === 1;
+}
+
 /** Skal eleven sitte foran (31.1)? Gjelder i alle kart. */
 export async function settForan(elevId: string, pa: boolean): Promise<void> {
   await oppdater("elev", elevId, { plass_foran: pa ? 1 : 0 });
+  varsleKlassekart();
 }
 
 /** «Hold fra hverandre». Finnes regelen fra før, gis den tilbake. */

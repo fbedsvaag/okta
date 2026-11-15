@@ -93,11 +93,14 @@ export function Motelogg({
   elevId,
   skolearId,
   nyttNotat = 0,
+  medOppfolging = false,
 }: {
   elevId: string;
   skolearId: string;
   /** øker når N, M eller ⋯-menyen ber om et nytt notat */
   nyttNotat?: number;
+  /** M: notatet åpner med «Skal følges opp» krysset av (35.6) */
+  medOppfolging?: boolean;
 }) {
   const [notater, setNotater] = useState<Elevnotat[]>([]);
   // Notatene fra skåringen i øktene (§4.4). De bor på skåringsraden, men
@@ -165,6 +168,8 @@ export function Motelogg({
       {/* Det nye notatet skrives øverst, der det havner — nyeste først. */}
       {skriver && (
         <NyttNotat
+          key={nyttNotat}
+          startFolgesOpp={medOppfolging && nyttNotat > 0}
           elevId={elevId}
           skolearId={skolearId}
           onLagret={async () => {
@@ -397,7 +402,9 @@ function NyttNotat({
   skolearId,
   onLagret,
   onAvbryt,
+  startFolgesOpp = false,
 }: {
+  startFolgesOpp?: boolean;
   elevId: string;
   skolearId: string;
   onLagret: () => void;
@@ -405,7 +412,7 @@ function NyttNotat({
 }) {
   const [dato, setDato] = useState(dagensDato());
   const [tekst, setTekst] = useState("");
-  const [folgesOpp, setFolgesOpp] = useState(false);
+  const [folgesOpp, setFolgesOpp] = useState(startFolgesOpp);
   const [frist, setFrist] = useState("");
 
   return (
