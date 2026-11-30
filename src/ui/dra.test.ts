@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { finnMal, forskyvning, nyPlass } from "./dra";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  finnMal,
+  folgPeker,
+  forskyvning,
+  nyPlass,
+  rullefart,
+  tastMal,
+} from "./dra";
 
 // Fire rader à 40 px i én gruppe: 0–40, 40–80, 80–120, 120–160.
 const rader = [0, 1, 2, 3].map((nr) => ({
@@ -115,5 +122,155 @@ describe("bytte i en liste der hver rad er sin egen gruppe (Økter)", () => {
       gruppe: 0,
       bytt: true,
     });
+  });
+});
+
+describe("tastMal (⌥↑/↓)", () => {
+  const plasser = [
+    { gruppe: 0, nr: 0 },
+    { gruppe: 0, nr: 1 },
+    { gruppe: 0, nr: 2 },
+    { gruppe: 1, nr: 0 },
+    { gruppe: 1, nr: 1 },
+  ];
+
+  it("flytter ett hakk innen gruppa", () => {
+    const opp = tastMal(plasser, { gruppe: 0, nr: 1 }, -1)!;
+    expect(nyPlass({ gruppe: 0, nr: 1 }, opp)).toEqual({ gruppe: 0, nr: 0 });
+    const ned = tastMal(plasser, { gruppe: 0, nr: 1 }, 1)!;
+    expect(nyPlass({ gruppe: 0, nr: 1 }, ned)).toEqual({ gruppe: 0, nr: 2 });
+  });
+
+  it("går over i nabogruppa forbi enden", () => {
+    const ned = tastMal(plasser, { gruppe: 0, nr: 2 }, 1)!;
+    expect(nyPlass({ gruppe: 0, nr: 2 }, ned)).toEqual({ gruppe: 1, nr: 0 });
+    const opp = tastMal(plasser, { gruppe: 1, nr: 0 }, -1)!;
+    expect(nyPlass({ gruppe: 1, nr: 0 }, opp)).toEqual({ gruppe: 0, nr: 3 });
+  });
+
+  it("står stille i enden av lista", () => {
+    expect(tastMal(plasser, { gruppe: 0, nr: 0 }, -1)).toBeNull();
+    expect(tastMal(plasser, { gruppe: 1, nr: 1 }, 1)).toBeNull();
+  });
+
+  it("bytter når nabogruppa er full", () => {
+    expect(tastMal(plasser, { gruppe: 1, nr: 0 }, -1, () => true)).toEqual({
+      gruppe: 0,
+      nr: 2,
+      etter: false,
+      bytt: true,
+    });
+  });
+});
+
+describe("rullefart (autoscroll nær kanten)", () => {
+  it("står stille inne på flaten", () => {
+    expect(rullefart(300, 0, 600)).toBe(0);
+  });
+
+  it("ruller opp nær toppen og ned nær bunnen, raskere jo nærmere", () => {
+    expect(rullefart(40, 0, 600)).toBeLessThan(0);
+    expect(rullefart(5, 0, 600)).toBeLessThan(rullefart(40, 0, 600));
+    expect(rullefart(590, 0, 600)).toBeGreaterThan(0);
+  });
+
+  it("har en øvre fart, også langt utenfor", () => {
+    expect(rullefart(-5000, 0, 600)).toBe(-24);
+    expect(rullefart(9000, 0, 600)).toBe(24);
+  });
+
+  it("ruller ikke en flate som er for lav til å ha to kanter", () => {
+    expect(rullefart(5, 0, 100)).toBe(0);
+  });
+});
+
+describe("folgPeker", () => {
+  // En liten falsk nettleser: vinduet er en EventTarget, uten rulleflater.
+  const ekte = { window: globalThis.window, document: globalThis.document };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    const vindu = Object.assign(new EventTarget(), {
+      setTimeout: globalThis.setTimeout,
+      getSelection: () => null,
+    });
+    Object.assign(globalThis, {
+      window: vindu,
+      document: { documentElement: { dataset: {} } },
+      requestAnimationFrame: () => 1,
+      cancelAnimationFrame: () => {},
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.assign(globalThis, ekte);
+  });
+
+  const trykk = (x = 0, y = 0) =>
+    ({
+      clientX: x,
+      clientY: y,
+      button: 0,
+      currentTarget: { parentElement: null },
+    }) as unknown as Parameters<typeof folgPeker>[0];
+  const peker = (type: string, x: number, y: number) =>
+    window.dispatchEvent(
+      Object.assign(new Event(type), { clientX: x, clientY: y }),
+    );
+  const tast = (key: string) =>
+    window.dispatchEvent(Object.assign(new Event("keydown"), { key }));
+
+  function logg() {
+    const l: string[] = [];
+    const draget = { current: false };
+    folgPeker(trykk(), {
+      draget,
+      start: () => l.push("start"),
+      flytt: (p) => l.push(`flytt ${p.dx},${p.dy}`),
+      slipp: (p) => l.push(`slipp ${p.dx},${p.dy}`),
+      avbryt: () => l.push("avbryt"),
+      klikk: () => l.push("klikk"),
+    });
+    return { l, draget };
+  }
+
+  it("blir et drag først etter 4 px", () => {
+    const { l } = logg();
+    peker("pointermove", 2, 2);
+    expect(l).toEqual([]);
+    peker("pointermove", 4, 0);
+    expect(l).toEqual(["start", "flytt 4,0"]);
+  });
+
+  it("et trykk uten bevegelse er et klikk", () => {
+    const { l, draget } = logg();
+    peker("pointerup", 1, 1);
+    expect(l).toEqual(["klikk"]);
+    expect(draget.current).toBe(false);
+  });
+
+  it("klikket rett etter et drag teller ikke", () => {
+    const { l, draget } = logg();
+    peker("pointermove", 0, 10);
+    peker("pointerup", 0, 12);
+    expect(l[l.length - 1]).toBe("slipp 0,12");
+    expect(draget.current).toBe(true);
+    vi.runAllTimers();
+    expect(draget.current).toBe(false);
+  });
+
+  it("Esc avbryter, og slippet etterpå gjør ingenting", () => {
+    const { l } = logg();
+    peker("pointermove", 0, 20);
+    tast("Escape");
+    peker("pointermove", 0, 40);
+    peker("pointerup", 0, 40);
+    expect(l).toEqual(["start", "flytt 0,20", "avbryt"]);
+  });
+
+  it("Esc før det er blitt et drag, slipper gjennom", () => {
+    const { l } = logg();
+    tast("Escape");
+    peker("pointerup", 0, 0);
+    expect(l).toEqual(["klikk"]);
   });
 });

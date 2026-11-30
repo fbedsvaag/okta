@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent as Tastetrykk,
   type PointerEvent as Trykk,
 } from "react";
 
@@ -25,13 +26,192 @@ import {
  *
  * Elementene registreres med `reg(plass)`. Innholdet som skal gli på plass
  * etter slipp, merkes med `data-dra-innhold={nøkkel}`.
+ *
+ * Tre måter å dra på, alle oppå den samme pekerløkka (`folgPeker`):
+ *
+ * - `useDra`: en rekkefølge. Naboene glir unna (lister, timeplaner).
+ * - `useDraTil`: noe slippes på et mål (et navn over i en annen gruppe, et
+ *   kort på en annen plass). Kortet svever med pekeren og lander.
+ * - `folgPeker` alene: fri plassering (pultene i rommet, punktene i
+ *   klassenettverket, periodene på året).
+ *
+ * Felles for alle: 4 px før det blir et drag, klikket etter teller ikke,
+ * ingen tekstmarkering, flaten ruller når pekeren er nær kanten, og Esc
+ * avbryter og glir tilbake.
  */
 
 export const DRATID = "240ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+/** Like lenge som DRATID: det som svever, lander eller glir tilbake. */
+export const LANDTID = 240;
 /** Hvor mye av en nabo kortet må dekke før naboen gjør plass. */
 export const DEKK = 0.3;
 /** Så langt må pekeren flytte seg før et trykk blir et drag. */
-const TERSKEL = 4;
+export const TERSKEL = 4;
+/** Så nær kanten av rulleflaten før den begynner å rulle. */
+const KANT = 48;
+/** Raskeste rulling, i px per bilde. */
+const MAKSFART = 24;
+
+/**
+ * Hvor fort flaten ruller når pekeren står ved `peker` og flaten går fra
+ * `a` til `b`: negativ mot starten, positiv mot slutten, 0 inne på flaten.
+ * Raskere jo nærmere (og forbi) kanten.
+ */
+export function rullefart(peker: number, a: number, b: number): number {
+  // En flate som er lavere enn to kanter, ville rullet hele tiden.
+  if (b - a < KANT * 2.5) return 0;
+  if (peker < a + KANT)
+    return -Math.min(MAKSFART, Math.ceil((a + KANT - peker) / 4));
+  if (peker > b - KANT)
+    return Math.min(MAKSFART, Math.ceil((peker - (b - KANT)) / 4));
+  return 0;
+}
+
+/** Den nærmeste flaten over `fra` som faktisk kan rulle langs aksen. */
+export function rulleflate(
+  fra: Element | null,
+  akse: "x" | "y",
+): HTMLElement | null {
+  for (let e = fra?.parentElement ?? null; e; e = e.parentElement) {
+    const s = getComputedStyle(e);
+    const o = akse === "y" ? s.overflowY : s.overflowX;
+    if (o !== "auto" && o !== "scroll") continue;
+    if (
+      akse === "y"
+        ? e.scrollHeight > e.clientHeight
+        : e.scrollWidth > e.clientWidth
+    )
+      return e;
+  }
+  return null;
+}
+
+/**
+ * Pekeren under et drag. `dx`/`dy` er hvor langt den er flyttet siden
+ * trykket, med rullingen regnet inn: står pekeren stille mens flaten ruller,
+ * vokser de likevel.
+ */
+export type Peker = { x: number; y: number; dx: number; dy: number };
+
+/**
+ * Pekerløkka alt drag i appen går gjennom. Kalles fra onPointerDown.
+ *
+ * `start` kommer når pekeren har flyttet seg `terskel` px, `flytt` for hver
+ * bevegelse (og hvert bilde flaten ruller), `slipp` når knappen slippes.
+ * Esc eller en avbrutt peker gir `avbryt` i stedet; ble det aldri et drag,
+ * kommer `klikk`.
+ */
+export function folgPeker(
+  e: Trykk,
+  o: {
+    terskel?: number;
+    /** hvilke akser flaten under skal rulle langs nær kanten */
+    rull?: "x" | "y" | "begge" | "ingen";
+    /** settes sann ved første bevegelse og usann like etter slipp */
+    draget?: { current: boolean };
+    start?: (p: Peker) => void;
+    flytt: (p: Peker) => void;
+    slipp: (p: Peker) => void;
+    avbryt?: () => void;
+    klikk?: () => void;
+  },
+): void {
+  const terskel = o.terskel ?? TERSKEL;
+  const rull = o.rull ?? "begge";
+  const x0 = e.clientX;
+  const y0 = e.clientY;
+  let x = x0;
+  let y = y0;
+  let aktiv = false;
+  let ramme = 0;
+  const kilde = e.currentTarget as Element;
+  const rx = rull === "x" || rull === "begge" ? rulleflate(kilde, "x") : null;
+  const ry = rull === "y" || rull === "begge" ? rulleflate(kilde, "y") : null;
+  const sx0 = rx?.scrollLeft ?? 0;
+  const sy0 = ry?.scrollTop ?? 0;
+  const peker = (): Peker => ({
+    x,
+    y,
+    dx: x - x0 + (rx ? rx.scrollLeft - sx0 : 0),
+    dy: y - y0 + (ry ? ry.scrollTop - sy0 : 0),
+  });
+
+  // Ruller så lenge pekeren står nær kanten, også når den står stille.
+  const rullUt = () => {
+    ramme = 0;
+    if (!aktiv) return;
+    let rullet = false;
+    if (ry) {
+      const r = ry.getBoundingClientRect();
+      const v = rullefart(y, r.top, r.bottom);
+      const f = ry.scrollTop;
+      if (v) ry.scrollTop += v;
+      rullet ||= ry.scrollTop !== f;
+    }
+    if (rx) {
+      const r = rx.getBoundingClientRect();
+      const v = rullefart(x, r.left, r.right);
+      const f = rx.scrollLeft;
+      if (v) rx.scrollLeft += v;
+      rullet ||= rx.scrollLeft !== f;
+    }
+    if (rullet) o.flytt(peker());
+    ramme = requestAnimationFrame(rullUt);
+  };
+
+  const flytt = (ev: PointerEvent) => {
+    x = ev.clientX;
+    y = ev.clientY;
+    if (!aktiv) {
+      if (Math.hypot(x - x0, y - y0) < terskel) return;
+      aktiv = true;
+      if (o.draget) o.draget.current = true;
+      // Ingen tekstmarkering mens det dras.
+      document.documentElement.dataset.drar = "";
+      window.getSelection()?.removeAllRanges();
+      o.start?.(peker());
+      if (rx || ry) ramme = requestAnimationFrame(rullUt);
+    }
+    o.flytt(peker());
+  };
+
+  const rydd = () => {
+    window.removeEventListener("pointermove", flytt);
+    window.removeEventListener("pointerup", opp);
+    window.removeEventListener("pointercancel", avbryt);
+    window.removeEventListener("keydown", tast, true);
+    if (ramme) cancelAnimationFrame(ramme);
+    if (aktiv) delete document.documentElement.dataset.drar;
+    // Klikket som kommer etter slippet, er ikke et klikk.
+    if (o.draget) window.setTimeout(() => (o.draget!.current = false), 0);
+  };
+
+  function opp(ev: PointerEvent) {
+    x = ev.clientX;
+    y = ev.clientY;
+    rydd();
+    if (aktiv) o.slipp(peker());
+    else o.klikk?.();
+  }
+
+  function avbryt() {
+    rydd();
+    if (aktiv) o.avbryt?.();
+  }
+
+  // Esc avbryter draget, og bare det: arket under skal ikke lukkes også.
+  function tast(ev: KeyboardEvent) {
+    if (ev.key !== "Escape" || !aktiv) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    avbryt();
+  }
+
+  window.addEventListener("pointermove", flytt);
+  window.addEventListener("pointerup", opp);
+  window.addEventListener("pointercancel", avbryt);
+  window.addEventListener("keydown", tast, true);
+}
 
 export type Plass = { gruppe: number; nr: number };
 /**
@@ -157,6 +337,34 @@ export function forskyvning(
   return (tilA ?? fraA + lengde) - fraA;
 }
 
+/**
+ * ⌥↑/↓ (⌥←/→ sideveis): plassen `fra` flyttes ett hakk. Forbi enden av
+ * gruppa går den over i nabogruppa; er den full, byttes de to.
+ */
+export function tastMal(
+  plasser: Plass[],
+  fra: Plass,
+  retning: 1 | -1,
+  full: (gruppe: number) => boolean = () => false,
+): Mal | null {
+  const i = plasser.filter((p) => p.gruppe === fra.gruppe).map((p) => p.nr);
+  if (retning < 0 && fra.nr > 0)
+    return { gruppe: fra.gruppe, nr: fra.nr - 1, etter: false, bytt: false };
+  if (retning > 0 && fra.nr < Math.max(...i))
+    return { gruppe: fra.gruppe, nr: fra.nr + 1, etter: true, bytt: false };
+  const grupper = [...new Set(plasser.map((p) => p.gruppe))]
+    .filter((g) => (retning < 0 ? g < fra.gruppe : g > fra.gruppe))
+    .sort((a, b) => a - b);
+  const g = retning < 0 ? grupper[grupper.length - 1] : grupper[0];
+  if (g === undefined) return null;
+  const nr =
+    retning < 0
+      ? Math.max(...plasser.filter((p) => p.gruppe === g).map((p) => p.nr))
+      : 0;
+  if (full(g)) return { gruppe: g, nr, etter: false, bytt: true };
+  return { gruppe: g, nr, etter: retning < 0, bytt: false };
+}
+
 export type Dra = { fra: Plass; d: number; lengde: number; mal: Mal | null };
 
 export function useDra({
@@ -183,12 +391,18 @@ export function useDra({
     sone: HTMLElement | null;
     rullet: number;
   } | null>(null);
+  // Raden som ble flyttet med ⌥↑/↓, skal ha fokus også etter flyttingen.
+  const fokus = useRef<{ nokkel: string; til: number } | null>(null);
   // Det ferske, så lytterne under ikke ser en eldre render.
   const fersk = useRef({ full, nokkel, onSlipp });
   fersk.current = { full, nokkel, onSlipp };
 
   const y = akse === "y";
   const pos = (r: DOMRect) => (y ? [r.top, r.bottom] : [r.left, r.right]);
+  const plass = (k: string): Plass => {
+    const [gruppe, nr] = k.split(":").map(Number);
+    return { gruppe, nr };
+  };
 
   function reg(p: Plass) {
     const k = `${p.gruppe}:${p.nr}`;
@@ -196,6 +410,24 @@ export function useDra({
       if (e) el.current.set(k, e);
       else el.current.delete(k);
     };
+  }
+
+  /** Husk hvor innholdet står nå, så det kan gli derfra til plassen sin. */
+  function husk(fra: Plass, sone: HTMLElement | null) {
+    const k = fersk.current.nokkel(fra);
+    const innhold =
+      k !== undefined
+        ? document.querySelector<HTMLElement>(
+            `[data-dra-innhold="${CSS.escape(k)}"]`,
+          )
+        : null;
+    if (k !== undefined && innhold)
+      slippet.current = {
+        nokkel: k,
+        pos: pos(innhold.getBoundingClientRect())[0],
+        sone,
+        rullet: sone?.scrollTop ?? 0,
+      };
   }
 
   /**
@@ -219,113 +451,94 @@ export function useDra({
     const felt = fraFelt
       ? (e.target as HTMLElement).closest<HTMLElement>("input, textarea")
       : null;
-    const startX = e.clientX;
-    const startY = e.clientY;
-    let peker = y ? startY : startX;
-    let aktiv = false;
     let lengde = 0;
-    // Rullesonen lista står i. Drar du mot kanten, ruller den, og rullingen
-    // regnes inn: posisjonene ble målt før den begynte.
-    const sone = y
-      ? (e.currentTarget as HTMLElement).closest<HTMLElement>(
-          ".overflow-auto, .overflow-y-auto",
-        )
-      : null;
-    const startRull = sone?.scrollTop ?? 0;
-    let ramme = 0;
+    // Flaten lista står i. Drar du mot kanten, ruller den (folgPeker), og
+    // rullingen er regnet inn i `dy`: posisjonene ble målt før den begynte.
+    const sone = rulleflate(e.currentTarget as Element, akse);
 
-    const oppdater = () => {
-      const rullet = (sone?.scrollTop ?? 0) - startRull;
-      const d = peker - (y ? startY : startX) + rullet;
-      const mal = finnMal(malt.current, fra, d, fersk.current.full);
-      sisteMal.current = mal;
-      setDra({ fra, d, lengde, mal });
-    };
-
-    const rull = () => {
-      ramme = 0;
-      if (!aktiv || !sone) return;
-      const r = sone.getBoundingClientRect();
-      const kant = 48;
-      const fart =
-        peker < r.top + kant
-          ? -Math.ceil((r.top + kant - peker) / 4)
-          : peker > r.bottom - kant
-            ? Math.ceil((peker - (r.bottom - kant)) / 4)
-            : 0;
-      if (fart === 0) return;
-      sone.scrollTop += fart;
-      oppdater();
-      ramme = requestAnimationFrame(rull);
-    };
-
-    const flytt = (ev: PointerEvent) => {
-      peker = y ? ev.clientY : ev.clientX;
-      if (!aktiv) {
-        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < TERSKEL)
-          return;
-        aktiv = true;
-        draget.current = true;
+    folgPeker(e, {
+      rull: akse,
+      draget,
+      start: () => {
         if (fraFelt) {
           felt?.blur();
           (document.activeElement as HTMLElement | null)?.blur();
         }
-        // Ingen tekstmarkering mens det dras.
-        document.documentElement.dataset.drar = "";
-        window.getSelection()?.removeAllRanges();
         malt.current = [...el.current].map(([k, e]) => {
-          const [gruppe, nr] = k.split(":").map(Number);
           const [a, b] = pos(e.getBoundingClientRect());
-          return { gruppe, nr, a, b };
+          return { ...plass(k), a, b };
         });
         const egen = malt.current.find(
           (m) => m.gruppe === fra.gruppe && m.nr === fra.nr,
         );
         lengde = egen ? egen.b - egen.a : 0;
-      }
-      oppdater();
-      if (!ramme) ramme = requestAnimationFrame(rull);
-    };
+      },
+      flytt: (p) => {
+        const d = y ? p.dy : p.dx;
+        const mal = finnMal(malt.current, fra, d, fersk.current.full);
+        sisteMal.current = mal;
+        setDra({ fra, d, lengde, mal });
+      },
+      slipp: () => {
+        // Utføres her, ikke i en state-oppdatering: React kan kjøre dem to
+        // ganger, og da ville det blitt flyttet to ganger.
+        const mal = sisteMal.current;
+        sisteMal.current = null;
+        husk(fra, sone);
+        setDra(null);
+        if (mal) fersk.current.onSlipp(fra, mal);
+      },
+      // Esc: kortet glir tilbake dit det kom fra, og ingenting flyttes.
+      avbryt: () => {
+        sisteMal.current = null;
+        husk(fra, sone);
+        setDra(null);
+      },
+    });
+  }
 
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
-      window.removeEventListener("pointercancel", slipp);
-      if (ramme) cancelAnimationFrame(ramme);
-      // Utføres her, ikke i en state-oppdatering: React kan kjøre dem to
-      // ganger, og da ville det blitt flyttet to ganger.
-      const mal = sisteMal.current;
-      sisteMal.current = null;
-      delete document.documentElement.dataset.drar;
-      if (aktiv) {
-        const k = fersk.current.nokkel(fra);
-        const innhold =
-          k !== undefined
-            ? document.querySelector<HTMLElement>(
-                `[data-dra-innhold="${CSS.escape(k)}"]`,
-              )
-            : null;
-        if (k !== undefined && innhold)
-          slippet.current = {
-            nokkel: k,
-            pos: pos(innhold.getBoundingClientRect())[0],
-            sone,
-            rullet: sone?.scrollTop ?? 0,
-          };
-      }
-      setDra(null);
-      if (aktiv && mal) fersk.current.onSlipp(fra, mal);
-      // Klikket som kommer etter slippet, er ikke et klikk.
-      window.setTimeout(() => (draget.current = false), 0);
-    };
-
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
-    window.addEventListener("pointercancel", slipp);
+  /**
+   * Tastaturveien (onKeyDown på raden): ⌥↑/↓, eller ⌥←/→ sideveis, flytter
+   * raden ett hakk. Raden må kunne få fokus (tabIndex), og beholder det.
+   */
+  function tast(e: Tastetrykk, p: Plass) {
+    const fram = y ? "ArrowDown" : "ArrowRight";
+    const bak = y ? "ArrowUp" : "ArrowLeft";
+    if (!e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key !== fram && e.key !== bak) return;
+    if (
+      (e.target as HTMLElement).closest(
+        "input, textarea, select, [contenteditable]",
+      )
+    )
+      return;
+    const mal = tastMal(
+      [...el.current.keys()].map(plass),
+      p,
+      e.key === fram ? 1 : -1,
+      fersk.current.full,
+    );
+    e.preventDefault();
+    if (!mal) return;
+    const k = fersk.current.nokkel(p);
+    husk(p, rulleflate(e.currentTarget as Element, akse));
+    if (k !== undefined) fokus.current = { nokkel: k, til: Date.now() + 1500 };
+    fersk.current.onSlipp(p, mal);
   }
 
   // Kortet som nettopp ble sluppet, glir fra der det sto til plassen sin.
   useLayoutEffect(() => {
+    const f = fokus.current;
+    if (f && Date.now() > f.til) fokus.current = null;
+    else if (f)
+      for (const [k, e] of el.current) {
+        if (fersk.current.nokkel(plass(k)) !== f.nokkel) continue;
+        if (document.activeElement !== e) {
+          e.focus({ preventScroll: true });
+          e.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        break;
+      }
     const sl = slippet.current;
     if (!sl) return;
     slippet.current = null;
@@ -358,6 +571,7 @@ export function useDra({
     dra,
     reg,
     begynn,
+    tast,
     /** sant rett etter et drag, så klikket som følger ikke teller */
     draget,
     erDratt,
@@ -384,5 +598,129 @@ export function useDra({
         transition: `transform ${DRATID}`,
       };
     },
+  };
+}
+
+/**
+ * Det som svever mens det dras til et mål. `x`/`y` er pekeren (ved landing:
+ * punktet den glir til); kortets øvre venstre hjørne er `x - gx`, `y - gy`.
+ */
+export type Svev<T> = {
+  id: string;
+  x: number;
+  y: number;
+  /** hvor på kortet pekeren tok tak, fra øvre venstre hjørne */
+  gx: number;
+  gy: number;
+  /** kortets størrelse da draget begynte */
+  b: number;
+  h: number;
+  /** målet pekeren er over nå, eller null */
+  mal: T | null;
+  /** sluppet (eller avbrutt): kortet glir til plassen sin */
+  lander: boolean;
+};
+
+/**
+ * Dra noe over på et mål: et navn til en annen gruppe, et kort til en annen
+ * plass, en periode inn på året. Kortet svever med pekeren; ved slipp lander
+ * det der `land` sier, og først da utføres flyttingen. Esc lar det gli
+ * tilbake dit det ble tatt fra.
+ *
+ * Kortet tegnes av skjermen selv, `position: fixed` på `hjorne(svev)`, med
+ * `pointer-events: none` og klassen `dra-svev` (og `dra-lander` ved landing).
+ */
+export function useDraTil<T>({
+  finn,
+  land,
+  onSlipp,
+  onKlikk,
+}: {
+  /** målet under pekeren; `under` er elementet der */
+  finn: (under: HTMLElement | null, p: Peker, id: string) => T | null;
+  /**
+   * Hvor kortet lander (øvre venstre hjørne på skjermen) når det slippes på
+   * `mal`. Uten svar slippes det der det er.
+   */
+  land?: (id: string, mal: T | null) => { x: number; y: number } | undefined;
+  onSlipp: (id: string, mal: T) => void;
+  /** et trykk som aldri ble et drag */
+  onKlikk?: (id: string) => void;
+}) {
+  const [svev, setSvev] = useState<Svev<T> | null>(null);
+  const draget = useRef(false);
+  const tid = useRef(0);
+  const fersk = useRef({ finn, land, onSlipp, onKlikk });
+  fersk.current = { finn, land, onSlipp, onKlikk };
+
+  /** `kort`: elementet som svever, om det ikke er det som ble trykket på. */
+  function begynn(e: Trykk, id: string, kort?: Element | null) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const r = (kort ?? (e.currentTarget as Element)).getBoundingClientRect();
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    const gx = x0 - r.left;
+    const gy = y0 - r.top;
+    let mal: T | null = null;
+    let siste: Svev<T> | null = null;
+    const sett = (s: Svev<T> | null) => {
+      siste = s;
+      setSvev(s);
+    };
+
+    // Glir til (x, y) og gjør `etter` når det er landet.
+    const landPa = (x: number, y: number, etter: () => void) => {
+      if (!siste) return etter();
+      sett({ ...siste, x, y, mal: null, lander: true });
+      window.clearTimeout(tid.current);
+      tid.current = window.setTimeout(() => {
+        sett(null);
+        etter();
+      }, LANDTID);
+    };
+
+    folgPeker(e, {
+      draget,
+      flytt: (p) => {
+        const under = document.elementFromPoint(p.x, p.y) as HTMLElement | null;
+        mal = fersk.current.finn(under, p, id);
+        sett({
+          id,
+          x: p.x,
+          y: p.y,
+          gx,
+          gy,
+          b: r.width,
+          h: r.height,
+          mal,
+          lander: false,
+        });
+      },
+      slipp: () => {
+        const m = mal;
+        const til = fersk.current.land?.(id, m);
+        const utfor = () => {
+          if (m !== null) fersk.current.onSlipp(id, m);
+        };
+        if (til) landPa(til.x + gx, til.y + gy, utfor);
+        else {
+          sett(null);
+          utfor();
+        }
+      },
+      avbryt: () => landPa(x0, y0, () => {}),
+      klikk: () => fersk.current.onKlikk?.(id),
+    });
+  }
+
+  return {
+    svev,
+    begynn,
+    /** sant rett etter et drag, så klikket som følger ikke teller */
+    draget,
+    /** øvre venstre hjørne for kortet som svever */
+    hjorne: (s: Svev<T>) => ({ left: s.x - s.gx, top: s.y - s.gy }),
   };
 }
