@@ -27,7 +27,7 @@ import {
   hentOktnotater,
   type Tidslinjepunkt,
 } from "../../data/elevnotat";
-import { Skarprikk } from "../../ui/Skarprikk";
+import { Skarprikk, type Skarslag } from "../../ui/Skarprikk";
 import {
   lytt,
   lyttElever,
@@ -43,6 +43,7 @@ import {
 import { Velger } from "../../ui/Velger";
 import { Knapp } from "../../ui/felles";
 import { useArk } from "../../ui/Arkstabel";
+import { FORKLARING } from "../ElevPanel";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { hovedtast, tast as visTast } from "../../ui/taster";
 import { useSisteSvar } from "../../ui/sisteSvar";
@@ -84,7 +85,7 @@ export function Elevpanel({
    * notatet fra økta. Det som settes her, er det samme som i lista.
    */
   denne: {
-    valg: { id: string; navn: string; farge: string; tast?: string }[];
+    valg: { id: string; navn: string; slag: Skarslag; tast?: string }[];
     valgt: string | null;
     onVelg: (id: string) => void;
     notat: string;
@@ -224,6 +225,12 @@ export function Elevpanel({
                 , <b className="font-medium text-aksent">mentorelev</b>
               </>
             )}
+            <button
+              onClick={onHeleKortet}
+              className="ml-3 text-aksent hover:underline"
+            >
+              Hele kortet
+            </button>
           </div>
         </div>
         <Navigering
@@ -235,9 +242,6 @@ export function Elevpanel({
         >
           <Knapp variant="stille" onClick={onRediger}>
             Rediger <Tast>{visTast("⌘E")}</Tast>
-          </Knapp>
-          <Knapp variant="stille" onClick={onHeleKortet}>
-            Hele kortet
           </Knapp>
         </Navigering>
       </div>
@@ -266,11 +270,7 @@ export function Elevpanel({
                     : "bg-ark shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
                 }`}
               >
-                <span
-                  aria-hidden
-                  className="h-3 w-3 shrink-0 rounded-full"
-                  style={{ background: v.farge }}
-                />
+                <Skarprikk slag={v.slag} storrelse={12} />
                 <span className="min-w-0 flex-1 truncate">{v.navn}</span>
                 {v.tast && <Tast>{v.tast}</Tast>}
               </button>
@@ -528,6 +528,10 @@ export function Elevpanel({
           })
         )}
       </Seksjon>
+
+      <p className="mt-auto pt-7 text-[calc(12.5px*var(--tekst-skala))] text-blekk-svak">
+        {FORKLARING}
+      </p>
     </aside>
   );
 }

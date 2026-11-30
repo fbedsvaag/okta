@@ -229,11 +229,6 @@ export function Motelogg({
           ),
         )}
       </div>
-
-      <p className="mt-2 text-etikett text-blekk-svak">
-        Dette er arbeidsmateriale. Helse, hjemmeforhold og andre særlige
-        kategorier hører ikke hjemme her.
-      </p>
     </Bolk>
   );
 }

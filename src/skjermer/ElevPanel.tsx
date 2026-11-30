@@ -102,6 +102,13 @@ import { visToast } from "../ui/Toast";
  * er åpent for eleven og fraværet. Navn, klasse, fag og mentor endres i
  * «Rediger» (⌘E); resten av handlingene står bak «⋯».
  */
+/**
+ * Nederst på elevkortet og i elevpanelet (40.10): det som før var to
+ * forklaringer, i én linje.
+ */
+export const FORKLARING =
+  "Arbeidsmateriale for deg. Kjønn og bilde vises bare her, og helse og hjemmeforhold hører ikke hjemme her.";
+
 export function ElevPanel({
   elevId,
   aktivtSkolearId,
@@ -1010,8 +1017,9 @@ export function ElevPanel({
         </div>
       )}
 
-      <footer className="shrink-0 whitespace-nowrap border-t border-linje-medium px-[30px] py-[9px] text-right text-[calc(11.5px*var(--tekst-skala))] text-blekk-svak">
-        Kjønn og bilde vises bare her og går aldri ut av appen.
+      {/* De to forklaringene er én linje (40.10). */}
+      <footer className="shrink-0 border-t border-linje-medium px-[30px] py-[9px] text-[calc(12.5px*var(--tekst-skala))] text-blekk-svak">
+        {FORKLARING}
       </footer>
     </section>
   );

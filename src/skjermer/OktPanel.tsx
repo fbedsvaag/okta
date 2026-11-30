@@ -789,7 +789,7 @@ export function OktPanel({
                   ].map((v) => ({
                     id: v.id,
                     navn: v.teller_ikke === 1 ? "Ikke i økta" : v.kode,
-                    farge: skalafarge(v.farge) || "var(--color-borte)",
+                    slag: slagFraVerdi(v),
                     tast: tastekart.get(v.id),
                   })),
                   valgt: elever[markert].skalaverdiId,
