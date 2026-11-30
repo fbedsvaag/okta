@@ -200,7 +200,7 @@ export function Tidsplanliste({
                       : "grid-cols-[96px_minmax(0,1fr)] rounded-[10px] px-2.5"
                   } ${
                     slippHer
-                      ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)] transition-[background-color,box-shadow] duration-200"
+                      ? "bg-valgt"
                       : erValgt
                         ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(36,70,138,.12)]"
                         : dra || pille
@@ -209,12 +209,23 @@ export function Tidsplanliste({
                   }`}
                 >
                   {kanDra && (
-                    <span
+                    // Grepet vises ved hover og fokus (tegningen).
+                    <svg
                       aria-hidden
-                      className="absolute left-[124px] top-1/2 -mt-2 cursor-grab text-[12px] leading-none tracking-[-2px] text-blekk-svakest opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 14 14"
+                      className="pointer-events-none absolute left-[122px] top-1/2 -mt-[7px] cursor-grab text-blekk-svak opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
                     >
-                      ⋮⋮
-                    </span>
+                      <g fill="currentColor">
+                        <circle cx="5" cy="3" r="1.2" />
+                        <circle cx="9" cy="3" r="1.2" />
+                        <circle cx="5" cy="7" r="1.2" />
+                        <circle cx="9" cy="7" r="1.2" />
+                        <circle cx="5" cy="11" r="1.2" />
+                        <circle cx="9" cy="11" r="1.2" />
+                      </g>
+                    </svg>
                   )}
                   {/* Tida står på plassen, ikke på eleven. */}
                   <span
@@ -371,10 +382,13 @@ export function Tidsplanliste({
         </div>
       )}
       {kanDra && (
-        <p className="mt-4 max-w-[720px] text-[13px] text-blekk-svak">
+        <p className="mt-4 max-w-[720px] text-[13px] leading-[22px] text-blekk-svak">
           {grupper
-            ? "Dra i ⋮⋮ for å bytte tid. Dra et navn over i en annen gruppe for å flytte eleven."
-            : "Dra i ⋮⋮ for å endre rekkefølgen. Tidene står på plassene."}
+            ? "Dra en rad for å bytte tid, eller et navn over i en annen gruppe. "
+            : "Dra en rad for å bytte tid. "}
+          Tidene står stille. Med tastaturet: <Tast>⌥</Tast>
+          <Tast>↑</Tast>
+          <Tast>↓</Tast> flytter raden. <Tast>Esc</Tast> avbryter et drag.
         </p>
       )}
       {pille &&
@@ -391,6 +405,14 @@ export function Tidsplanliste({
           document.body,
         )}
     </div>
+  );
+}
+
+function Tast({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="mx-px inline-grid h-[18px] min-w-[18px] place-items-center rounded px-1 font-sans text-[11px] font-medium text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)]">
+      {children}
+    </kbd>
   );
 }
 
