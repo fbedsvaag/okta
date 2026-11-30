@@ -283,7 +283,7 @@ med elev, samtaletimeplanen og fordelingen, kalenderens samtaletimeplan,
 ⌘K-treff og elevkortet (56–72 px). Uten bilde vises en enkel illustrasjon
 — jente, gutt eller nøytral etter `elev.kjonn` — i palettens farger: lys
 grunn (`--pal-lys`), ansikt og kropp i mellomtone (`--pal-mid`), hår i
-aksenten med 70 % dekning. Den bytter farge med paletten. Ikke initialer. Bildet går aldri ut av
+aksenten med 70 % dekning. Den bytter farge med paletten. Ikke initialer, med ett unntak: i samtaletidsplanen (39.6) står navnene tett i faste kolonner, og der er initialene reserven. Bildet går aldri ut av
 appen (eksport, utskrift, CalDAV, oppsettfil).
 
 **Vurderinger merkes med ikon foran tittelen.** 16 × 16, radius 4, gull

@@ -77,9 +77,15 @@ export function Elevfoto({
   storrelse = 20,
   navn,
   kjonn,
+  initialer,
   klasse = "",
 }: {
   elevId: string;
+  /**
+   * Uten bilde: initialene fra `navn` i stedet for den tegnede figuren.
+   * Bare i samtaletidsplanen (39.6), der navnene står tett i kolonner.
+   */
+  initialer?: boolean;
   /** til plassholderen når bildet mangler; ellers slås det opp */
   kjonn?: Kjonn;
   /** sidene i px */
@@ -101,6 +107,24 @@ export function Elevfoto({
         klasse={klasse}
       />
     );
+  if (initialer && navn) {
+    const d = navn.trim().split(/\s+/);
+    const ini =
+      (d[0][0] ?? "") + (d.length > 1 ? (d[d.length - 1][0] ?? "") : "");
+    return (
+      <span
+        aria-hidden
+        className={`grid shrink-0 place-items-center rounded-full bg-flate font-medium text-blekk-dempet ${klasse}`}
+        style={{
+          width: storrelse,
+          height: storrelse,
+          fontSize: Math.round(storrelse * 0.44),
+        }}
+      >
+        {ini.toUpperCase()}
+      </span>
+    );
+  }
   return <Plassholder storrelse={storrelse} kjonn={kjonn} klasse={klasse} />;
 }
 

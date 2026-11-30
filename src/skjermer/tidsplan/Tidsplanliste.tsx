@@ -2,7 +2,8 @@ import { flytt, type Utlagtdag } from "../../data/tidsplan";
 import { medlemmerAv, tilMin } from "../../data/samtale";
 import { nyPlass, useDra, useDraTil, type Mal } from "../../ui/dra";
 import { langDato } from "../samtaler/deler";
-import { type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useGlid } from "../../ui/useGlid";
 import { createPortal } from "react-dom";
 import { Ticker } from "../../ui/Ticker";
 import { Elevfoto } from "../../ui/Elevfoto";
@@ -101,18 +102,51 @@ export function Tidsplanliste({
       return plass && plass !== plassAv(elevId) ? { til: plass } : null;
     },
     land: (elevId, mal) => {
+      if (mal?.til) {
+        // Neste ledige kolonne i gruppa navnet slippes i.
+        const grid = document.querySelector(
+          `[data-plass="${CSS.escape(mal.til)}"] [data-navnegrid]`,
+        );
+        const r = grid?.getBoundingClientRect();
+        if (r) {
+          const n = medlemmerAv(mal.til).length;
+          return {
+            x: r.left + (n % NAVNKOLONNER) * NAVNBREDDE,
+            y: r.top + Math.floor(n / NAVNKOLONNER) * NAVNHOYDE,
+          };
+        }
+      }
       const sel =
         mal === null
           ? `[data-pille="${CSS.escape(elevId)}"]`
-          : mal.til === null
-            ? "[data-egen-plass]"
-            : `[data-plass="${CSS.escape(mal.til)}"] [data-dra-innhold]`;
+          : "[data-egen-plass]";
       const r = document.querySelector(sel)?.getBoundingClientRect();
       return r ? { x: r.left, y: r.top } : undefined;
     },
-    onSlipp: (elevId, mal) => onFlyttMedlem?.(elevId, mal.til),
+    onSlipp: (elevId, mal) => {
+      // Navnet som ble sluppet, har alt glidd på plass; de andre glir.
+      nettopp.current = elevId;
+      onFlyttMedlem?.(elevId, mal.til);
+    },
   });
   const over = pille?.mal === null ? undefined : pille?.mal.til;
+
+  // Når en elev flyttes, glir navnene som blir igjen i gruppa på plass
+  // (useGlid). Nøkkelen er hvem som er i hvilken gruppe, ikke rekkefølgen:
+  // en rad som dras, glir allerede med dra.ts.
+  const beholder = useRef<HTMLDivElement>(null);
+  const nettopp = useRef<string | null>(null);
+  useGlid(
+    beholder,
+    flat
+      .map((p) => [...medlemmerAv(p)].sort().join("+"))
+      .sort()
+      .join("|"),
+  );
+  useEffect(() => {
+    const t = window.setTimeout(() => (nettopp.current = null), 600);
+    return () => window.clearTimeout(t);
+  });
 
   if (utlagt.length === 0)
     return (
@@ -125,7 +159,7 @@ export function Tidsplanliste({
   const visNavn = (id: string) => kortnavn?.get(id) ?? navn.get(id) ?? "?";
 
   return (
-    <div>
+    <div ref={beholder}>
       {utlagt.map((d, di) => (
         <div key={d.dag.id} className="mb-3">
           {kanDra ? (
@@ -261,7 +295,17 @@ export function Tidsplanliste({
                           : ""
                       }`}
                     >
-                      <div className="flex flex-wrap gap-0.5">
+                      {/* Faste kolonner (39.6): elev 1, 2 og 3 står rett
+                          under hverandre i hele planen, og en gruppe hopper
+                          ikke i bredde når et navn flyttes. */}
+                      <div
+                        data-navnegrid
+                        className="grid"
+                        style={{
+                          gridTemplateColumns: `repeat(${NAVNKOLONNER}, ${NAVNBREDDE}px)`,
+                          gridAutoRows: NAVNHOYDE,
+                        }}
+                      >
                         {medlemmer.map((id) => {
                           const m = rad(id);
                           return (
@@ -269,12 +313,15 @@ export function Tidsplanliste({
                               key={id}
                               data-ikke-dra
                               data-pille={id}
+                              data-glid={
+                                nettopp.current === id ? undefined : `n-${id}`
+                              }
                               onPointerDown={(e) =>
                                 kanFlytteMedlem && begynnPille(e, id)
                               }
                               title={navn.get(id)}
                               // Ikke en pille (39.6): elevbildet og «Fornavn E.».
-                              className={`inline-flex h-8 max-w-full items-center gap-2 whitespace-nowrap rounded-vanlig pl-1 pr-2.5 transition-opacity duration-200 ${
+                              className={`flex h-8 min-w-0 items-center gap-2 justify-self-start whitespace-nowrap rounded-vanlig pl-1 pr-2.5 transition-opacity duration-200 ${
                                 kanFlytteMedlem
                                   ? "cursor-grab touch-none hover:bg-flate"
                                   : ""
@@ -290,6 +337,7 @@ export function Tidsplanliste({
                                 elevId={id}
                                 storrelse={24}
                                 navn={navn.get(id)}
+                                initialer
                               />
                               <span className="truncate">{visNavn(id)}</span>
                               {m.merke !== null && m.merke !== "–" && (
@@ -323,6 +371,7 @@ export function Tidsplanliste({
                         elevId={r.elevId}
                         storrelse={24}
                         navn={navn.get(r.elevId)}
+                        initialer
                       />
                       <span
                         className={`min-w-0 truncate ${
@@ -407,6 +456,11 @@ export function Tidsplanliste({
     </div>
   );
 }
+
+/** Kolonnene navnene står i, i en gruppe (39.6, tegningen). */
+const NAVNKOLONNER = 4;
+const NAVNBREDDE = 140;
+const NAVNHOYDE = 32;
 
 function Tast({ children }: { children: ReactNode }) {
   return (
