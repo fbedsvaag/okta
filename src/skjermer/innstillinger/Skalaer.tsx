@@ -173,9 +173,17 @@ export function Skalaer() {
   const fylt = verdier.filter((v) => v.kode.trim());
   const rang = rangFor(verdier);
   const medTast = verdier.filter((_, i) => rang[i] !== 0).length <= 9;
+  // Samme regel som `taster` i skala.ts: i skåringen får «ingenting her»
+  // tasten etter de andre (38.7), i vurderinger 0. En skala for begge
+  // vises som skåring, der tastene brukes mest.
+  const andre = verdier.filter((v, j) => rang[j] !== 0 && v.kode.trim()).length;
   const tast = (i: number) => {
     if (!medTast || !verdier[i].kode.trim()) return "";
-    if (rang[i] === 0) return "0";
+    if (rang[i] === 0) {
+      if (utkast?.bruksomrade === "vurdering") return "0";
+      const nr = andre + 1;
+      return nr <= 9 ? String(nr) : "";
+    }
     return String(
       verdier.slice(0, i + 1).filter((_, j) => rang[j] !== 0).length,
     );

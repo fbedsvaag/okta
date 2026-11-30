@@ -43,7 +43,7 @@
 
 <img src="docs/readme/skaring.png" alt="Økta åpen i skåring" width="100%">
 
-1. **Trafikklyset først i raden.** <kbd>3</kbd> grønn, <kbd>2</kbd> gul, <kbd>1</kbd> rød, <kbd>0</kbd> ikke i økta. Markøren går videre av seg selv.
+1. **Trafikklyset først i raden.** <kbd>3</kbd> grønn, <kbd>2</kbd> gul, <kbd>1</kbd> rød, <kbd>4</kbd> ikke i økta. Markøren går videre av seg selv.
 2. **Fra forrige økt.** Det du skrev sist og planen for i dag, ved siden av klasselista.
 3. **Øktlogg.** Skriv hvordan det gikk. `[ ]` blir et gjøremål på I dag.
 4. **Tastene står nederst.** <kbd>N</kbd> gir notat på eleven, <kbd>Esc</kbd> lukker, og alt er lagret.

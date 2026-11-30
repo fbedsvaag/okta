@@ -193,7 +193,7 @@ export function OktPanel({
     };
   }, [okt.id, okt.skolearFagId]);
 
-  const tastekart = taster(verdier);
+  const tastekart = taster(verdier, "skaring");
   /**
    * Plottet har fast rekkefølge (DESIGN.md §9): verdiene stigende, og
    * «ingenting her» (rang 0) til slutt — rød · gul · grønn · ikke i økta.
@@ -767,7 +767,7 @@ export function OktPanel({
                 .join(" · ")}
             </Tasthint>
             {nullverdi && (
-              <Tasthint taster={[tastekart.get(nullverdi.id) ?? "0"]}>
+              <Tasthint taster={[tastekart.get(nullverdi.id) ?? ""]}>
                 {nullverdi.teller_ikke === 1
                   ? "borte"
                   : nullverdi.kode.toLowerCase()}

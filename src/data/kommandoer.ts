@@ -127,7 +127,7 @@ export const HJELP: Hjelp[] = [
   },
   {
     sporsmal: "Hvordan skårer jeg en økt?",
-    svar: "Åpne økta og trykk 1, 2 eller 3 for rød, gul eller grønn, 0 for «ikke i økta». Pilene flytter mellom elevene.",
+    svar: "Åpne økta og trykk 1, 2 eller 3 for rød, gul eller grønn, 4 for «ikke i økta». Pilene flytter mellom elevene.",
     knapp: "Gå til I dag",
     kommando: "ga:idag",
     ord: "skåre skåring innsats trafikklys fravær borte",
@@ -222,7 +222,7 @@ export const TASTER: [string, string][] = [
   ],
   ["⌘1–9", "Fagene under Økter"],
   ["⌘,", "Innstillinger"],
-  ["1 2 3 · 0", "Skår rød, gul, grønn · ikke i økta"],
+  ["1 2 3 · 4", "Skår rød, gul, grønn · ikke i økta"],
   ["1–6", "Karakter i en vurdering, halvårskarakter i Karakterer"],
   ["⌘↵", "Neste elev i en vurdering eller samtale"],
   ["K", "Klassekartet i økta"],

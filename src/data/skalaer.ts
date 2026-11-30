@@ -22,7 +22,7 @@ export type Redigerbar = {
   farge: Skalaverdi["farge"];
   bestatt: number | null;
   teller_ikke: number;
-  /** verdien hadde rang 0 (tast 0, «ingenting her»), og beholder det øverst */
+  /** verdien hadde rang 0 («ingenting her»: tast 4 i skåringen, 0 i vurderinger), og beholder det øverst */
   null0?: boolean;
 };
 

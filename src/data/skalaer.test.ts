@@ -80,6 +80,22 @@ describe("taster (22.4)", () => {
     ]);
   });
 
+  it("i skåringen får «ikke i økta» tasten etter de andre (38.7)", () => {
+    // Trafikklyset: ikke i økta (rang 0), rød, gul, grønn.
+    expect([...taster(verdier(4, true), "skaring").entries()]).toEqual([
+      ["0", "4"],
+      ["1", "1"],
+      ["2", "2"],
+      ["3", "3"],
+    ]);
+    // Ingen tast 0 i skåringen.
+    expect([...taster(verdier(4, true), "skaring").values()]).not.toContain(
+      "0",
+    );
+    // Er det ikke plass innenfor 1–9, får den ingen tast.
+    expect(taster(verdier(10, true), "skaring").get("0")).toBeUndefined();
+  });
+
   it("over ni verdier: ingen taster", () => {
     expect(taster(verdier(10)).size).toBe(0);
     expect(taster(verdier(21)).size).toBe(0);
