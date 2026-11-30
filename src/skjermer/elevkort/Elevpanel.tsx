@@ -17,7 +17,19 @@ import {
   type Tidslinjepunkt,
 } from "../../data/elevnotat";
 import { Skarprikk } from "../../ui/Skarprikk";
-import { lytt, lyttElever, lyttVurderinger } from "../../data/endringer";
+import {
+  lytt,
+  lyttElever,
+  lyttKlassekart,
+  lyttVurderinger,
+} from "../../data/endringer";
+import {
+  hentElevIKart,
+  leggTilRegel,
+  slettRegel,
+  type ElevIKart,
+} from "../../data/klassekart";
+import { Velger } from "../../ui/Velger";
 import { Knapp } from "../../ui/felles";
 import { useArk } from "../../ui/Arkstabel";
 import { Elevfoto } from "../../ui/Elevfoto";
@@ -82,6 +94,8 @@ export function Elevpanel({
   const [ruter, setRuter] = useState<HeatmapRute[]>([]);
   const [notater, setNotater] = useState<Tidslinjepunkt[]>([]);
   const [vurderinger, setVurderinger] = useState<ElevVurdering[]>([]);
+  const [kart, setKart] = useState<ElevIKart[]>([]);
+  const [leggerTil, setLeggerTil] = useState(false);
   const ark = useArk();
   const vakt = useSisteSvar();
   useEffect(() => {
@@ -94,8 +108,10 @@ export function Elevpanel({
         hentElevnotater(elevId),
         hentOktnotater(elevId),
         hentElevVurderinger(elevId, skolearId),
-      ]).then(([g, a, h, n, o, v]) => {
+        hentElevIKart(elevId, skolearId),
+      ]).then(([g, a, h, n, o, v, k]) => {
         if (!gjeldende()) return;
+        setKart(k);
         setVurderinger(v.filter((x) => x.skolearFagId === skolearFagId));
         // De siste først, uansett om det er møtelogg eller økt (40.7).
         setNotater(
@@ -111,10 +127,12 @@ export function Elevpanel({
     const a = lyttElever(les);
     const b = lytt(les);
     const c = lyttVurderinger(les);
+    const d = lyttKlassekart(les);
     return () => {
       a();
       b();
       c();
+      d();
     };
   }, [elevId, skolearId, skolearFagId]);
   const forrige = sist(ruter, oktDato);
@@ -316,6 +334,117 @@ export function Elevpanel({
         )}
       </Seksjon>
 
+      {/* I klassen (40.8): etikett til venstre, verdien til høyre. */}
+      <Seksjon tittel="I klassen">
+        {(() => {
+          // Kartet for faget økta er i, ellers det første som er brukt.
+          const her =
+            kart.find(
+              (k) => k.kildeType === "fag" && k.kildeId === skolearFagId,
+            ) ?? kart.find((k) => k.plass !== null);
+          const kort = (e: { fornavn: string; etternavn: string }) =>
+            `${e.fornavn} ${e.etternavn.charAt(0)}.`;
+          // «Kan ikke sitte med» er én liste for eleven, ikke én per kart.
+          const regler = new Map<string, { navn: string; ider: string[] }>();
+          for (const k of kart)
+            for (const r of k.regler) {
+              const x = regler.get(r.andre.id) ?? {
+                navn: kort(r.andre),
+                ider: [],
+              };
+              x.ider.push(r.id);
+              regler.set(r.andre.id, x);
+            }
+          const medelever = new Map(
+            kart.flatMap((k) => k.medelever).map((m) => [m.id, m]),
+          );
+          const gruppe = her?.iGruppeMed ?? [];
+          return (
+            <>
+              {her && her.sitterVed.length > 0 && (
+                <Linje etikett="Sitter ved">
+                  {her.sitterVed.map(kort).join(", ")}
+                  {her.last &&
+                    `, låst til ${her.rad === 1 ? "første rad" : `rad ${her.rad}`}`}
+                </Linje>
+              )}
+              {gruppe.length > 0 && (
+                <Linje etikett="Gruppe">
+                  {gruppe.slice(0, 4).map(kort).join(", ")}
+                  {gruppe.length > 4 && (
+                    <span className="text-blekk-svak">
+                      {" "}
+                      og {gruppe.length - 4} til
+                    </span>
+                  )}
+                </Linje>
+              )}
+              {kart.length > 0 && (
+                <Linje etikett="Kan ikke sitte med">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {[...regler].map(([andre, r]) => (
+                      <span
+                        key={andre}
+                        className="inline-flex items-center gap-1"
+                      >
+                        {r.navn}
+                        <button
+                          aria-label={`Fjern ${r.navn}`}
+                          onClick={() => {
+                            for (const id of r.ider) void slettRegel(id);
+                          }}
+                          className="text-blekk-svak hover:text-feil"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                    {regler.size === 0 && !leggerTil && (
+                      <span className="text-blekk-svak">ingen</span>
+                    )}
+                    {leggerTil ? (
+                      <Velger
+                        startApen
+                        onLukk={() => setLeggerTil(false)}
+                        verdi=""
+                        settVerdi={(andre) => {
+                          // I hvert kart der begge er med.
+                          for (const k of kart)
+                            if (k.medelever.some((m) => m.id === andre))
+                              void leggTilRegel(
+                                k.kildeType,
+                                k.kildeId,
+                                elevId,
+                                andre,
+                              );
+                          setLeggerTil(false);
+                        }}
+                        variant="liten"
+                        etikett="Elev"
+                        plassholder="Velg elev"
+                        valg={[...medelever.values()]
+                          .filter((m) => !regler.has(m.id))
+                          .map((m) => ({
+                            verdi: m.id,
+                            tekst: `${m.fornavn} ${m.etternavn}`,
+                          }))}
+                      />
+                    ) : (
+                      <button
+                        onClick={() => setLeggerTil(true)}
+                        className="text-aksent hover:underline"
+                      >
+                        Legg til
+                      </button>
+                    )}
+                  </span>
+                </Linje>
+              )}
+            </>
+          );
+        })()}
+      </Seksjon>
+
       {/* Vurderinger (40.7): tittel, dato og resultat. Ingen beregning. */}
       <Seksjon tittel="Vurderinger">
         {vurderinger.length === 0 ? (
@@ -352,6 +481,22 @@ export function Elevpanel({
   );
 }
 
+/** Én linje i «I klassen»: etikett 140 px i t2, verdien til høyre. */
+function Linje({
+  etikett,
+  children,
+}: {
+  etikett: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-[140px_minmax(0,1fr)] gap-3 border-t border-linje-svak py-[7px] first:border-t-0">
+      <span className="text-blekk-dempet">{etikett}</span>
+      <span className="min-w-0">{children}</span>
+    </div>
+  );
+}
+
 /** En seksjon i panelet: etikett 13 px/600, og noe lite til høyre (40.6). */
 function Seksjon({
   tittel,
@@ -372,7 +517,7 @@ function Seksjon({
           </span>
         )}
       </div>
-      {children}
+      <div>{children}</div>
     </section>
   );
 }
