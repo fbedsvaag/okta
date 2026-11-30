@@ -35,6 +35,7 @@ import {
 import { hentForfalte } from "../data/elevnotat";
 import { useArk } from "../ui/Arkstabel";
 import { IVerktoylinja } from "../ui/Verktoylinje";
+import { LaerNavn } from "./LaerNavn";
 import { Hovermarkor } from "../ui/Hovermarkor";
 import {
   Avkrysning,
@@ -110,6 +111,8 @@ export function Elever({
   const [forfalte, setForfalte] = useState<Set<string>>(new Set());
   const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
   const [nyApen, setNyApen] = useState(false);
+  // Lær navnene (38.11): de elevene som står i lista nå.
+  const [laerNavn, setLaerNavn] = useState(false);
   // Sist lagde elev: raden glir inn med et kort blink (19.1).
   const [nyeste, setNyeste] = useState<string | null>(null);
   useEffect(() => {
@@ -450,6 +453,14 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
           >
             ⋯
           </button>
+          {synlige.length > 0 && (
+            <button
+              onClick={() => setLaerNavn(true)}
+              className="flex h-8 items-center rounded-full px-3 text-liten text-blekk-dempet hover:text-blekk"
+            >
+              Lær navnene
+            </button>
+          )}
           <button
             onClick={onLimInn}
             className="flex h-8 items-center rounded-full px-3 text-liten text-blekk-dempet hover:text-blekk"
@@ -490,6 +501,21 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
         </span>
       </IVerktoylinja>
 
+      {laerNavn && (
+        <LaerNavn
+          elever={synlige.map((e) => ({
+            elevId: e.id,
+            fornavn: e.fornavn,
+            etternavn: e.etternavn,
+            klasse: e.klasseNavn,
+          }))}
+          tittel={
+            fag.find((f) => f.id === filterFag)?.kode ??
+            (sok.trim() ? `«${sok.trim()}»` : "Alle elever")
+          }
+          onLukk={() => setLaerNavn(false)}
+        />
+      )}
       {meny && (
         <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
           <Menyvalg onKlikk={() => setFane("klasser")}>

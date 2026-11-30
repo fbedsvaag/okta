@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Elevfoto } from "../ui/Elevfoto";
+import { LaerNavn } from "./LaerNavn";
 import { Bryter, Fagfirkant, Statusord } from "../ui/felles";
 import { narTekst, standardModus, type Oktmodus } from "../data/oktplan";
 import { kortDag } from "../data/fagside";
@@ -118,6 +119,8 @@ export function OktPanel({
   const [verdier, setVerdier] = useState<Skalaverdi[]>([]);
   const [markert, setMarkert] = useState(0);
   const [notatFor, setNotatFor] = useState<string | null>(null);
+  // Lær navnene (38.11), over økta.
+  const [laerNavn, setLaerNavn] = useState(false);
   const liste = useRef<HTMLDivElement>(null);
   // Kartkortet (27) og raden som blinker når en elev klikkes i det.
   const [kartApen, setKartApen] = useState(false);
@@ -578,6 +581,14 @@ export function OktPanel({
                   </span>
                 )}
                 <span className="flex-1" />
+                {elever.length > 0 && (
+                  <button
+                    onClick={() => setLaerNavn(true)}
+                    className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet hover:text-blekk"
+                  >
+                    Lær navnene
+                  </button>
+                )}
                 {/* Alle · Til stede · Borte (16.1), tastene A og B. */}
                 {borteverdi && elever.length > 0 && (
                   <Bryter
@@ -785,6 +796,19 @@ export function OktPanel({
             </span>
           </Tastestripe>
         </>
+      )}
+      {laerNavn && (
+        <LaerNavn
+          elever={elever}
+          tittel={[
+            okt.fagKode,
+            ...new Set(elever.map((e) => e.klasse).filter(Boolean)),
+          ].join(", ")}
+          onLukk={() => {
+            setLaerNavn(false);
+            liste.current?.focus();
+          }}
+        />
       )}
     </section>
   );

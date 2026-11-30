@@ -2760,3 +2760,86 @@ textarea,
     animation: none;
   }
 }
+
+/* ------------------------------------------------ Lær navnene (38.11) */
+/* En ekte bunke: neste kort ligger under og løfter seg når det øverste
+   går. Ingenting hentes inn. */
+.navnekort-bunke {
+  position: relative;
+  width: 340px;
+  height: 420px;
+  perspective: 1200px;
+}
+.navnekort-lag {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms;
+}
+.navnekort-lag.d1 {
+  transform: translateY(10px) scale(0.96);
+}
+.navnekort-lag.d2 {
+  transform: translateY(20px) scale(0.92);
+}
+.navnekort-lag.d1 .navnekort-side {
+  background: color-mix(in srgb, var(--color-flate) 30%, var(--color-ark));
+}
+.navnekort-lag.d2 .navnekort-side {
+  background: color-mix(in srgb, var(--color-flate) 60%, var(--color-ark));
+}
+.navnekort-lag.ut-h,
+.navnekort-lag.ut-v {
+  opacity: 0;
+  transition:
+    transform 300ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 300ms;
+}
+.navnekort-lag.ut-h {
+  transform: translateX(560px) rotate(14deg);
+}
+.navnekort-lag.ut-v {
+  transform: translateX(-560px) rotate(-14deg);
+}
+.navnekort-bunke.uten .navnekort-lag,
+.navnekort-bunke.uten .navnekort {
+  transition: none !important;
+}
+.navnekort {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.navnekort.snudd {
+  transform: rotateY(180deg);
+}
+.navnekort-side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 12px;
+  background: var(--color-ark);
+  box-shadow:
+    0 1px 2px rgba(28, 28, 26, 0.08),
+    0 0 0 1px var(--color-linje);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.navnekort-side.bak {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .navnekort-lag,
+  .navnekort {
+    transition: none !important;
+  }
+}

@@ -19,6 +19,7 @@ import { useArk } from "../ui/Arkstabel";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 import { IVerktoylinja } from "../ui/Verktoylinje";
 import { folgPeker } from "../ui/dra";
+import { LaerNavn } from "./LaerNavn";
 
 const LILLA = "#7d6bb0";
 const BLA = "#4f7ac0";
@@ -70,6 +71,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
   const [kamera, setKamera] = useState<Kamera>(STANDARDKAMERA);
   const [valgt, setValgt] = useState<string | null>(null);
   const [drar, setDrar] = useState<number | null>(null);
+  const [laerNavn, setLaerNavn] = useState(false);
   const [hov, setHov] = useState<number | null>(null);
   const [kApen, setKApen] = useState(false);
   const [, setTikk] = useState(0);
@@ -370,7 +372,27 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
         <span className="ml-auto text-liten text-blekk-dempet">
           {data.elever.length} elever · bare for deg
         </span>
+        {data.elever.length > 0 && (
+          <button
+            onClick={() => setLaerNavn(true)}
+            className="flex h-8 items-center rounded-full px-3 text-liten text-blekk-dempet hover:text-blekk"
+          >
+            Lær navnene
+          </button>
+        )}
       </IVerktoylinja>
+      {laerNavn && (
+        <LaerNavn
+          elever={data.elever.map((e) => ({
+            elevId: e.id,
+            fornavn: e.fornavn,
+            etternavn: e.etternavn,
+            klasse: null,
+          }))}
+          tittel={fag.kode}
+          onLukk={() => setLaerNavn(false)}
+        />
+      )}
       <div
         className="grid min-h-0 flex-1 gap-6"
         style={{
