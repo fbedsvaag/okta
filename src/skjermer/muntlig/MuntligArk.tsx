@@ -28,8 +28,8 @@ import {
 } from "../../data/tidsplan";
 import { lyttVurderinger, varsleVurderinger } from "../../data/endringer";
 import type { Skalaverdi } from "../../skala";
-import { Bryter, Fagfirkant } from "../../ui/felles";
-import { kortDag } from "../../data/vurderingsoversikt";
+import { Knapp } from "../../ui/felles";
+import { Vurderingstopp } from "./Topp";
 import { Tidsplanliste } from "../tidsplan/Tidsplanliste";
 import { useLagrePlan } from "../tidsplan/bruk";
 import { Ferdigkort, ferdiglinje } from "../tidsplan/Ferdigkort";
@@ -222,61 +222,52 @@ export function MuntligArk({
   if (!data || !modus) return null;
   const v = vurdering;
   const fortsatt = data.elever.length - ferdige;
-  const forste = data.dager.find((d) => d.dato)?.dato;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {sti && <div className="shrink-0 px-6 pt-4">{sti}</div>}
-      <header className="flex shrink-0 flex-wrap items-center gap-2.5 px-6 pb-3 pt-1">
-        <Fagfirkant farge={v.farge} storrelse={10} />
-        <span className="text-[calc(15px*var(--tekst-skala))] font-semibold">
-          {v.tittel}
-        </span>
-        <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-          {[v.fagKode, forste ? kortDag(forste) : null, v.skalaNavn]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-        <span className="ml-2.5">
-          <Bryter
-            storrelse="liten"
-            verdi={modus}
-            settVerdi={(m) => setModus(m as Modus)}
-            valg={[
-              { id: "plan", navn: "Planlegg" },
-              { id: "gj", navn: "Gjennomfør" },
-              { id: "res", navn: "Resultater" },
-            ]}
-          />
-        </span>
-        <span className="flex-1" />
-        <span className="text-liten tabular-nums text-blekk-dempet">
-          {data.elever.length - fortsatt} av {data.elever.length} ferdig
-        </span>
-        <button
-          onClick={async () => {
-            await kopierTidsplan(data, utlagt);
-            setKopiert(true);
-            window.setTimeout(() => setKopiert(false), 1500);
-          }}
-          disabled={!data.harPlan}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:opacity-40"
-        >
-          {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
-        </button>
-        <Slettmeny
-          tekst="Slett vurderingen…"
-          under={data.harPlan ? "Tidsplanen slettes også" : undefined}
-          onSlett={async () => {
-            if (!(await slettVurderingMedSporsmal(v))) return;
-            onLukk();
-            onEndret();
-          }}
-        />
-      </header>
+      <Vurderingstopp
+        vurdering={v}
+        sti={sti}
+        onEndret={onEndret}
+        faner={{
+          verdi: modus,
+          valg: [
+            { id: "plan", navn: "Planlegg" },
+            { id: "gj", navn: "Gjennomfør" },
+            { id: "res", navn: "Resultater" },
+          ],
+        }}
+        settFane={(m) => setModus(m as Modus)}
+        hoyre={
+          <>
+            <span className="text-liten tabular-nums text-blekk-svak">
+              {data.elever.length - fortsatt} av {data.elever.length} ferdig
+            </span>
+            <Knapp
+              disabled={!data.harPlan}
+              onClick={async () => {
+                await kopierTidsplan(data, utlagt);
+                setKopiert(true);
+                window.setTimeout(() => setKopiert(false), 1500);
+              }}
+            >
+              {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
+            </Knapp>
+            <Slettmeny
+              tekst="Slett vurderingen…"
+              under={data.harPlan ? "Tidsplanen slettes også" : undefined}
+              onSlett={async () => {
+                if (!(await slettVurderingMedSporsmal(v))) return;
+                onLukk();
+                onEndret();
+              }}
+            />
+          </>
+        }
+      />
 
       <div
-        className={`grid min-h-0 flex-1 gap-[26px] px-6 ${
+        className={`grid min-h-0 flex-1 gap-[26px] px-8 pt-4 ${
           // Gruppene trenger plass til navnene ved siden av hverandre.
           data.rekke.some((p) => medlemmerAv(p).length > 1)
             ? "grid-cols-[400px_minmax(0,1fr)]"

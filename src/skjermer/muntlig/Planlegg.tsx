@@ -21,13 +21,7 @@ import {
 import type { Utlagtdag } from "../../data/tidsplan";
 import { nyId } from "../../db";
 import { slettVurderingMedSporsmal } from "../Slettmeny";
-import {
-  hentOktvalg,
-  hentVurderingsskalaer,
-  type Oktvalg,
-} from "../../data/vurderinger";
-import type { Skala } from "../../skala";
-import { Felter } from "../Vurderingsfelter";
+import { hentOktvalg, type Oktvalg } from "../../data/vurderinger";
 import { Bryter } from "../../ui/felles";
 import type { Muntligdata } from "./MuntligArk";
 import { Generator, iDag, type LagrePlan } from "../tidsplan/Generator";
@@ -126,13 +120,16 @@ export function Planlegg({
       />
       <SlikVurdererDu vurdering={data.vurdering} oppsett={data.oppsett} />
       <Oppgaver data={data} />
-      <OmVurderingen data={data} onLukk={onLukk} onEndret={onEndret} />
+      <Slett data={data} onLukk={onLukk} onEndret={onEndret} />
     </div>
   );
 }
 
-/** Tittel, frist, skala og økter, og sletting — nederst i Planlegg. */
-function OmVurderingen({
+/**
+ * Nederst i Planlegg. Tittel, type, skala, frist og beskrivelse endres i
+ * toppen (39.2).
+ */
+function Slett({
   data,
   onLukk,
   onEndret,
@@ -141,32 +138,15 @@ function OmVurderingen({
   onLukk: () => void;
   onEndret: () => void;
 }) {
-  const v = data.vurdering;
-  const [skalaer, setSkalaer] = useState<Skala[]>([]);
-  const [okter, setOkter] = useState<Oktvalg[]>([]);
-  useEffect(() => {
-    void hentVurderingsskalaer().then(setSkalaer);
-    void hentOktvalg(v.skolearFagId).then(setOkter);
-  }, [v.skolearFagId]);
   return (
-    <section className="mt-6 border-t border-linje-svak pt-3">
-      <h3 className="mb-1 text-[13px] font-semibold">Om vurderingen</h3>
-      <div className="-mx-5">
-        <Felter
-          vurdering={v}
-          skalaer={skalaer}
-          okter={okter}
-          onEndret={onEndret}
-          utenOkt
-        />
-      </div>
+    <section className="mt-6 border-t border-linje-svak pt-4">
       <button
         onClick={async () => {
-          if (!(await slettVurderingMedSporsmal(v))) return;
+          if (!(await slettVurderingMedSporsmal(data.vurdering))) return;
           onLukk();
           onEndret();
         }}
-        className="mt-2 text-liten text-blekk-svak hover:text-feil"
+        className="text-[calc(13.5px*var(--tekst-skala))] text-blekk-svak hover:text-feil"
       >
         Slett vurderingen og tidsplanen
       </button>

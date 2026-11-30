@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   endreSamtaledag,
   slettSamtaledag,
@@ -18,6 +16,7 @@ import {
 } from "../../data/tidsplan";
 import { Bryter } from "../../ui/felles";
 import { Velger } from "../../ui/Velger";
+import { Klikkbar } from "../../ui/Klikkbar";
 import type { Oktvalg } from "../../data/vurderinger";
 
 /**
@@ -578,84 +577,6 @@ function Lenke({
     >
       {children}
     </button>
-  );
-}
-
-/**
- * En verdi som står rolig, og som åpner en liten meny med − / + når den
- * klikkes (lerretet Kontaktsamtaler, Planlegg). Menyen legges i body og
- * lukkes med Esc eller et klikk utenfor.
- */
-function Klikkbar({
-  tekst,
-  children,
-  brikke,
-  tittel,
-}: {
-  tekst: React.ReactNode;
-  children: React.ReactNode;
-  /** liten brikke (dagene), ellers en stor verdi */
-  brikke?: boolean;
-  tittel?: string;
-}) {
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const meny = useRef<HTMLDivElement>(null);
-  const knapp = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!pos) return;
-    const ut = (e: MouseEvent) => {
-      const m = e.target as HTMLElement;
-      if (
-        meny.current?.contains(m) ||
-        knapp.current?.contains(m) ||
-        m.closest?.('[data-inngang="meny"]')
-      )
-        return;
-      setPos(null);
-    };
-    const tast = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      setPos(null);
-    };
-    window.addEventListener("mousedown", ut);
-    window.addEventListener("keydown", tast, true);
-    return () => {
-      window.removeEventListener("mousedown", ut);
-      window.removeEventListener("keydown", tast, true);
-    };
-  }, [pos]);
-  return (
-    <>
-      <button
-        ref={knapp}
-        title={tittel}
-        aria-expanded={!!pos}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          setPos((p) => (p ? null : { top: r.bottom + 6, left: r.left }));
-        }}
-        className={
-          brikke
-            ? `inline-flex h-[26px] items-center gap-1 rounded-full px-2.5 text-[12.5px] tabular-nums transition-colors duration-200 ${pos ? "bg-valgt" : "bg-ark shadow-[inset_0_0_0_1px_var(--color-linje-svak)] hover:bg-valgt"}`
-            : `-mx-1.5 rounded-lg px-1.5 py-0.5 text-left transition-colors duration-200 ${pos ? "bg-valgt" : "hover:bg-valgt"}`
-        }
-      >
-        {tekst}
-      </button>
-      {pos &&
-        createPortal(
-          <div
-            ref={meny}
-            className="glass-meny ny-meny-inn fixed z-[70] rounded-[14px] p-3.5"
-            style={{ top: pos.top, left: pos.left }}
-          >
-            {children}
-          </div>,
-          document.body,
-        )}
-    </>
   );
 }
 
