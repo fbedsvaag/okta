@@ -1120,7 +1120,7 @@ Tegning: `docs/lerret/Oktkort.dc.html`. Samme ark i to moduser, Skåring og logg
 
 Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra §2 (i dag bare på økt). Én kontekstmeny-komponent i hele appen, tegnet i appen (ikke systemmenyen), slik at den kan vise lys-prikker, fargeprøver og hint.
 
-- [ ] **33.1 Komponenten.** Åpnes ved pekeren, snus ved kanten, esc / klikk utenfor lukker. ↑↓ ↵, → åpner undermeny. Hurtigtasten til høyre på hver linje. Overskrift med navnet når menyen gjelder én ting. Farlige valg nederst i rødt, uten bekreftelsesboks: «Angre»-melding i 8 sekunder. 140 ms inn, ingen sprett. ctrl-klikk gir det samme.
+- [x] **33.1 Komponenten.** Åpnes ved pekeren, snus ved kanten, esc / klikk utenfor lukker. ↑↓ ↵, → åpner undermeny. Hurtigtasten til høyre på hver linje. Overskrift med navnet når menyen gjelder én ting. Farlige valg nederst i rødt, uten bekreftelsesboks: «Angre»-melding i 8 sekunder. 140 ms inn, ingen sprett. ctrl-klikk gir det samme. Bygget 30.11: `Kontekstmeny` og `Menyvalg` i `ui/felles.tsx` har tittel, tast, hint, farge og undermeny; Esc lukker bare menyen. Toasten med Angre står i 8 s.
 - [ ] **33.2 Slå av nettleserens meny** (Inspiser, Last inn på nytt) i release. I tekstfelt og editoren vises vår meny med Klipp ut / Kopier / Lim inn / Lim inn som ren tekst.
 - [ ] **33.3 Samme handlinger som ⋯ og ⌘K.** Høyreklikk er aldri eneste vei. Én liste med handlinger per ting, som menyen, ⋯-knappen og ⌘K leser fra.
 - [ ] **33.4 Elev i øktkortet:** Rød 1 · Gul 2 · Grønn 3 · Borte 0 · Notat N · Åpne elevkort ↵ (over, §29) · Legg i Følg opp F.

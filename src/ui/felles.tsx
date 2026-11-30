@@ -756,22 +756,28 @@ function Fagknapp({
 }
 
 /**
- * Kontekstmeny ved musepekeren.
+ * Kontekstmeny ved musepekeren, den ene i hele appen (§33, tegningen
+ * Hoyreklikk). Tegnet i appen, ikke systemmenyen.
  *
- * Lukkes av Escape, et klikk hvor som helst, og av rulling — en meny som blir
- * hengende igjen mens innholdet under flytter seg, peker på feil rad.
- *
- * Posisjonen justeres etter måling, så menyen ikke havner utenfor vinduet når
- * du høyreklikker nederst eller helt til høyre.
+ * - Åpnes ved pekeren og snus ved kanten.
+ * - Esc, et klikk utenfor eller rulling lukker. Esc lukker bare menyen,
+ *   ikke arket under (`data-esc-forst`).
+ * - ↑↓ flytter, ↵ velger, → åpner en undermeny og ← lukker den.
+ * - `tittel`: overskrift med navnet når menyen gjelder én ting.
+ * - Farlige valg står nederst i rødt, uten «Er du sikker?»: den som kaller,
+ *   viser «Angre» i toasten (8 s).
+ * - ctrl-klikk på Mac gir samme `contextmenu` som høyreklikk.
  */
 export function Kontekstmeny({
   x,
   y,
+  tittel,
   onLukk,
   children,
 }: {
   x: number;
   y: number;
+  tittel?: string;
   onLukk: () => void;
   children: ReactNode;
 }) {
@@ -788,10 +794,17 @@ export function Kontekstmeny({
     const width = el.offsetWidth;
     const height = el.offsetHeight;
     setPlass({
-      venstre: Math.min(x, window.innerWidth - width - 8),
-      topp: Math.min(y, window.innerHeight - height - 8),
+      venstre: Math.max(8, Math.min(x, window.innerWidth - width - 8)),
+      topp: Math.max(8, Math.min(y, window.innerHeight - height - 8)),
     });
   }, [x, y]);
+
+  // Tastaturet: fokus i menyen med en gang, og tilbake dit det var etterpå.
+  useEffect(() => {
+    const for_ = document.activeElement as HTMLElement | null;
+    meny.current?.focus({ preventScroll: true });
+    return () => for_?.focus?.({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     const lukk = () => onLukk();
@@ -802,15 +815,20 @@ export function Kontekstmeny({
     const utenfor = (e: MouseEvent) => {
       if (!meny.current?.contains(e.target as Node)) onLukk();
     };
-    const tast = (e: KeyboardEvent) => e.key === "Escape" && onLukk();
+    const tast = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      onLukk();
+    };
     window.addEventListener("mousedown", utenfor);
     // capture på rulling: den bobler ikke fra en rullesone lenger inne.
     window.addEventListener("scroll", lukk, true);
-    window.addEventListener("keydown", tast);
+    window.addEventListener("keydown", tast, true);
     return () => {
       window.removeEventListener("mousedown", utenfor);
       window.removeEventListener("scroll", lukk, true);
-      window.removeEventListener("keydown", tast);
+      window.removeEventListener("keydown", tast, true);
     };
   }, [onLukk]);
 
@@ -821,42 +839,160 @@ export function Kontekstmeny({
     <div
       ref={meny}
       role="menu"
+      tabIndex={-1}
+      aria-label={tittel}
+      data-esc-forst
       // Et valg i menyen lukker den, etter at valget selv har gjort sitt.
-      onClick={onLukk}
+      // Et valg med undermeny holder den åpen (`data-holder`).
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("[data-holder]")) return;
+        onLukk();
+      }}
+      onKeyDown={(e) => menytaster(e, onLukk)}
       style={{ left: plass.venstre, top: plass.topp }}
       data-inngang="meny"
       data-inne={inne}
-      className="glass-meny fixed z-50 min-w-40 rounded-[14px] p-[5px]"
+      className="glass-meny fixed z-50 min-w-40 rounded-[14px] p-[5px] outline-none"
     >
       {/*
         Hover glir fra valg til valg (10.3), med samme glass, rader og
         markør som nedtrekksmenyen (15.9).
       */}
       <Hovermarkor beholder={meny} klasse="markor-meny" />
+      {tittel && (
+        <div className="relative z-[1] truncate px-[9px] pb-1 pt-1.5 text-[calc(12.5px*var(--tekst-skala))] font-semibold text-blekk">
+          {tittel}
+        </div>
+      )}
       {children}
     </div>,
     document.body,
   );
 }
 
+/**
+ * ↑↓ mellom valgene i menyen der fokus står (ikke i en undermeny under),
+ * → åpner en undermeny, ← lukker den. ↵ er knappens egen.
+ */
+function menytaster(e: React.KeyboardEvent, onLukk: () => void) {
+  const her = (e.target as HTMLElement).closest<HTMLElement>("[role=menu]");
+  if (!her) return;
+  const valg = [
+    ...her.querySelectorAll<HTMLButtonElement>("[role=menuitem]"),
+  ].filter((b) => b.closest("[role=menu]") === her && !b.disabled);
+  const i = valg.indexOf(document.activeElement as HTMLButtonElement);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    e.stopPropagation();
+    const ny =
+      e.key === "ArrowDown"
+        ? valg[(i + 1) % valg.length]
+        : valg[(i - 1 + valg.length) % valg.length];
+    ny?.focus();
+  } else if (e.key === "ArrowRight" && i >= 0) {
+    const b = valg[i];
+    if (b.getAttribute("aria-haspopup")) {
+      e.preventDefault();
+      e.stopPropagation();
+      b.click();
+      window.setTimeout(
+        () =>
+          b.parentElement
+            ?.querySelector<HTMLElement>("[role=menu] [role=menuitem]")
+            ?.focus(),
+        0,
+      );
+    }
+  } else if (e.key === "ArrowLeft") {
+    const ytre = her.parentElement?.closest<HTMLElement>("[role=menu]");
+    if (ytre) {
+      e.preventDefault();
+      e.stopPropagation();
+      const eier =
+        her.parentElement?.querySelector<HTMLElement>("[aria-haspopup]");
+      eier?.click();
+      eier?.focus();
+    }
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    onLukk();
+  }
+}
+
 export function Menyvalg({
   onKlikk,
   farlig,
+  tast,
+  hint,
+  farge,
+  undermeny,
   children,
 }: {
-  onKlikk: () => void;
-  /** rødt, for det som ikke kan angres med ett klikk */
+  onKlikk?: () => void;
+  /** rødt, for det som ikke kan angres med ett klikk; står nederst */
   farlig?: boolean;
+  /** hurtigtasten til høyre: «⌘D», «1» */
+  tast?: string;
+  /** liten forklaring under: «datoen står, innholdet skyves» */
+  hint?: string;
+  /** en prikk eller fargeprøve foran navnet */
+  farge?: string;
+  /** valgene i undermenyen; åpnes med → eller et klikk */
+  undermeny?: ReactNode;
   children: ReactNode;
 }) {
-  return (
+  const [apen, setApen] = useState(false);
+  const knapp = (
     <button
       role="menuitem"
-      onClick={onKlikk}
-      className={`menyrad ${farlig ? "text-feil" : ""}`}
+      aria-haspopup={undermeny ? "menu" : undefined}
+      aria-expanded={undermeny ? apen : undefined}
+      data-holder={undermeny ? "" : undefined}
+      onClick={() => (undermeny ? setApen((a) => !a) : onKlikk?.())}
+      onMouseEnter={() => undermeny && setApen(true)}
+      className={`menyrad ${farlig ? "text-feil" : ""} ${apen ? "bg-flate" : ""}`}
     >
-      {children}
+      {farge !== undefined && (
+        <span
+          aria-hidden
+          className="h-2.5 w-2.5 shrink-0 rounded-full"
+          style={{
+            background: farge || "transparent",
+            boxShadow: farge
+              ? undefined
+              : "inset 0 0 0 1px var(--color-linje-sterk)",
+          }}
+        />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block">{children}</span>
+        {hint && (
+          <span className="block text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
+            {hint}
+          </span>
+        )}
+      </span>
+      {tast && <span className="menyrad-hint">{tast}</span>}
+      {undermeny && (
+        <span aria-hidden className="menyrad-hint">
+          ›
+        </span>
+      )}
     </button>
+  );
+  if (!undermeny) return knapp;
+  return (
+    <div className="relative" onMouseLeave={() => setApen(false)}>
+      {knapp}
+      {apen && (
+        <div
+          role="menu"
+          className="glass-meny absolute left-full top-[-5px] z-[51] ml-1 min-w-40 rounded-[14px] p-[5px]"
+        >
+          {undermeny}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -7,7 +7,7 @@ import { tast } from "./taster";
 /**
  * Bekreftelsen nederst i vinduet etter en handling som endrer mye
  * (ARBEIDSLISTE 16.3): «Periode satt på 3 økter» med «Angre ⌘Z». Står i
- * seks sekunder, eller til neste toast. Samme mørke pille som linja for
+ * seks sekunder (åtte med Angre), eller til neste toast. Samme mørke pille som linja for
  * flervalg (ui/Flervalg.tsx), og den legger seg over den når begge vises.
  */
 
@@ -57,7 +57,9 @@ export function Toaster() {
     const id = t.id;
     const tid = window.setTimeout(
       () => setT((x) => (x?.id === id ? null : x)),
-      6000,
+      // Med «Angre» står den i åtte sekunder (33.1): farlige valg i en
+      // meny spør ikke først, så det må være tid til å angre.
+      t.angring ? 8000 : 6000,
     );
     return () => window.clearTimeout(tid);
   }, [t]);

@@ -865,13 +865,14 @@ html {
   opacity: 0;
 }
 
+/* 140 ms inn, uten sprett (§33.1). */
 [data-inngang="meny"] {
   transform-origin: top left;
-  transition-duration: 170ms;
+  transition-duration: 140ms;
 }
 
 [data-inngang="meny"] > * {
-  transition-duration: 170ms;
+  transition-duration: 140ms;
 }
 
 /* Nedtrekksmenyen som snur oppover, vokser fra feltet og opp. */
