@@ -351,10 +351,17 @@ følger med, men de tegner flate flater. Valget «Glass» i Utseende er borte.
 
 Tre skyggenivåer: `shadow-lav`, `shadow-panel`, `shadow-ark`.
 
-**Ark som glir.** Velger du en økt, en elev, en vurdering eller et fag,
+**Ark som glir.** Velger du en økt, en elev eller et fag,
 legger kortet seg som et ark over lista. Ark over ark: arket under skyves
 32 px mot venstre, krymper til 98 % og dempes. Lukk, «Tilbake» og Esc går
 ett nivå tilbake. Ett felles sted: `src/ui/Arkstabel.tsx`.
+
+**En vurdering er en side** (39.1), ikke et ark: den fyller flaten ved
+siden av sidemenyen, uten glass og slør, med sti øverst («Vurderinger og
+samtaler / HIS3»), og sidemenyen virker mens den er åpen. Esc går tilbake.
+Toppen er tittel med fagfarge, «Muntlig · Karakter 1–6 · frist ons 16.9»
+der hver del kan klikkes, beskrivelsen og fanene. I Planlegg er tidsplanen
+hoveddelen; innstillingene står i en kolonne på 380 px til høyre.
 
 **Et ark lukkes med samme bevegelse som det åpnes, baklengs.**
 

@@ -1,6 +1,6 @@
 # Status
 
-Pr. 2026-11-30 (§28–35 og 38.1–38.7 bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
+Pr. 2026-11-30 (§28–35, 38.1–38.7 og §39 bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
 **915 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
@@ -8,6 +8,23 @@ den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Samtaleoppsettet og dra og slipp (30.11, ARBEIDSLISTE §39)
+
+- Alt som dras går gjennom `ui/dra.ts` (39.8): `useDra` for rekkefølger,
+  `useDraTil` for slipp på et mål, `folgPeker` for fri plassering. Esc glir
+  tilbake, ⌥↑/↓ flytter en rad, flaten ruller nær kanten. HTML5-dra er
+  borte fra samtaletimeplanen.
+- En vurdering er en side med sti, ikke et ark (39.1). Toppen har type,
+  skala og frist som klikkbare deler; «Om vurderingen» er borte (39.2).
+- Planlegg for muntlig: tidsplanen til venstre, kolonnen Når / Hvem /
+  Oppgaver / Slik vurderer du til høyre (39.3). Planen skrives med en gang
+  noe endres; rekkefølgen er fanene Alfabetisk / Trukket (39.4). Rød strek
+  der økta slutter, med neste økt og én til per gruppe (39.5). Navn med
+  elevbilde, ikke piller (39.6).
+- Prøvd i systemets WebKit mot en kopi av dummybasen: drag, Esc, ⌥↓ og navn
+  mellom grupper i tidsplanen. De andre dra-skjermene er bare typesjekket.
+- Mentorsamtalene bruker fortsatt den gamle generatoren (samme logikk).
 
 ## Uten slop, 38.1–38.7 (30.11)
 
