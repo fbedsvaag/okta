@@ -1222,7 +1222,7 @@ Tegning: docs/lerret/UnslopElevkort.dc.html. Avklart 30.11: det som irriterer me
 - [x] 40.2 Hodet: elevbilde 48 px (initialer som reserve), navn 20 px/500, «1STA · HIS3 · mentorelev» under. Den grå silhuetten og esc-pillen forsvinner.
 - [x] 40.3 Øverst: «I denne økta» med Rød / Gul / Grønn / Ikke i økta (tast 1–4) og et notatfelt (N). Skåren du setter her er den samme som i lista. «sist: rød» til høyre.
 - [x] 40.4 Kjønn flyttes til Rediger (⌘E). Det vises ikke på kortet.
-- 40.5 Innsats: bare månedene så langt, med de vanlige skåremerkene (10 px), og en linje med antall («8 grønn · 5 gul · 2 rød · 1 ikke i økta»). Ingen forklaring med seks oppføringer og ingen tomme ruter for måneder som ikke har kommet.
+- [x] 40.5 Innsats: bare månedene så langt, med de vanlige skåremerkene (10 px), og en linje med antall («8 grønn · 5 gul · 2 rød · 1 ikke i økta»). Ingen forklaring med seks oppføringer og ingen tomme ruter for måneder som ikke har kommet.
 - 40.6 Tekstvekt: navnet er det største på kortet. Notater og vurderinger er 14 px/400, dato i t3 til venstre, resultat 500 til høyre. Ingen «Økt»-pille, ingen ikoner i bokser, ingen 20 px notattekst. Seksjonsetiketter 13 px/600 som ellers.
 - 40.7 Notater: de tre siste, med hvor de kom fra i liten t3-tekst under, og «Alle N». Vurderinger som en enkel tabell (tittel, dato, resultat). Karakterberegningen («Beregnet · høst · vår») fjernes fra elevkortet i økta.
 - 40.8 Klassekart, grupper og fravær samles i én blokk «I klassen», som en liste med etikett til venstre (t2, 140 px) og verdi til høyre, én per linje: Sitter ved, Gruppe, Kan ikke sitte med (én for eleven, ikke én per kart, med «Legg til»), Fravær. Ikke to kolonner side om side. «Kartet er ikke brukt ennå» vises ikke.

@@ -7,7 +7,8 @@ import {
   type ElevGrunnlag,
   type HeatmapRute,
 } from "../../data/elevportal";
-import { sist } from "../../data/elevpanel";
+import { innsatsPerManed, sist, telling } from "../../data/elevpanel";
+import { Skarprikk } from "../../ui/Skarprikk";
 import { lyttElever } from "../../data/endringer";
 import { Knapp } from "../../ui/felles";
 import { Elevfoto } from "../../ui/Elevfoto";
@@ -89,6 +90,8 @@ export function Elevpanel({
     return lyttElever(les);
   }, [elevId, skolearId, skolearFagId]);
   const forrige = sist(ruter, oktDato);
+  const idag = oktDato > iDag() ? oktDato : iDag();
+  const maneder = innsatsPerManed(ruter, idag);
 
   // Esc lukker også når fokus står i panelet, ikke i lista. ⌘E redigerer.
   // Ikke når noe ligger over økta (det store kortet).
@@ -216,8 +219,67 @@ export function Elevpanel({
           className="mt-2.5 block h-9 w-full rounded-vanlig bg-ark px-2.5 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none placeholder:text-blekk-svak focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
         />
       </section>
+
+      {/* Innsats (40.5): månedene så langt, med de vanlige merkene. */}
+      <Seksjon tittel="Innsats" hoyre={telling(maneder)}>
+        {maneder.length === 0 ? (
+          <p className="text-blekk-svak">Ingen økter er holdt ennå.</p>
+        ) : (
+          <div className="flex flex-wrap items-end gap-x-3.5 gap-y-3">
+            {maneder.map((m) => (
+              <div key={m.maned} className="flex flex-col gap-1.5">
+                <div className="flex h-3 items-center gap-[3px]">
+                  {m.merker.map((x, i) => (
+                    <Skarprikk key={i} slag={x} storrelse={10} />
+                  ))}
+                </div>
+                <span
+                  className={`text-[12px] ${
+                    m.maned === idag.slice(0, 7)
+                      ? "font-medium text-blekk"
+                      : "text-blekk-svak"
+                  }`}
+                >
+                  {m.navn}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Seksjon>
     </aside>
   );
+}
+
+/** En seksjon i panelet: etikett 13 px/600, og noe lite til høyre (40.6). */
+function Seksjon({
+  tittel,
+  hoyre,
+  children,
+}: {
+  tittel: string;
+  hoyre?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="mt-7">
+      <div className="mb-2 flex items-baseline gap-2">
+        <h3 className="text-[13px] font-semibold">{tittel}</h3>
+        {hoyre && (
+          <span className="ml-auto text-[13px] tabular-nums text-blekk-dempet">
+            {hoyre}
+          </span>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function iDag(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 function Tast({ children }: { children: ReactNode }) {
