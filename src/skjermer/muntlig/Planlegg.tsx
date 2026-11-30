@@ -21,6 +21,7 @@ import {
   type Rubrikkmal,
 } from "../../data/muntlig";
 import { nyId } from "../../db";
+import { eleveneI } from "../../data/tidsplan";
 import { slettVurderingMedSporsmal } from "../Slettmeny";
 import { hentOktvalg, type Oktvalg } from "../../data/vurderinger";
 import { Bryter, Steg } from "../../ui/felles";
@@ -120,6 +121,18 @@ export function Planlegg({
   const min = data.oppsett.samtaleMin;
   const pause = data.oppsett.pauseMin;
   const egneDager = data.dager.some((d) => !d.oktId);
+  // Står elevene alfabetisk etter fornavn? Ellers er rekkefølgen trukket
+  // (eller dratt for hånd).
+  const fornavn = new Map(data.elever.map((e) => [e.elevId, e.fornavn]));
+  const ider = eleveneI(data.rekke);
+  const alfabetisk = ider.every(
+    (id, i) =>
+      i === 0 ||
+      (fornavn.get(ider[i - 1]) ?? "").localeCompare(
+        fornavn.get(id) ?? "",
+        "nb",
+      ) <= 0,
+  );
 
   return (
     <div>
@@ -266,21 +279,25 @@ export function Planlegg({
         )}
         <div className={felt}>
           <span>Rekkefølge</span>
-          <span className="flex flex-wrap gap-x-3">
-            <button
-              disabled={data.dager.length === 0}
-              onClick={h.alfabetisk}
-              className="text-aksent hover:underline disabled:opacity-40"
-            >
-              {data.harPlan ? "Alfabetisk" : "Lag tidsplan"}
-            </button>
-            <button
-              disabled={data.dager.length === 0}
-              onClick={h.trekkRekkefolge}
-              className="text-aksent hover:underline disabled:opacity-40"
-            >
-              Trekk rekkefølge
-            </button>
+          <span className="flex flex-wrap items-center gap-x-3">
+            <Bryter
+              verdi={alfabetisk ? "alfa" : "trukket"}
+              settVerdi={(x) =>
+                x === "alfa" ? h.alfabetisk() : h.trekkRekkefolge()
+              }
+              valg={[
+                { id: "alfa", navn: "Alfabetisk" },
+                { id: "trukket", navn: "Trukket" },
+              ]}
+            />
+            {!alfabetisk && (
+              <button
+                onClick={h.trekkRekkefolge}
+                className="text-aksent hover:underline"
+              >
+                Trekk på nytt
+              </button>
+            )}
           </span>
         </div>
       </Del>
@@ -289,7 +306,7 @@ export function Planlegg({
         data={data}
         trekkNa={data.oppsett.trekkNa}
         settTrekkNa={(na) => void h.settTrekkNa(na)}
-        trekkOppgaver={data.harPlan ? h.trekkOppgaver : undefined}
+        trekkOppgaver={data.dager.length > 0 ? h.trekkOppgaver : undefined}
       />
       <Del tittel="Slik vurderer du">
         <SlikVurdererDu

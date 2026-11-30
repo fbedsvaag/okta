@@ -91,18 +91,37 @@ export function usePlanoppsett({
   // Før planen finnes, står elevene én og én: da deles de først.
   const rekkeNa = () => (k.harPlan ? k.rekke : plasser(eleveneI(k.rekke)));
 
-  async function settGruppe(n: number) {
-    if (!gruppe) return;
-    await gruppe.sett(n);
-    // Elevene blir stående i rekkefølgen sin, og deles på nytt.
-    if (k.harPlan) await lagrePlan(iGrupper(k.rekke, n), k.tema);
-    else await last();
-  }
   const temaNa = (rekke: string[]) => {
     if (!trekk?.na) return k.tema;
     const kart = tildelTema(rekke, trekk.titler);
     return (id: string) => kart.get(id) ?? null;
   };
+  /**
+   * Planen finnes så snart det er dager (39.4): hver endring skriver den
+   * ut på nytt med en gang, også før den er lagret første gang.
+   */
+  async function skriv(
+    dager: Tidsplandag[],
+    rekke = rekkeNa(),
+    min?: number,
+    pause?: number,
+  ) {
+    if (dager.length === 0) return last();
+    await lagrePlan(
+      rekke,
+      k.harPlan ? k.tema : temaNa(rekke),
+      dager,
+      min,
+      pause,
+    );
+  }
+
+  async function settGruppe(n: number) {
+    if (!gruppe) return;
+    await gruppe.sett(n);
+    // Elevene blir stående i rekkefølgen sin, og deles på nytt.
+    await skriv(tp(), iGrupper(k.rekke, n));
+  }
   const lunsj = k.dager.find((d) => d.lunsjFra) ?? null;
   const lunsjFra = lunsj?.lunsjFra ?? null;
   const lunsjMin = lunsj?.lunsjMin ?? 30;
@@ -114,11 +133,7 @@ export function usePlanoppsett({
     const ny = { dato, fra, lunsjFra, lunsjMin: lunsjFra ? lunsjMin : null };
     const id = await opprettDag(ny);
     // Første dag: elevene legges ut i rekkefølgen som står, alfabetisk.
-    const rekke = rekkeNa();
-    await lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke), [
-      ...tp(),
-      { id, ...ny },
-    ]);
+    await skriv([...tp(), { id, ...ny }]);
   }
 
   async function endreDag(id: string, felter: Partial<Tidsplandag>) {
@@ -126,17 +141,14 @@ export function usePlanoppsett({
       ...(felter.dato !== undefined && { dato: felter.dato }),
       ...(felter.fra !== undefined && { fra: felter.fra }),
     });
-    const dager = tp().map((d) => (d.id === id ? { ...d, ...felter } : d));
-    if (k.harPlan) await lagrePlan(k.rekke, k.tema, dager);
-    else await last();
+    await skriv(tp().map((d) => (d.id === id ? { ...d, ...felter } : d)));
   }
 
   async function iOkt(oktId: string) {
     if (!okter) return;
     const ny = await okter.leggI(oktId);
     if (!ny) return;
-    const rekke = rekkeNa();
-    await lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke), [...tp(), ny]);
+    await skriv([...tp(), ny]);
   }
 
   async function fjernDag(id: string) {
@@ -144,9 +156,7 @@ export function usePlanoppsett({
     // En dag i en økt løses fra økta, så vurderingen ikke henger igjen der.
     if (dag?.oktId && okter) await okter.fjern(id);
     else await slettSamtaledag(id);
-    const dager = tp().filter((d) => d.id !== id);
-    if (dager.length > 0) await lagrePlan(k.rekke, k.tema, dager);
-    else await last();
+    await skriv(tp().filter((d) => d.id !== id));
   }
 
   async function settLunsj(fra: string | null, min: number) {
@@ -156,19 +166,14 @@ export function usePlanoppsett({
         lunsj_fra: fra,
         lunsj_min: fra ? min : null,
       });
-    const dager = tp().map((d) => ({
-      ...d,
-      lunsjFra: fra,
-      lunsjMin: fra ? min : null,
-    }));
-    if (k.harPlan) await lagrePlan(k.rekke, k.tema, dager);
-    else await last();
+    await skriv(
+      tp().map((d) => ({ ...d, lunsjFra: fra, lunsjMin: fra ? min : null })),
+    );
   }
 
   async function settTider(min: number, pause: number) {
     await lagreTider(min, pause);
-    if (k.harPlan) await lagrePlan(k.rekke, k.tema, undefined, min, pause);
-    else await last();
+    await skriv(tp(), undefined, min, pause);
   }
 
   /** Ny, trukket rekkefølge; oppgavene trekkes med når de trekkes nå. */
@@ -188,20 +193,23 @@ export function usePlanoppsett({
   /** Hver plass trekker en oppgave; rekkefølgen står. */
   function trekkOppgaver() {
     if (!trekk) return;
-    const kart = tildelTema(k.rekke, trekk.titler);
-    void lagrePlan(k.rekke, (id) => kart.get(id) ?? null);
+    const rekke = rekkeNa();
+    const kart = tildelTema(rekke, trekk.titler);
+    void lagrePlan(rekke, (id) => kart.get(id) ?? null);
   }
   async function settTrekkNa(na: boolean) {
     if (!trekk) return;
     await trekk.settNa(na);
-    if (na && k.harPlan && trekk.titler.length > 0) {
-      const kart = tildelTema(k.rekke, trekk.titler);
-      await lagrePlan(k.rekke, (id) => k.tema(id) ?? kart.get(id) ?? null);
+    if (na && k.dager.length > 0 && trekk.titler.length > 0) {
+      const rekke = rekkeNa();
+      const kart = tildelTema(rekke, trekk.titler);
+      await lagrePlan(rekke, (id) => k.tema(id) ?? kart.get(id) ?? null);
     }
   }
 
   return {
     storrelse,
+    rekkeNa,
     lunsjFra,
     lunsjMin,
     nyDag,
@@ -299,7 +307,7 @@ export function Generator({
           onClick={trekkRekkefolge}
           className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
         >
-          🎲 Trekk rekkefølge
+          Trekk rekkefølge
         </button>
         {trekk && (
           <button
@@ -314,7 +322,7 @@ export function Generator({
             onClick={trekkOppgaver}
             className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
           >
-            🎲 Trekk oppgaver
+            Trekk oppgaver
           </button>
         )}
         <button

@@ -22,6 +22,7 @@ import {
 import {
   dagrekkefolge,
   flyttMedlem,
+  iGrupper,
   lesTidsplan,
   leggUtTidsplan,
   oppsummering,
@@ -120,7 +121,12 @@ export function MuntligArk({
       samtale: plan.samtale,
       resultater,
       verdier,
-      rekke: plan.rekke,
+      // Før planen er skrevet første gang, står elevene én og én; i
+      // grupper deles de med en gang, så tidsplanen viser det som gjelder.
+      rekke:
+        !plan.harPlan && oppsett.gruppe > 1
+          ? iGrupper(plan.rekke, oppsett.gruppe)
+          : plan.rekke,
       harPlan: plan.harPlan,
     });
   }, [vurdering, skolearId]);
@@ -245,7 +251,7 @@ export function MuntligArk({
               {data.elever.length - fortsatt} av {data.elever.length} ferdig
             </span>
             <Knapp
-              disabled={!data.harPlan}
+              disabled={data.dager.length === 0}
               onClick={async () => {
                 await kopierTidsplan(data, utlagt);
                 setKopiert(true);
@@ -323,7 +329,8 @@ export function MuntligArk({
             onFlyttMedlem={(elevId, til) =>
               void lagrePlan(flyttMedlem(data.rekke, elevId, til), temaFor)
             }
-            kanDra={modus === "plan" && data.harPlan}
+            // Planen finnes så snart det er dager (39.4).
+            kanDra={modus === "plan" && data.dager.length > 0}
             rad={(id) => {
               const s = data.samtale.get(id);
               const r = data.resultater.get(id);
