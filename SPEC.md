@@ -160,9 +160,8 @@ etter det klassen eller gruppa: et fag i en klasse viser alltid klassen
 når det er mer enn én («MFL2», men «MFL2 Gruppe 1» og «MFL2 Gruppe 2»). Der
 det er trangt, som i uka, forkortes gruppa: «MFL2 G1». Det gjelder overalt: i
 sidemenyen, i uka, i filtrene, i ⌘K, i Karakterer, i elevkortet og i
-Teams-kopien. Gruppene deler fagets farge; navnet skiller dem. Kalenderen
-(§8.1) får fagets navn som før, uten gruppenavnet: feltlista dit utvides ikke
-uten at det er avklart.
+Teams-kopien, og i kalenderen (§8.1, i feltet for fagkoden; avklart 30.11:
+ikke sensitivt). Gruppene deler fagets farge; navnet skiller dem.
 
 **En elev er i høyst én gruppe per fag per år.** Det håndheves i koden, ikke i
 basen: limes en elev inn i Gruppe 2 når hen står i Gruppe 1, spør appen om
@@ -2113,19 +2112,22 @@ Dette er det **eneste** unntaket fra §1. Det er avgrenset med vilje:
 - **Én adresse.** Én CalDAV-samling, oppgitt av brukeren. Ingen oppdagelse av
   tjenere, ingen forhåndsvalgte leverandører.
 - **Seks felter, ikke flere:** fagkode, tittel, dato, klokkeslett, sted og
-  agenda. Mentorsamtaler er det ene unntaket — se under.
+  agenda. Fagkoden har med klassen eller gruppa når faget har det (§3.2.1):
+  «ENG 1STA», «MFL2 G1». Det er navnet på undervisningsgruppa, ikke noe om
+  en elev, og ikke sensitivt (avklart 30.11). Mentorsamtaler er det ene
+  unntaket — se under.
 - **Agenda er skrevet for eleven.** Den vises som kommentar i kalenderen og
   leses av alle som abonnerer. Den er noe annet enn `okt.plan`, som er
   lærerens egne notater om hva som skal skje, og som aldri går ut.
-- **Aldri:** etternavn, klasse, skåringer, skåringsnotater, vurderinger,
+- **Aldri:** etternavn, klassen til en elev, skåringer, skåringsnotater, vurderinger,
   vurderingsresultater, notater, oppfølging, `okt.plan` eller `okt.logg`.
 - **Enveis.** Appen skriver. Den leser aldri noe tilbake fra serveren, og en
   kompromittert server kan derfor ikke påvirke databasen.
 - **Passordet lagres i systemets nøkkelring**, ikke i databasen — basen
   kopieres til `backup/` og skal kunne deles uten å lekke legitimasjon.
 
-Hendelsens tittel er «FAGKODE: tema», stedet blir `LOCATION` og agendaen
-`DESCRIPTION`.
+Hendelsens tittel er «FAGKODE: tema» («ENG 1STA: tema» når faget har klasse
+eller gruppe), stedet blir `LOCATION` og agendaen `DESCRIPTION`.
 
 ### Mentorsamtaler — det ene unntaket fra feltlista
 
