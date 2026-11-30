@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Elevfoto } from "../ui/Elevfoto";
 import { LaerNavn } from "./LaerNavn";
-import { Bryter, Fagfirkant, Statusord } from "../ui/felles";
+import {
+  Bryter,
+  Fagfirkant,
+  Kontekstmeny,
+  Menyskille,
+  Menyvalg,
+  Statusord,
+} from "../ui/felles";
+import { opprettElevnotat, slettElevnotat } from "../data/elevnotat";
+import { leggTilAngring } from "../ui/angre";
 import { narTekst, standardModus, type Oktmodus } from "../data/oktplan";
 import { kortDag } from "../data/fagside";
 import { OktPlanlegging } from "./OktPlanlegging";
@@ -121,6 +130,30 @@ export function OktPanel({
   const [notatFor, setNotatFor] = useState<string | null>(null);
   // Lær navnene (38.11), over økta.
   const [laerNavn, setLaerNavn] = useState(false);
+  // Høyreklikk på en elev (33.4).
+  const [meny, setMeny] = useState<{ x: number; y: number; i: number } | null>(
+    null,
+  );
+
+  /** F: eleven legges i Følg opp, som et notat som skal følges opp. */
+  async function folgOpp(i: number) {
+    const e = elever[i];
+    if (!e) return;
+    const id = await opprettElevnotat(e.elevId, skolearId, {
+      dato: okt.dato,
+      tekst: `Følg opp etter ${okt.fagKode} ${kortDag(okt.dato)}${
+        e.notat ? `: ${e.notat}` : ""
+      }`,
+      skolearFagId: okt.skolearFagId,
+      skalFolgesOpp: true,
+    });
+    const angring = {
+      tekst: `${e.fornavn} er lagt i Følg opp`,
+      angre: () => slettElevnotat(id),
+    };
+    leggTilAngring(angring);
+    visToast(angring.tekst, { angring });
+  }
   const liste = useRef<HTMLDivElement>(null);
   // Kartkortet (27) og raden som blinker når en elev klikkes i det.
   const [kartApen, setKartApen] = useState(false);
@@ -341,6 +374,16 @@ export function OktPanel({
     if (e.key.toLowerCase() === "n") {
       e.preventDefault();
       setNotatFor(elever[markert]?.elevId ?? null);
+      return;
+    }
+    if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      void folgOpp(markert);
+      return;
+    }
+    if (e.key === "Enter" && elever[markert]) {
+      e.preventDefault();
+      onApneElev(elever[markert].elevId);
       return;
     }
 
@@ -701,6 +744,11 @@ export function OktPanel({
                           liste.current?.focus();
                         }}
                         onApneElev={() => onApneElev(elev.elevId)}
+                        onMeny={(ev) => {
+                          ev.preventDefault();
+                          setMarkert(i);
+                          setMeny({ x: ev.clientX, y: ev.clientY, i });
+                        }}
                       />
                     );
                   })}
@@ -785,6 +833,7 @@ export function OktPanel({
               </Tasthint>
             )}
             <Tasthint taster={["N"]}>notat</Tasthint>
+            <Tasthint taster={["F"]}>følg opp</Tasthint>
             <Tasthint taster={["K"]}>klassekart</Tasthint>
             <Tasthint taster={["V"]}>vurdering</Tasthint>
             {borteverdi && (
@@ -796,6 +845,42 @@ export function OktPanel({
             </span>
           </Tastestripe>
         </>
+      )}
+      {meny && elever[meny.i] && (
+        <Kontekstmeny
+          x={meny.x}
+          y={meny.y}
+          tittel={`${elever[meny.i].fornavn} ${elever[meny.i].etternavn}`}
+          onLukk={() => {
+            setMeny(null);
+            liste.current?.focus();
+          }}
+        >
+          {/* Samme valg og taster som i lista: 1 2 3, 4 for ikke i økta. */}
+          {[
+            ...plott.filter((v) => v.rang > 0),
+            ...(nullverdi ? [nullverdi] : []),
+          ].map((v) => (
+            <Menyvalg
+              key={v.id}
+              farge={skalafarge(v.farge)}
+              tast={tastekart.get(v.id)}
+              onKlikk={() => void skaar(meny.i, v)}
+            >
+              {v.teller_ikke === 1 ? "Ikke i økta" : v.kode}
+            </Menyvalg>
+          ))}
+          <Menyskille />
+          <Menyvalg tast="N" onKlikk={() => setNotatFor(elever[meny.i].elevId)}>
+            Notat …
+          </Menyvalg>
+          <Menyvalg tast="↵" onKlikk={() => onApneElev(elever[meny.i].elevId)}>
+            Åpne elevkort
+          </Menyvalg>
+          <Menyvalg tast="F" onKlikk={() => void folgOpp(meny.i)}>
+            Legg i Følg opp
+          </Menyvalg>
+        </Kontekstmeny>
       )}
       {laerNavn && (
         <LaerNavn
@@ -845,6 +930,7 @@ function ElevRad({
   skriverNotat,
   onNotatFerdig,
   onApneElev,
+  onMeny,
 }: {
   elev: OktElev;
   verdier: Skalaverdi[];
@@ -866,6 +952,8 @@ function ElevRad({
   /** null = avbrutt */
   onNotatFerdig: (tekst: string | null) => void;
   onApneElev: () => void;
+  /** høyreklikk (33.4) */
+  onMeny: (e: React.MouseEvent) => void;
 }) {
   // Er økta avholdt, har alle en verdi. De du ikke har trykket på er 0 (§3.3).
   const visesSom =
@@ -882,6 +970,7 @@ function ElevRad({
     <div
       ref={radRef}
       onClick={onKlikk}
+      onContextMenu={onMeny}
       // 44 px rader med 32 px bilde (38.8, tegningen UnslopOktkort). Høyden
       // er låst, så heller ikke notatfeltet i raden kan gjøre den høyere.
       className={`group relative z-[1] grid h-[44px] cursor-default grid-cols-[16px_32px_minmax(0,1fr)_48px] items-center gap-x-3 rounded-vanlig px-2 text-[calc(14px*var(--tekst-skala))] hover:bg-flate-svak ${
