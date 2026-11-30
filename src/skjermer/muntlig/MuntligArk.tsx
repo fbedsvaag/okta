@@ -24,6 +24,7 @@ import {
   flyttMedlem,
   lesTidsplan,
   leggUtTidsplan,
+  oppsummering,
   type Tidsplandag,
 } from "../../data/tidsplan";
 import { lyttVurderinger, varsleVurderinger } from "../../data/endringer";
@@ -267,14 +268,34 @@ export function MuntligArk({
       />
 
       <div
-        className={`grid min-h-0 flex-1 gap-[26px] px-8 pt-4 ${
-          // Gruppene trenger plass til navnene ved siden av hverandre.
-          data.rekke.some((p) => medlemmerAv(p).length > 1)
-            ? "grid-cols-[400px_minmax(0,1fr)]"
-            : "grid-cols-[340px_minmax(0,1fr)]"
+        className={`grid min-h-0 flex-1 ${
+          modus === "plan"
+            ? // Planlegg (39.3): tidsplanen er hoveddelen, innstillingene
+              // står i en smal kolonne til høyre.
+              "grid-cols-[minmax(0,1fr)_380px]"
+            : // Gruppene trenger plass til navnene ved siden av hverandre.
+              `gap-[26px] px-8 pt-4 ${
+                data.rekke.some((p) => medlemmerAv(p).length > 1)
+                  ? "grid-cols-[400px_minmax(0,1fr)]"
+                  : "grid-cols-[340px_minmax(0,1fr)]"
+              }`
         }`}
       >
-        <div className="min-h-0 overflow-auto pb-5">
+        <div
+          className={`min-h-0 overflow-auto ${
+            modus === "plan" ? "px-8 pb-10 pt-5" : "pb-5"
+          }`}
+        >
+          {modus === "plan" && (
+            <div className="mb-3 flex max-w-[720px] items-baseline gap-3">
+              <h2 className="text-[13px] font-semibold">Tidsplan</h2>
+              {data.dager.length > 0 && (
+                <span className="text-[13px] tabular-nums text-blekk-dempet">
+                  {oppsummering(utlagt)}
+                </span>
+              )}
+            </div>
+          )}
           <Tidsplanliste
             utlagt={utlagt}
             navn={
@@ -326,11 +347,16 @@ export function MuntligArk({
             onFlytt={(rekke) => void lagrePlan(rekke, temaFor)}
           />
         </div>
-        <div className="min-h-0 overflow-auto pb-5">
+        <div
+          className={`min-h-0 overflow-auto ${
+            modus === "plan"
+              ? "border-l border-linje-svak px-7 pb-10 pt-5"
+              : "pb-5"
+          }`}
+        >
           {modus === "plan" && (
             <Planlegg
               data={data}
-              utlagt={utlagt}
               lagrePlan={lagrePlan}
               last={last}
               onLukk={onLukk}

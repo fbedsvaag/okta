@@ -347,84 +347,16 @@ export function Generator({
                 }
                 brikke
               >
-                {d.oktId ? (
-                  <div className="text-[13px]">
-                    <p className="mb-2 tabular-nums">
-                      I økta {oktdato(d.dato)}, {d.fra}–{d.til}
-                    </p>
-                    <Lenke rod onKlikk={() => void fjernDag(d.id)}>
-                      Ta samtalene ut av økta
-                    </Lenke>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2.5 text-[13px]">
-                    <label className="flex items-center gap-2">
-                      <span className="w-12 text-blekk-dempet">Dato</span>
-                      <input
-                        type="date"
-                        value={d.dato}
-                        onChange={(e) =>
-                          void endreDag(d.id, { dato: e.target.value })
-                        }
-                        className="rounded-md bg-flate-svak px-2 py-1 tabular-nums outline-none"
-                      />
-                    </label>
-                    <span className="flex items-center gap-2">
-                      <span className="w-12 text-blekk-dempet">Starter</span>
-                      <Steg
-                        verdi={d.fra}
-                        onMinus={() =>
-                          void endreDag(d.id, {
-                            fra: tilKlokke(tilMin(d.fra) - 5),
-                          })
-                        }
-                        onPluss={() =>
-                          void endreDag(d.id, {
-                            fra: tilKlokke(tilMin(d.fra) + 5),
-                          })
-                        }
-                      />
-                    </span>
-                    <Lenke rod onKlikk={() => void fjernDag(d.id)}>
-                      Fjern dagen
-                    </Lenke>
-                  </div>
-                )}
+                <Dagmeny d={d} endreDag={endreDag} fjernDag={fjernDag} />
               </Klikkbar>
             ))}
             <Klikkbar tekst="+" brikke tittel="Legg til en dag">
-              <div className="flex w-[260px] flex-col gap-2.5 text-[13px]">
-                {okter && (
-                  <Velger
-                    verdi=""
-                    settVerdi={(id) => void iOkt(id)}
-                    plassholder="Legg i en økt …"
-                    bredde="w-full"
-                    etikett="Legg samtalene i en økt"
-                    valg={okter.valg
-                      .filter(
-                        (o) =>
-                          o.klokkeslett &&
-                          !k.dager.some((d) => d.oktId === o.id),
-                      )
-                      .sort(
-                        (a, b) =>
-                          Number(okter.knyttet.includes(b.id)) -
-                          Number(okter.knyttet.includes(a.id)),
-                      )
-                      .map((o) => ({
-                        verdi: o.id,
-                        tekst: `${oktdato(o.dato)} ${o.klokkeslett}${o.tema ? ` · ${o.tema}` : ""}`,
-                        hint: okter.knyttet.includes(o.id)
-                          ? "knyttet"
-                          : undefined,
-                      }))}
-                  />
-                )}
-                <Lenke onKlikk={() => void nyDag()}>
-                  {okter ? "+ Egen dag, utenfor en økt" : "+ Ny dag"}
-                </Lenke>
-              </div>
+              <Nydagmeny
+                dager={k.dager}
+                okter={okter}
+                iOkt={iOkt}
+                nyDag={nyDag}
+              />
             </Klikkbar>
           </div>
         </div>
@@ -612,6 +544,108 @@ export function Generator({
   );
 }
 
+/** Det som står i menyen til én dag: dato og start, eller økta. */
+export function Dagmeny({
+  d,
+  endreDag,
+  fjernDag,
+}: {
+  d: Samtaledag;
+  endreDag: (id: string, felter: Partial<Tidsplandag>) => Promise<void>;
+  fjernDag: (id: string) => Promise<void>;
+}) {
+  return (
+    <>
+      {d.oktId ? (
+        <div className="text-[13px]">
+          <p className="mb-2 tabular-nums">
+            I økta {oktdato(d.dato)}, {d.fra}–{d.til}
+          </p>
+          <Lenke rod onKlikk={() => void fjernDag(d.id)}>
+            Ta samtalene ut av økta
+          </Lenke>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2.5 text-[13px]">
+          <label className="flex items-center gap-2">
+            <span className="w-12 text-blekk-dempet">Dato</span>
+            <input
+              type="date"
+              value={d.dato}
+              onChange={(e) => void endreDag(d.id, { dato: e.target.value })}
+              className="rounded-md bg-flate-svak px-2 py-1 tabular-nums outline-none"
+            />
+          </label>
+          <span className="flex items-center gap-2">
+            <span className="w-12 text-blekk-dempet">Starter</span>
+            <Steg
+              verdi={d.fra}
+              onMinus={() =>
+                void endreDag(d.id, {
+                  fra: tilKlokke(tilMin(d.fra) - 5),
+                })
+              }
+              onPluss={() =>
+                void endreDag(d.id, {
+                  fra: tilKlokke(tilMin(d.fra) + 5),
+                })
+              }
+            />
+          </span>
+          <Lenke rod onKlikk={() => void fjernDag(d.id)}>
+            Fjern dagen
+          </Lenke>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Menyen for en ny dag: i en økt i faget, eller en egen dag. */
+export function Nydagmeny({
+  dager,
+  okter,
+  iOkt,
+  nyDag,
+}: {
+  dager: Samtaledag[];
+  okter?: Planoppsett["okter"];
+  iOkt: (oktId: string) => Promise<void>;
+  nyDag: () => Promise<void>;
+}) {
+  const k = { dager };
+  return (
+    <div className="flex w-[260px] flex-col gap-2.5 text-[13px]">
+      {okter && (
+        <Velger
+          verdi=""
+          settVerdi={(id) => void iOkt(id)}
+          plassholder="Legg i en økt …"
+          bredde="w-full"
+          etikett="Legg samtalene i en økt"
+          valg={okter.valg
+            .filter(
+              (o) => o.klokkeslett && !k.dager.some((d) => d.oktId === o.id),
+            )
+            .sort(
+              (a, b) =>
+                Number(okter.knyttet.includes(b.id)) -
+                Number(okter.knyttet.includes(a.id)),
+            )
+            .map((o) => ({
+              verdi: o.id,
+              tekst: `${oktdato(o.dato)} ${o.klokkeslett}${o.tema ? ` · ${o.tema}` : ""}`,
+              hint: okter.knyttet.includes(o.id) ? "knyttet" : undefined,
+            }))}
+        />
+      )}
+      <Lenke onKlikk={() => void nyDag()}>
+        {okter ? "+ Egen dag, utenfor en økt" : "+ Ny dag"}
+      </Lenke>
+    </div>
+  );
+}
+
 function Kolonnetittel({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-2 text-[13px] font-semibold text-blekk">{children}</div>
@@ -670,7 +704,7 @@ function Steg({
 }
 
 /** «tor 5.11» */
-function oktdato(iso: string): string {
+export function oktdato(iso: string): string {
   if (!iso) return "";
   const d = new Date(`${iso}T12:00:00`);
   const dag = d
