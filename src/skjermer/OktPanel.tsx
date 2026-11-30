@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Elevfoto } from "../ui/Elevfoto";
 import { LaerNavn } from "./LaerNavn";
+import { Elevpanel } from "./elevkort/Elevpanel";
 import {
   Bryter,
   Fagfirkant,
@@ -128,6 +129,8 @@ export function OktPanel({
   const [verdier, setVerdier] = useState<Skalaverdi[]>([]);
   const [markert, setMarkert] = useState(0);
   const [notatFor, setNotatFor] = useState<string | null>(null);
+  // Elevkortet i økta (40.1): et panel ved siden av lista, for den markerte.
+  const [panel, setPanel] = useState(false);
   // Lær navnene (38.11), over økta.
   const [laerNavn, setLaerNavn] = useState(false);
   // Høyreklikk på en elev (33.4).
@@ -342,7 +345,9 @@ export function OktPanel({
     if (harModifikator(e)) return;
 
     if (e.key === "Escape") {
-      onLukk();
+      // Er elevpanelet åpent, lukkes det først (40.1).
+      if (panel) setPanel(false);
+      else onLukk();
       return;
     }
     if (e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey)) {
@@ -383,7 +388,7 @@ export function OktPanel({
     }
     if (e.key === "Enter" && elever[markert]) {
       e.preventDefault();
-      onApneElev(elever[markert].elevId);
+      setPanel(true);
       return;
     }
 
@@ -743,7 +748,11 @@ export function OktPanel({
                           setNotatFor(null);
                           liste.current?.focus();
                         }}
-                        onApneElev={() => onApneElev(elev.elevId)}
+                        onApneElev={() => {
+                          setMarkert(i);
+                          setPanel(true);
+                          liste.current?.focus();
+                        }}
                         onMeny={(ev) => {
                           ev.preventDefault();
                           setMarkert(i);
@@ -761,7 +770,26 @@ export function OktPanel({
               øktloggen i notat-editoren. Kladden og forrige økts logg står
               under når det står noe i dem.
             */}
-            <aside className="flex w-[330px] shrink-0 flex-col gap-[22px] overflow-auto border-l border-linje-medium px-[22px] py-4">
+            {panel && elever[markert] && (
+              <Elevpanel
+                elevId={elever[markert].elevId}
+                skolearId={skolearId}
+                nr={synlige.indexOf(markert) + 1}
+                av={synlige.length}
+                onForrige={() => setMarkert((i) => nesteSynlige(i, -1))}
+                onNeste={() => setMarkert((i) => nesteSynlige(i, 1))}
+                onLukk={() => {
+                  setPanel(false);
+                  liste.current?.focus();
+                }}
+                onHeleKortet={() => onApneElev(elever[markert].elevId)}
+              />
+            )}
+            <aside
+              className={`flex w-[330px] shrink-0 flex-col gap-[22px] overflow-auto border-l border-linje-medium px-[22px] py-4 ${
+                panel && elever[markert] ? "hidden" : ""
+              }`}
+            >
               <Liveplan
                 okt={okt}
                 na={na}
@@ -874,7 +902,13 @@ export function OktPanel({
           <Menyvalg tast="N" onKlikk={() => setNotatFor(elever[meny.i].elevId)}>
             Notat …
           </Menyvalg>
-          <Menyvalg tast="↵" onKlikk={() => onApneElev(elever[meny.i].elevId)}>
+          <Menyvalg
+            tast="↵"
+            onKlikk={() => {
+              setMarkert(meny.i);
+              setPanel(true);
+            }}
+          >
             Åpne elevkort
           </Menyvalg>
           <Menyvalg tast="F" onKlikk={() => void folgOpp(meny.i)}>

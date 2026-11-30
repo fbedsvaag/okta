@@ -58,9 +58,9 @@ kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:
 .sti a{color:var(--t2);text-decoration:none;cursor:pointer}.sti a:hover{color:var(--t1)}
 .tlinje{display:flex;align-items:center;gap:16px;margin-top:6px}
 .tlinje .tittel{display:flex;align-items:center;gap:10px}
-.meta{display:flex;gap:4px;align-items:center;color:var(--t2);font-size:13.5px;margin-top:4px}
+.meta{display:flex;gap:0;align-items:center;color:var(--t2);font-size:13.5px;margin-top:4px}
 .meta .ed{cursor:pointer;border-radius:4px;padding:1px 4px;margin:0 -2px}.meta .ed:hover{background:var(--hevet);color:var(--t1)}
-.meta .sep{color:var(--t3)}
+.meta .sep{color:var(--t2);margin:0 2px 0 -2px}
 .besk{color:var(--t3);font-size:13.5px;margin-top:2px;cursor:text}
 .topp2 .faner{margin-top:14px}
 .flate2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}
@@ -73,12 +73,12 @@ kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:
 .rk{display:grid;grid-template-columns:116px minmax(0,1fr);max-width:720px;border-top:1px solid var(--linje)}
 .rk .tid{height:44px;display:flex;align-items:center;color:var(--t2)}
 .rk.over .tid{color:var(--rod)}
-.gr{position:relative;height:44px;display:flex;align-items:center;gap:2px;padding-left:26px;border-radius:6px;cursor:grab;outline:none;user-select:none}
+.gr{position:relative;height:44px;display:grid;grid-template-columns:repeat(4,140px);align-items:center;padding-left:26px;border-radius:6px;cursor:grab;outline:none;user-select:none}
 .gr:hover{background:var(--papir)}
 .gr:focus-visible{box-shadow:inset 0 0 0 2px var(--blekk)}
 .grep{position:absolute;left:6px;top:50%;margin-top:-7px;opacity:0;color:var(--t3)}
 .gr:hover .grep,.gr:focus-visible .grep{opacity:1}
-.nv2{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 4px;border-radius:6px;cursor:grab;white-space:nowrap}
+.nv2{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 4px;border-radius:6px;cursor:grab;white-space:nowrap}
 .nv2:hover{background:var(--hevet)}
 .ini{width:24px;height:24px;border-radius:50%;background:#e6e4df;display:grid;place-items:center;font-size:10.5px;font-weight:500;color:var(--t2);flex:none}
 .gr.mal{background:var(--blekk-svak)}
@@ -122,7 +122,7 @@ kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:
 <div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv">Økter</div><div class="nv">Elever</div><div class="nv on">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp2">
 <div class="sti"><a>Vurderinger og samtaler</a><span>/</span><span>HIS3</span></div>
 <div class="tlinje"><span class="tittel"><span class="fk" style="background:#8a5f86"></span>Den kalde krigen</span><span style="flex:1"></span><span class="num t3">0 av 32 ferdig</span><button class="knapp sek">Kopier tidsplan til Teams</button><button class="knapp tekst" aria-label="Mer">&#8943;</button></div>
-<div class="meta"><span class="ed">Muntlig</span><span class="sep">·</span><span class="ed">Karakter 1–6</span><span class="sep">·</span><span class="ed">frist ons 16.9</span></div>
+<div class="meta"><span class="ed">Muntlig</span><span class="sep">,</span><span class="ed">karakter 1–6</span><span class="sep">,</span><span class="ed">frist ons 16.9</span></div>
 <div class="besk">Legg til en beskrivelse</div>
 <div class="faner"><button class="fane on" data-t="Planlegg"><span>Planlegg</span></button><button class="fane" data-t="Gjennomfør"><span>Gjennomfør</span></button><button class="fane" data-t="Resultater"><span>Resultater</span></button></div>
 </div>
@@ -161,7 +161,7 @@ function tider() {
 function tegnPlan() {
   var T = tider(), h = '', forrigeDag = -1, over = T.filter(function (x) { return x.over; }).length;
   var slutt = T.length ? T[T.length - 1].t + S.min : 0;
-  h += '<div class="planhode"><span class="lab" style="margin:0">Tidsplan</span><span class="sum num">' + S.grupper.length + (S.form === 'e' ? ' samtaler' : ' grupper') + ' · 32 elever · ferdig ' + hm(slutt) + '</span></div>';
+  h += '<div class="planhode"><span class="lab" style="margin:0">Tidsplan</span><span class="sum num">' + S.grupper.length + (S.form === 'e' ? ' samtaler' : ' grupper') + ', 32 elever, ferdig ' + hm(slutt) + '</span></div>';
   T.forEach(function (x, i) {
     var d = S.dager[x.dag];
     if (x.dag !== forrigeDag) { h += '<div class="dagh">' + d.d + '<span class="num">' + d.o + ' ' + hm(d.s) + '–' + hm(d.e) + '</span></div>'; forrigeDag = x.dag; }

@@ -1201,6 +1201,8 @@ Tegninger: `docs/lerret/UnslopRetning.dc.html`, `UnslopIdag.dc.html`, `UnslopOkt
 - [ ] **38.10 Fjern i resten av appen** når sidene likevel røres: kort i kort, farget venstrekant, pulserende prikker, prikker (·) mellom ord, piler på knapper, versaler med sperring, unødvendige skillelinjer.
 - [x] **38.11 Lær navnene** (`Navnekort.dc.html`): kort med bilde foran og navn bak i en ekte bunke (neste kort ligger under og løfter seg, ingenting hentes inn). Mellomrom snur, → kan, ← ikke ennå, ⌘Z angre. Hvem: hele gruppa / bare de jeg ikke kan / nye. Ferdig: «11 av 16 sitter» og «Øv på de 5 igjen». Fra «Lær navnene» i øktkortet, Elever og klassen. Hvem man kan lagres lokalt, deles aldri. Mekanismen som Flipper (`kortsett/Kortsett/Views/Practice/CardPracticeView.swift`). Bygget 30.11 (`skjermer/LaerNavn.tsx`): fra «Lær navnene» i øktkortet, i Elever (elevene som står i lista) og i Klassen. Hvem man kan, ligger i localStorage på maskinen, ikke i basen, og følger aldri med noe sted. Avvik: «Nye denne uka» er «Ikke øvd på ennå», for eleven har ingen dato for når den ble lagt inn. Siden som vises, byttes midt i vendingen; WebKit tegnet baksiden speilvendt gjennom forsiden med bare `backface-visibility`.
 
+- Regel (30.11): ingen midtprikk (·) som skilletegn i tekst. Bruk komma («9 av 16 skåret, 1 ikke i økta», «1STA, HIS3, mentorelev»). Gjelder hele appen; let etter « · » og join(" · ") i src.
+
 ## 39. Samtaleoppsettet og dra og slipp overalt (30.11) — tegnet
 Tegning: docs/lerret/UnslopSamtaler.dc.html. Avklart 30.11: samtaleoppsettet er kritisk og skal se bra ut, og dra og slipp skal være smooth og likt i hele appen.
 
@@ -1212,6 +1214,20 @@ Tegning: docs/lerret/UnslopSamtaler.dc.html. Avklart 30.11: samtaleoppsettet er 
 - [x] 39.6 Navn i tidsplanen er ikke piller: elevbilde 24 px (initialer som reserve) og «Fornavn E.». Navnene står på linje: hver gruppe er et grid med faste kolonner (repeat(4, 140px)), så elev 1, 2 og 3 står rett under hverandre, også i gruppene som er én større. Tom oppgaveliste er én linje og «+ Ny oppgave», ikke en stiplet boks. Steppere (− 12 min +) i stedet for pille i pille.
 - [x] 39.7 Dra i tidsplanen: hele raden dras (grep ved hover), tidene står stille og gruppene glir. Et navn dras over i en annen gruppe, som lyser svakt blått. Esc avbryter, ⌥↑/↓ flytter raden med fokus. Bygges på src/ui/dra.ts, ikke HTML5 dataTransfer som samtaler/Timeplan.tsx bruker i dag (det gir nettleserens spøkelsesbilde og ingen glidning).
 - [x] 39.8 Dra og slipp er én mekanikk i hele appen (src/ui/dra.ts, DESIGN.md §8): kortet følger pekeren med svak skygge, naboene glir unna når 30 % er dekket, 240 ms cubic-bezier(0.2, 0.8, 0.2, 1), kortet glir på plass ved slipp, 4 px terskel, klikket etter et drag teller ikke, Esc glir tilbake, ⌥↑/↓ som tastaturvei, autoscroll nær kanten. I dag bruker bare Okter.tsx og Oktplan.tsx dra.ts. Gå gjennom de andre som har onPointerDown, og flytt alt som er drag over: samtaler/Timeplan, tidsplan/Tidsplanliste, ArsTavle, Aret, Klassen, KlassekartGrupper, KlassekartRom, KlassekartKart, muntlig/GjennomforGruppe og innstillinger/Skalaer. Mangler dra.ts noe (fri plassering i klassekartet, flere lister), utvid dra.ts i stedet for å lage en egen variant. Nye regler får tester i dra.test.ts.
+
+## 40. Elevkortet i økta (30.11) — tegnet
+Tegning: docs/lerret/UnslopElevkort.dc.html. Avklart 30.11: det som irriterer mest er vekta på tekstene og alle gjentakelsene. Panel ved siden av lista skal prøves i stedet for ark oppå ark.
+
+- [x] 40.1 I øktkortet åpnes eleven i et panel til høyre for elevlista (der Plan og Øktlogg står), ikke som et ark over øktkortet. Ingen skygge, bare en strek. Lista er synlig hele tiden, og valgt elev er markert i den. ↑/↓ bytter elev og panelet følger med, Esc lukker og viser Plan og Øktlogg igjen, ↵ åpner. Navigeringen fra kortene beholdes: pilene og «6 av 17» i panelhodet. Utenfor økta (Elever) er det fortsatt det store kortet.
+- 40.2 Hodet: elevbilde 48 px (initialer som reserve), navn 20 px/500, «1STA · HIS3 · mentorelev» under. Den grå silhuetten og esc-pillen forsvinner.
+- 40.3 Øverst: «I denne økta» med Rød / Gul / Grønn / Ikke i økta (tast 1–4) og et notatfelt (N). Skåren du setter her er den samme som i lista. «sist: rød» til høyre.
+- 40.4 Kjønn flyttes til Rediger (⌘E). Det vises ikke på kortet.
+- 40.5 Innsats: bare månedene så langt, med de vanlige skåremerkene (10 px), og en linje med antall («8 grønn · 5 gul · 2 rød · 1 ikke i økta»). Ingen forklaring med seks oppføringer og ingen tomme ruter for måneder som ikke har kommet.
+- 40.6 Tekstvekt: navnet er det største på kortet. Notater og vurderinger er 14 px/400, dato i t3 til venstre, resultat 500 til høyre. Ingen «Økt»-pille, ingen ikoner i bokser, ingen 20 px notattekst. Seksjonsetiketter 13 px/600 som ellers.
+- 40.7 Notater: de tre siste, med hvor de kom fra i liten t3-tekst under, og «Alle N». Vurderinger som en enkel tabell (tittel, dato, resultat). Karakterberegningen («Beregnet · høst · vår») fjernes fra elevkortet i økta.
+- 40.8 Klassekart, grupper og fravær samles i én blokk «I klassen», som en liste med etikett til venstre (t2, 140 px) og verdi til høyre, én per linje: Sitter ved, Gruppe, Kan ikke sitte med (én for eleven, ikke én per kart, med «Legg til»), Fravær. Ikke to kolonner side om side. «Kartet er ikke brukt ennå» vises ikke.
+- 40.9 Fravær er én verdi («0 av 21 økter, 0 %»). Ved 10 % eller mer blir den rød med «på grensen». Ingen tom stolpe og ingen forklaringstekst.
+- 40.10 De to forklaringene nederst slås sammen til én linje: «Arbeidsmateriale for deg. Kjønn og bilde vises bare her, og helse og hjemmeforhold hører ikke hjemme her.»
 
 ## Ikke nå
 
