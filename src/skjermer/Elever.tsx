@@ -5,7 +5,10 @@ import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import { lyttElever } from "../data/endringer";
 import {
   finnEllerOpprettKlasse,
+  frakobleFag,
   giKlasseNyttNavn,
+  koblePaFag,
+  settKlasse,
   hentElever,
   hentKlasser,
   settMentorFor,
@@ -24,6 +27,7 @@ import {
   Knapp,
   Kontekstmeny,
   Menylinje,
+  Menyskille,
   Menyvalg,
   Tomtilstand,
 } from "../ui/felles";
@@ -341,6 +345,59 @@ export function Elever({
     );
   }
 
+  // Fag og klasse for alle de valgte (35.7): en meny over knappen i linja.
+  const [valgmeny, setValgmeny] = useState<{
+    hva: "fag" | "klasse";
+    x: number;
+    y: number;
+  } | null>(null);
+  const fagknapp = useRef<HTMLSpanElement>(null);
+  const klasseknapp = useRef<HTMLSpanElement>(null);
+  function apneValgmeny(hva: "fag" | "klasse", rader: number) {
+    const r = (
+      hva === "fag" ? fagknapp : klasseknapp
+    ).current?.getBoundingClientRect();
+    if (!r) return;
+    // Linja står nederst i vinduet: menyen åpner oppover.
+    setValgmeny({ hva, x: r.left, y: r.top - rader * 34 - 24 });
+  }
+  const valgteElever = elever.filter((e) => valgte.has(e.id));
+  const flere = (n: number) => `${n} ${n === 1 ? "elev" : "elever"}`;
+
+  async function fagForValgte(f: FagIAr, inn: boolean) {
+    const hvem = valgteElever.filter((e) => e.fagIder.includes(f.id) !== inn);
+    if (hvem.length === 0) return;
+    if (
+      !inn &&
+      !(await bekreft(
+        `Ta ${flere(hvem.length)} ut av ${f.kode}?
+
+Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om eleven legges inn igjen.`,
+      ))
+    )
+      return;
+    for (const e of hvem)
+      await (inn ? koblePaFag(e.id, f.id) : frakobleFag(e.id, f.id));
+    await last();
+    visToast(
+      inn
+        ? `${flere(hvem.length)} lagt i ${f.kode}`
+        : `${flere(hvem.length)} tatt ut av ${f.kode}`,
+    );
+  }
+
+  async function klasseForValgte(k: Klasse | null) {
+    const hvem = valgteElever.filter((e) => e.klasseId !== (k?.id ?? null));
+    if (hvem.length === 0) return;
+    for (const e of hvem) await settKlasse(e.id, skolearId, k?.id ?? null);
+    await last();
+    visToast(
+      k
+        ? `${flere(hvem.length)} flyttet til ${k.navn}`
+        : `${flere(hvem.length)} står uten klasse`,
+    );
+  }
+
   const trengerOppfolging = synlige.filter(
     (e) => tall.get(e.id)?.glipper || forfalte.has(e.id),
   ).length;
@@ -629,6 +686,30 @@ export function Elever({
         hva={["elev", "elever"]}
         onTom={() => setValgte(new Set())}
       >
+        <span ref={fagknapp}>
+          <Linjeknapp
+            apen={valgmeny?.hva === "fag"}
+            onKlikk={() =>
+              apneValgmeny(
+                "fag",
+                fag.length +
+                  fag.filter((f) =>
+                    valgteElever.some((e) => e.fagIder.includes(f.id)),
+                  ).length,
+              )
+            }
+          >
+            Fag
+          </Linjeknapp>
+        </span>
+        <span ref={klasseknapp}>
+          <Linjeknapp
+            apen={valgmeny?.hva === "klasse"}
+            onKlikk={() => apneValgmeny("klasse", klasser.length + 1)}
+          >
+            Klasse
+          </Linjeknapp>
+        </span>
         <Linjeknapp onKlikk={() => void mentorForValgte()}>
           {valgteErMentor ? "Ikke mentorelever" : "Mentorelever"}
         </Linjeknapp>
@@ -636,6 +717,70 @@ export function Elever({
           Slett
         </Linjeknapp>
       </Flervalgslinje>
+      {valgmeny?.hva === "fag" && (
+        <Kontekstmeny
+          x={valgmeny.x}
+          y={Math.max(8, valgmeny.y)}
+          onLukk={() => setValgmeny(null)}
+        >
+          {fag.map((f) => {
+            const har = valgteElever.filter((e) =>
+              e.fagIder.includes(f.id),
+            ).length;
+            return (
+              <Menyvalg key={f.id} onKlikk={() => void fagForValgte(f, true)}>
+                <Menylinje
+                  under={
+                    har === valgteElever.length
+                      ? "Alle står der fra før"
+                      : har > 0
+                        ? `${har} står der fra før`
+                        : undefined
+                  }
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Fagfirkant farge={f.farge} />
+                    Legg i {f.kode}
+                  </span>
+                </Menylinje>
+              </Menyvalg>
+            );
+          })}
+          {fag.some((f) =>
+            valgteElever.some((e) => e.fagIder.includes(f.id)),
+          ) && <Menyskille />}
+          {fag
+            .filter((f) => valgteElever.some((e) => e.fagIder.includes(f.id)))
+            .map((f) => (
+              <Menyvalg
+                key={f.id}
+                farlig
+                onKlikk={() => void fagForValgte(f, false)}
+              >
+                <Menylinje>Ta ut av {f.kode}</Menylinje>
+              </Menyvalg>
+            ))}
+        </Kontekstmeny>
+      )}
+      {valgmeny?.hva === "klasse" && (
+        <Kontekstmeny
+          x={valgmeny.x}
+          y={Math.max(8, valgmeny.y)}
+          onLukk={() => setValgmeny(null)}
+        >
+          {klasser.map((k) => (
+            <Menyvalg key={k.id} onKlikk={() => void klasseForValgte(k)}>
+              <Menylinje>Flytt til {k.navn}</Menylinje>
+            </Menyvalg>
+          ))}
+          {klasser.length > 0 && <Menyskille />}
+          <Menyvalg onKlikk={() => void klasseForValgte(null)}>
+            <Menylinje under="Mentormerket følger klassen og faller bort">
+              Ingen klasse
+            </Menylinje>
+          </Menyvalg>
+        </Kontekstmeny>
+      )}
     </div>
   );
 }

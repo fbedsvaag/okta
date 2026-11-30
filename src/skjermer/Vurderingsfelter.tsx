@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Notat } from "../ui/Notat";
 import { useArk } from "../ui/Arkstabel";
-import { Ikon } from "../ui/felles";
 import { Velger } from "../ui/Velger";
 import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import {
@@ -36,7 +35,6 @@ export function Felter({
   skalaer,
   okter,
   onEndret,
-  onApneSamtaler,
   utenOkt,
 }: {
   /** muntlig: øktene velges i tidsplanen, ikke her (én plass) */
@@ -46,7 +44,6 @@ export function Felter({
   /** øktene i faget, til «Økt»-valget */
   okter: Oktvalg[];
   onEndret: () => void;
-  onApneSamtaler?: (skolearFagId: string) => void;
 }) {
   return (
     <div className="space-y-2 px-5 py-3">
@@ -88,18 +85,6 @@ export function Felter({
               })),
             ]}
           />
-          {/*
-            En muntlig vurdering trekkes i Samtaler. Inngangen står her, der
-            man er når man vet at den skal trekkes (§4.10).
-          */}
-          {vurdering.type === "muntlig" && onApneSamtaler && (
-            <button
-              onClick={() => onApneSamtaler(vurdering.skolearFagId)}
-              className="mt-1 text-liten text-blekk-dempet hover:text-blekk"
-            >
-              Trekk rekkefølge og tema <Ikon navn="pil" />
-            </button>
-          )}
         </Linje>
 
         <Linje etikett="Frist">

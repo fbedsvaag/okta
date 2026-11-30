@@ -258,7 +258,6 @@ export function Arkstabel({
                     underst={i === 0}
                     onLukk={lukk}
                     onApneElev={(id) => api.apneElev(id)}
-                    onApneSamtaler={(fagId) => gaTil("samtaler", fagId)}
                   />
                 ) : ark.type === "runde" ? (
                   <>
@@ -514,14 +513,12 @@ function VurderingArk({
   underst,
   onLukk,
   onApneElev,
-  onApneSamtaler,
 }: {
   vurderingId: string;
   skolearId: string;
   underst: boolean;
   onLukk: () => void;
   onApneElev: (id: string) => void;
-  onApneSamtaler: (skolearFagId: string) => void;
 }) {
   const [vurdering, setVurdering] = useState<Vurdering | null>(null);
 
@@ -562,7 +559,6 @@ function VurderingArk({
               varsleVurderinger();
             }}
             onApneElev={onApneElev}
-            onApneSamtaler={onApneSamtaler}
           />
         )}
       </div>

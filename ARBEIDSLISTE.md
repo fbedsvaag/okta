@@ -1153,7 +1153,7 @@ Funnet ved å lese koden mot SPEC §4.5/§7.1, ARBEIDSLISTE 9.11 og lerretet Ele
 - [x] **35.4 «Sitter foran»** (31.1) hører til eleven, men kan bare ses og settes i klassekartpanelet. Bør stå i Klassekart-boksen på elevkortet. Bygget 15.11: «Skal sitte foran» i ⋯-menyen, og en linje over Klassekart når det er satt.
 - [x] **35.5 Mål fra mentorsamtalene** («Til neste gang») vises i mentorarket og Følg opp, men ikke på elevkortet. Avklar om de skal stå under «Åpent for <fornavn>». Bygget 15.11: åpne mål står under «Åpent for …» og krysses av der.
 - [x] **35.6 «Ny møtelogg» (M) og «Nytt notat» (N)** gjør nøyaktig det samme. Enten én linje i menyen, eller M som åpner med «skal følges opp» klar. Bygget 15.11: M er «Nytt oppfølgingspunkt» (åpner med «Skal følges opp» krysset av).
-- [ ] **35.7 Flere elever samtidig:** bare Mentorelever og Slett er bygget. Fag og klasse for mange på en gang mangler (bestillingen i `docs/bestilling-masseredigering.md` er ikke tegnet).
+- [x] **35.7 Flere elever samtidig:** bare Mentorelever og Slett er bygget. Fag og klasse for mange på en gang mangler (bestillingen i `docs/bestilling-masseredigering.md` er ikke tegnet). Bygget 15.11: «Fag» og «Klasse» i valglinja i Elever (legg i / ta ut av fag, flytt til klasse eller ingen klasse). Den døde lenka «Trekk rekkefølge og tema» til den gamle samtaletrekkeren er fjernet fra vurderingsfeltene.
 
 ## 36. Oppsettet som sjekkliste (16.11) — tegnet
 

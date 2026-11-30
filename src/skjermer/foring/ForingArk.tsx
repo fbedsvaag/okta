@@ -59,13 +59,11 @@ export function ForingArk({
   onLukk,
   onEndret,
   onApneElev,
-  onApneSamtaler,
 }: {
   vurdering: Vurdering;
   onLukk: () => void;
   onEndret: () => void;
   onApneElev: (elevId: string) => void;
-  onApneSamtaler?: (skolearFagId: string) => void;
 }) {
   const v = vurdering;
   const [elever, setElever] = useState<VurderingElev[]>([]);
@@ -282,7 +280,6 @@ export function ForingArk({
               skalaer={skalaer}
               okter={okter}
               onEndret={onEndret}
-              onApneSamtaler={onApneSamtaler}
             />
             <div className="mt-4">
               <SlikVurdererDu
