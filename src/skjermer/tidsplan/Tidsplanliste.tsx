@@ -5,6 +5,7 @@ import { langDato } from "../samtaler/deler";
 import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Ticker } from "../../ui/Ticker";
+import { Elevfoto } from "../../ui/Elevfoto";
 
 /** Det som står på raden for en elev, utenom tida og navnet. */
 export type Radinfo = {
@@ -127,16 +128,30 @@ export function Tidsplanliste({
     <div>
       {utlagt.map((d, di) => (
         <div key={d.dag.id} className="mb-3">
-          <div className="mx-1 mb-2.5 mt-0.5 flex items-center gap-2">
-            <b className="whitespace-nowrap text-[13px] font-semibold first-letter:uppercase">
-              {langDato(d.dag.dato)}
-            </b>
-            <span className="truncate text-liten text-blekk-svak tabular-nums">
-              {d.dag.fra}
-              {d.slutt ? `–${d.slutt}` : ""} · {min} min
-              {pause ? ` + ${pause} min pause` : ""}
-            </span>
-          </div>
+          {kanDra ? (
+            // Planlegg: minutter og pause står i kolonnen til høyre.
+            <div className="flex max-w-[720px] items-baseline gap-2.5 pb-1.5 pt-3 text-[calc(14px*var(--tekst-skala))]">
+              <b className="whitespace-nowrap font-semibold first-letter:uppercase">
+                {langDato(d.dag.dato)}
+              </b>
+              <span className="truncate text-[13.5px] tabular-nums text-blekk-dempet">
+                {d.dag.oktId && d.dag.til
+                  ? `i økta ${d.dag.fra}–${d.dag.til}`
+                  : `${d.dag.fra}${d.slutt ? `–${d.slutt}` : ""}`}
+              </span>
+            </div>
+          ) : (
+            <div className="mx-1 mb-2.5 mt-0.5 flex items-center gap-2">
+              <b className="whitespace-nowrap text-[13px] font-semibold first-letter:uppercase">
+                {langDato(d.dag.dato)}
+              </b>
+              <span className="truncate text-liten text-blekk-svak tabular-nums">
+                {d.dag.fra}
+                {d.slutt ? `–${d.slutt}` : ""} · {min} min
+                {pause ? ` + ${pause} min pause` : ""}
+              </span>
+            </div>
+          )}
           {d.rader.map((r, ri) => {
             const medlemmer = medlemmerAv(r.elevId);
             const info = rad(medlemmer[0]);
@@ -176,12 +191,13 @@ export function Tidsplanliste({
                     if (draget.current) return;
                     onVelg(r.elevId);
                   }}
-                  className={`group relative grid cursor-pointer select-none items-center gap-2.5 rounded-[10px] px-2.5 text-[calc(13.5px*var(--tekst-skala))] transition-[background-color,box-shadow] duration-200 ${
+                  // Hele raden dras (39.7); tida står stille, gruppa glir.
+                  className={`group relative grid cursor-pointer select-none items-center gap-x-2.5 text-[calc(14px*var(--tekst-skala))] outline-none transition-[background-color,box-shadow] duration-200 focus-visible:shadow-[inset_0_0_0_2px_var(--color-aksent)] ${
                     grupper ? "min-h-11 py-1.5" : "h-11"
                   } ${
                     kanDra
-                      ? "touch-none grid-cols-[14px_96px_minmax(0,1fr)]"
-                      : "grid-cols-[96px_minmax(0,1fr)]"
+                      ? "max-w-[720px] touch-none grid-cols-[116px_minmax(0,1fr)] border-t border-linje-svak"
+                      : "grid-cols-[96px_minmax(0,1fr)] rounded-[10px] px-2.5"
                   } ${
                     slippHer
                       ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)] transition-[background-color,box-shadow] duration-200"
@@ -195,16 +211,16 @@ export function Tidsplanliste({
                   {kanDra && (
                     <span
                       aria-hidden
-                      className="cursor-grab text-[12px] leading-none tracking-[-2px] text-blekk-svakest opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      className="absolute left-[124px] top-1/2 -mt-2 cursor-grab text-[12px] leading-none tracking-[-2px] text-blekk-svakest opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                     >
                       ⋮⋮
                     </span>
                   )}
                   {/* Tida står på plassen, ikke på eleven. */}
                   <span
-                    className={`relative text-[12.5px] tabular-nums ${
-                      etterSlutt ? "text-feil" : "text-blekk-dempet"
-                    }`}
+                    className={`relative tabular-nums ${
+                      kanDra ? "" : "text-[12.5px]"
+                    } ${etterSlutt ? "text-feil" : "text-blekk-dempet"}`}
                   >
                     <span
                       className={
@@ -228,13 +244,13 @@ export function Tidsplanliste({
                     <div
                       data-dra-innhold={r.elevId}
                       style={kanDra ? stil({ gruppe: di, nr: ri }) : undefined}
-                      className={`min-w-0 ${
+                      className={`min-w-0 ${kanDra ? "pl-[26px]" : ""} ${
                         erDratt({ gruppe: di, nr: ri })
-                          ? "relative z-20 -my-1.5 -ml-2 rounded-[10px] bg-ark py-1.5 pl-2 shadow-[var(--shadow-ark)]"
+                          ? "relative z-20 -my-1.5 rounded-vanlig bg-ark py-1.5 shadow-[var(--shadow-ark)]"
                           : ""
                       }`}
                     >
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-0.5">
                         {medlemmer.map((id) => {
                           const m = rad(id);
                           return (
@@ -246,15 +262,12 @@ export function Tidsplanliste({
                                 kanFlytteMedlem && begynnPille(e, id)
                               }
                               title={navn.get(id)}
-                              className={`inline-flex h-[24px] max-w-full items-center gap-1.5 rounded-full px-2 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)] transition-opacity duration-200 ${
-                                kanFlytteMedlem ? "cursor-grab touch-none" : ""
-                              } ${
-                                pille?.id === id
-                                  ? "opacity-30"
-                                  : erValgt
-                                    ? "bg-flate"
-                                    : "bg-ark"
-                              } ${
+                              // Ikke en pille (39.6): elevbildet og «Fornavn E.».
+                              className={`inline-flex h-8 max-w-full items-center gap-2 whitespace-nowrap rounded-vanlig pl-1 pr-2.5 transition-opacity duration-200 ${
+                                kanFlytteMedlem
+                                  ? "cursor-grab touch-none hover:bg-flate"
+                                  : ""
+                              } ${pille?.id === id ? "opacity-30" : ""} ${
                                 m.borte
                                   ? "text-blekk-svakest line-through"
                                   : m.fylt
@@ -262,6 +275,11 @@ export function Tidsplanliste({
                                     : ""
                               }`}
                             >
+                              <Elevfoto
+                                elevId={id}
+                                storrelse={24}
+                                navn={navn.get(id)}
+                              />
                               <span className="truncate">{visNavn(id)}</span>
                               {m.merke !== null && m.merke !== "–" && (
                                 <b className="font-semibold text-blekk no-underline">
@@ -273,7 +291,7 @@ export function Tidsplanliste({
                         })}
                       </div>
                       {info.under && !borte && (
-                        <small className="ml-0.5 mt-1 block truncate text-[11.5px] text-blekk-svak">
+                        <small className="ml-1 mt-0.5 block truncate text-[12px] text-blekk-svak">
                           {info.under}
                         </small>
                       )}
@@ -282,12 +300,19 @@ export function Tidsplanliste({
                     <div
                       data-dra-innhold={r.elevId}
                       style={kanDra ? stil({ gruppe: di, nr: ri }) : undefined}
-                      className={`grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(34px,auto)] items-center gap-2.5 ${
+                      className={`grid min-w-0 grid-cols-[24px_minmax(0,1fr)_minmax(34px,auto)] items-center gap-2.5 ${
+                        kanDra ? "pl-[30px]" : ""
+                      } ${
                         erDratt({ gruppe: di, nr: ri })
-                          ? "relative z-20 -my-1.5 -ml-2 rounded-[10px] bg-ark py-1.5 pl-2 shadow-[var(--shadow-ark)]"
+                          ? "relative z-20 -my-1.5 rounded-vanlig bg-ark py-1.5 shadow-[var(--shadow-ark)]"
                           : ""
                       }`}
                     >
+                      <Elevfoto
+                        elevId={r.elevId}
+                        storrelse={24}
+                        navn={navn.get(r.elevId)}
+                      />
                       <span
                         className={`min-w-0 truncate ${
                           borte
@@ -346,7 +371,7 @@ export function Tidsplanliste({
         </div>
       )}
       {kanDra && (
-        <p className="mx-1.5 my-3 text-liten text-blekk-svak">
+        <p className="mt-4 max-w-[720px] text-[13px] text-blekk-svak">
           {grupper
             ? "Dra i ⋮⋮ for å bytte tid. Dra et navn over i en annen gruppe for å flytte eleven."
             : "Dra i ⋮⋮ for å endre rekkefølgen. Tidene står på plassene."}
