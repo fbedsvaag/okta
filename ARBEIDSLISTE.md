@@ -1226,7 +1226,7 @@ Tegning: docs/lerret/UnslopElevkort.dc.html. Avklart 30.11: det som irriterer me
 - [x] 40.6 Tekstvekt: navnet er det største på kortet. Notater og vurderinger er 14 px/400, dato i t3 til venstre, resultat 500 til høyre. Ingen «Økt»-pille, ingen ikoner i bokser, ingen 20 px notattekst. Seksjonsetiketter 13 px/600 som ellers.
 - [x] 40.7 Notater: de tre siste, med hvor de kom fra i liten t3-tekst under, og «Alle N». Vurderinger som en enkel tabell (tittel, dato, resultat). Karakterberegningen («Beregnet · høst · vår») fjernes fra elevkortet i økta.
 - [x] 40.8 Klassekart, grupper og fravær samles i én blokk «I klassen», som en liste med etikett til venstre (t2, 140 px) og verdi til høyre, én per linje: Sitter ved, Gruppe, Kan ikke sitte med (én for eleven, ikke én per kart, med «Legg til»), Fravær. Ikke to kolonner side om side. «Kartet er ikke brukt ennå» vises ikke.
-- 40.9 Fravær er én verdi («0 av 21 økter, 0 %»). Ved 10 % eller mer blir den rød med «på grensen». Ingen tom stolpe og ingen forklaringstekst.
+- [x] 40.9 Fravær er én verdi («0 av 21 økter, 0 %»). Ved 10 % eller mer blir den rød med «på grensen». Ingen tom stolpe og ingen forklaringstekst.
 - 40.10 De to forklaringene nederst slås sammen til én linje: «Arbeidsmateriale for deg. Kjønn og bilde vises bare her, og helse og hjemmeforhold hører ikke hjemme her.»
 
 ## Ikke nå

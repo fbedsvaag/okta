@@ -9,7 +9,18 @@ import {
   type ElevGrunnlag,
   type HeatmapRute,
 } from "../../data/elevportal";
-import { innsatsPerManed, sist, telling } from "../../data/elevpanel";
+import {
+  fravaerstekst,
+  innsatsPerManed,
+  sist,
+  telling,
+} from "../../data/elevpanel";
+import {
+  fravaer,
+  hentFravaersgrunnlag,
+  hentOktrader,
+  type Oktrad,
+} from "../../data/oktrader";
 import {
   flettTidslinje,
   hentElevnotater,
@@ -96,6 +107,27 @@ export function Elevpanel({
   const [vurderinger, setVurderinger] = useState<ElevVurdering[]>([]);
   const [kart, setKart] = useState<ElevIKart[]>([]);
   const [leggerTil, setLeggerTil] = useState(false);
+  // Fraværsgrunnlaget for hele året: hentes én gang, ikke per elev (40.9).
+  const [aret, setAret] = useState<{
+    rader: Oktrad[];
+    grunnlag: Map<string, number | null>;
+  } | null>(null);
+  useEffect(() => {
+    let avbrutt = false;
+    const last = () =>
+      void Promise.all([
+        hentOktrader(skolearId),
+        hentFravaersgrunnlag(skolearId),
+      ]).then(([rader, grunnlag]) => {
+        if (!avbrutt) setAret({ rader, grunnlag });
+      });
+    last();
+    const slutt = lytt(last);
+    return () => {
+      avbrutt = true;
+      slutt();
+    };
+  }, [skolearId]);
   const ark = useArk();
   const vakt = useSisteSvar();
   useEffect(() => {
@@ -440,6 +472,25 @@ export function Elevpanel({
                   </span>
                 </Linje>
               )}
+              {(() => {
+                // Fravær (40.9): én verdi, rød fra 10 %.
+                const f = aret
+                  ? fravaer(aret.rader, elevId, aret.grunnlag).find(
+                      (x) => x.skolearFagId === skolearFagId,
+                    )
+                  : undefined;
+                if (!f) return null;
+                const t = fravaerstekst(f.borte, f.okter, f.andel);
+                return (
+                  <Linje etikett="Fravær">
+                    <span
+                      className={`tabular-nums ${t.grensen ? "text-feil" : ""}`}
+                    >
+                      {t.tekst}
+                    </span>
+                  </Linje>
+                );
+              })()}
             </>
           );
         })()}
