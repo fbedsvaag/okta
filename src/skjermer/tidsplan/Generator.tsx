@@ -62,57 +62,27 @@ export function tilTidsplandager(dager: Samtaledag[]): Tidsplandag[] {
   }));
 }
 
-export function Generator({
+/** Alt generatoren gjør, uten tegningen: delt med muntligs oppsett (39.3). */
+export type Planoppsett = Omit<
+  Parameters<typeof Generator>[0],
+  "tittel" | "utlagt" | "tom"
+>;
+
+/**
+ * Handlingene i tidsplanen: dager, tider, lunsj, grupper, rekkefølge og
+ * trekning. Hver endring skrives og legges ut på nytt med en gang.
+ */
+export function usePlanoppsett({
   kilde: k,
-  utlagt,
   lagrePlan,
   last,
   opprettDag,
   settTider: lagreTider,
   standardDato,
-  tom,
   trekk,
   okter,
-  tittel,
   gruppe,
-}: {
-  /**
-   * Gruppesamtaler (muntlig): hvor mange som er inne samtidig, 1 =
-   * enkeltvis. Utelates for mentorsamtaler.
-   */
-  gruppe?: { storrelse: number; sett: (n: number) => Promise<void> };
-  /** «Planlegg mentorsamtaler», «Planlegg samtalene» */
-  tittel: string;
-  kilde: Plankilde;
-  utlagt: Utlagtdag[];
-  lagrePlan: LagrePlan;
-  last: () => Promise<void>;
-  /** lager en ny samtaledag og gir id-en */
-  opprettDag: (d: Omit<Tidsplandag, "id">) => Promise<string>;
-  settTider: (min: number, pause: number) => Promise<void>;
-  /** datoen den første dagen får */
-  standardDato: string;
-  /** teksten når det ikke finnes dager */
-  tom: string;
-  /** oppgavene som trekkes (muntlig); utelates for mentorsamtaler */
-  trekk?: {
-    na: boolean;
-    titler: string[];
-    settNa: (na: boolean) => Promise<void>;
-  };
-  /**
-   * Øktene i faget (muntlig): en dag legges i en økt, med øktas start og
-   * slutt, og vurderingen knyttes til økta. Utelates for mentorsamtaler.
-   */
-  okter?: {
-    valg: Oktvalg[];
-    /** øktene vurderingen allerede er knyttet til */
-    knyttet: string[];
-    /** legger en samtaledag i økta og gir dagen, eller null uten klokkeslett */
-    leggI: (oktId: string) => Promise<Tidsplandag | null>;
-    fjern: (samtaledagId: string) => Promise<void>;
-  };
-}) {
+}: Planoppsett) {
   const tp = () => tilTidsplandager(k.dager);
   const storrelse = gruppe?.storrelse ?? 1;
   // En ny rekkefølge deles i grupper når samtalene holdes slik.
@@ -201,6 +171,116 @@ export function Generator({
     else await last();
   }
 
+  /** Ny, trukket rekkefølge; oppgavene trekkes med når de trekkes nå. */
+  function trekkRekkefolge() {
+    const rekke = plasser(stokk(k.elever.map((e) => e.elevId)));
+    void lagrePlan(rekke, temaNa(rekke));
+  }
+  /** Elevene alfabetisk etter fornavn. */
+  function alfabetisk() {
+    const rekke = plasser(
+      [...k.elever]
+        .sort((a, b) => a.fornavn.localeCompare(b.fornavn, "nb"))
+        .map((e) => e.elevId),
+    );
+    void lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke));
+  }
+  /** Hver plass trekker en oppgave; rekkefølgen står. */
+  function trekkOppgaver() {
+    if (!trekk) return;
+    const kart = tildelTema(k.rekke, trekk.titler);
+    void lagrePlan(k.rekke, (id) => kart.get(id) ?? null);
+  }
+  async function settTrekkNa(na: boolean) {
+    if (!trekk) return;
+    await trekk.settNa(na);
+    if (na && k.harPlan && trekk.titler.length > 0) {
+      const kart = tildelTema(k.rekke, trekk.titler);
+      await lagrePlan(k.rekke, (id) => k.tema(id) ?? kart.get(id) ?? null);
+    }
+  }
+
+  return {
+    storrelse,
+    lunsjFra,
+    lunsjMin,
+    nyDag,
+    endreDag,
+    iOkt,
+    fjernDag,
+    settLunsj,
+    settTider,
+    settGruppe,
+    trekkRekkefolge,
+    alfabetisk,
+    trekkOppgaver,
+    settTrekkNa,
+  };
+}
+
+export function Generator({
+  kilde: k,
+  utlagt,
+  tom,
+  trekk,
+  okter,
+  tittel,
+  gruppe,
+  ...resten
+}: {
+  /**
+   * Gruppesamtaler (muntlig): hvor mange som er inne samtidig, 1 =
+   * enkeltvis. Utelates for mentorsamtaler.
+   */
+  gruppe?: { storrelse: number; sett: (n: number) => Promise<void> };
+  /** «Planlegg mentorsamtaler», «Planlegg samtalene» */
+  tittel: string;
+  kilde: Plankilde;
+  utlagt: Utlagtdag[];
+  lagrePlan: LagrePlan;
+  last: () => Promise<void>;
+  /** lager en ny samtaledag og gir id-en */
+  opprettDag: (d: Omit<Tidsplandag, "id">) => Promise<string>;
+  settTider: (min: number, pause: number) => Promise<void>;
+  /** datoen den første dagen får */
+  standardDato: string;
+  /** teksten når det ikke finnes dager */
+  tom: string;
+  /** oppgavene som trekkes (muntlig); utelates for mentorsamtaler */
+  trekk?: {
+    na: boolean;
+    titler: string[];
+    settNa: (na: boolean) => Promise<void>;
+  };
+  /**
+   * Øktene i faget (muntlig): en dag legges i en økt, med øktas start og
+   * slutt, og vurderingen knyttes til økta. Utelates for mentorsamtaler.
+   */
+  okter?: {
+    valg: Oktvalg[];
+    /** øktene vurderingen allerede er knyttet til */
+    knyttet: string[];
+    /** legger en samtaledag i økta og gir dagen, eller null uten klokkeslett */
+    leggI: (oktId: string) => Promise<Tidsplandag | null>;
+    fjern: (samtaledagId: string) => Promise<void>;
+  };
+}) {
+  const {
+    storrelse,
+    lunsjFra,
+    lunsjMin,
+    nyDag,
+    endreDag,
+    iOkt,
+    fjernDag,
+    settLunsj,
+    settTider,
+    settGruppe,
+    trekkRekkefolge,
+    alfabetisk,
+    trekkOppgaver,
+    settTrekkNa,
+  } = usePlanoppsett({ kilde: k, trekk, okter, gruppe, ...resten });
   const forste = k.dager.find((d) => d.dato) ?? k.dager[0];
   const sisteSlutt = [...utlagt].reverse().find((d) => d.slutt)?.slutt;
   const startOgSlutt = forste
@@ -216,10 +296,7 @@ export function Generator({
         </h2>
         <button
           disabled={k.dager.length === 0}
-          onClick={() => {
-            const rekke = plasser(stokk(k.elever.map((e) => e.elevId)));
-            void lagrePlan(rekke, temaNa(rekke));
-          }}
+          onClick={trekkRekkefolge}
           className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
         >
           🎲 Trekk rekkefølge
@@ -234,10 +311,7 @@ export function Generator({
                   ? "Hver gruppe trekker en oppgave. Rekkefølgen står."
                   : "Hver elev trekker en oppgave. Rekkefølgen står."
             }
-            onClick={() => {
-              const kart = tildelTema(k.rekke, trekk.titler);
-              void lagrePlan(k.rekke, (id) => kart.get(id) ?? null);
-            }}
+            onClick={trekkOppgaver}
             className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
           >
             🎲 Trekk oppgaver
@@ -246,14 +320,7 @@ export function Generator({
         <button
           disabled={k.dager.length === 0}
           title="Legger elevene ut alfabetisk"
-          onClick={() => {
-            const rekke = plasser(
-              [...k.elever]
-                .sort((a, b) => a.fornavn.localeCompare(b.fornavn, "nb"))
-                .map((e) => e.elevId),
-            );
-            void lagrePlan(rekke, k.harPlan ? k.tema : temaNa(rekke));
-          }}
+          onClick={alfabetisk}
           className="h-[32px] rounded-full bg-aksent px-4 text-[13px] font-medium text-ark hover:bg-aksent-mork disabled:opacity-40"
         >
           {k.harPlan ? "Alfabetisk" : "Lag tidsplan"}
@@ -505,17 +572,7 @@ export function Generator({
             <Bryter
               storrelse="liten"
               verdi={trekk.na ? "na" : "under"}
-              settVerdi={async (x) => {
-                const na = x === "na";
-                await trekk.settNa(na);
-                if (na && k.harPlan && trekk.titler.length > 0) {
-                  const kart = tildelTema(k.rekke, trekk.titler);
-                  await lagrePlan(
-                    k.rekke,
-                    (id) => k.tema(id) ?? kart.get(id) ?? null,
-                  );
-                }
-              }}
+              settVerdi={(x) => void settTrekkNa(x === "na")}
               valg={[
                 { id: "na", navn: "nå, for alle" },
                 { id: "under", navn: "under samtalen" },
