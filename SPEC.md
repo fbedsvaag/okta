@@ -125,6 +125,75 @@ viser begge: «MFL1 (SAM3045) — Markedsføring og ledelse 1». Øktkodene
 faget, får økter uten rom — og de som hadde det gamle standardrommet — det nye.
 Et rom satt for hånd på én økt står.
 
+#### 3.2.1 Flere klasser og grupper i samme fag
+
+**Et fag kan ha flere klasser eller grupper samme skoleår** (ARBEIDSLISTE
+36.4–36.5, bestemt 30.11). Engelsk i `1STA` og i `1STB`, eller MFL2 i Gruppe 1
+og Gruppe 2. Hver av dem har sin egen elevliste, sine egne dager og
+klokkeslett, sine egne økter, perioder og vurderinger, og sitt eget
+timeregnskap.
+
+**Hver klasse eller gruppe er sin egen rad i `skolear_fag`.** Alt som før hang
+på «faget det året» — `okt`, `periode`, `vurdering`, `elev_fag`, `samtaledag`,
+klassekartets kilde, ukedagene, rommet og årstimetallet — henger allerede på
+`skolear_fag`, og følger derfor gruppa uten nye tabeller. Fagbanken (`fag`)
+står uendret: kode, navn, farge, alias og Udir-kode er de samme for alle
+gruppene i faget.
+
+- `gruppe` er navnet på gruppa: klassenavnet når faget er i en klasse
+  (`1STA`), ellers «Gruppe 1», «Gruppe 2» som læreren kan gi nytt navn. Tom
+  streng betyr at læreren har faget i bare én gruppe; slik er alle fag som
+  fantes før dette, og de ser ut som før.
+- `klasse_id` er satt når faget er i en klasse (vanlig for fellesfag). Den
+  brukes til å foreslå elevlista og navnet, men **`elev_fag` er fortsatt
+  sannheten** om hvem som er i faget: en elev som bytter klasse, flyttes ikke
+  ut av faget av seg selv.
+- `UNIQUE(skolear_id, fag_id, gruppe)`: to grupper i samme fag kan ikke hete
+  det samme.
+
+**Navnet som vises** er fagets navn (aliaset eller koden, som før), og
+gruppenavnet etter når faget har mer enn én gruppe: «MFL2», men «MFL2 Gruppe
+1» og «MFL2 Gruppe 2», «ENG 1STA» og «ENG 1STB». Det gjelder overalt: i
+sidemenyen, i uka, i filtrene, i ⌘K, i Karakterer, i elevkortet og i
+Teams-kopien. Gruppene deler fagets farge; navnet skiller dem. Kalenderen
+(§8.1) får fagets navn som før, uten gruppenavnet: feltlista dit utvides ikke
+uten at det er avklart.
+
+**En elev er i høyst én gruppe per fag per år.** Det håndheves i koden, ikke i
+basen: limes en elev inn i Gruppe 2 når hen står i Gruppe 1, spør appen om
+eleven skal flyttes. Duplikatgjenkjenningen (§7.1) regner gruppene i samme fag
+som samme fag.
+
+**Programfag eller fellesfag** avgjør bare hva som er forhåndsvalgt i oppsettet
+(36.3): fellesfag har du i klasser, programfag i grupper. Det leses fra
+`fagtype` i `grep-fag.json` (Udir), som skriptet må skrive ut. Fag uten
+Udir-kode er grupper.
+
+**Felles årsplan (36.5).** Når et fag får sin andre gruppe, spør appen én gang:
+«Skal Gruppe 2 følge samme årsplan som Gruppe 1?» Ja setter
+`felles_plan_id` på Gruppe 2 til Gruppe 1, og planen kopieres over:
+
+- Perioder, og øktenes tema, agenda, lekse, plan og kompetansemål legges på
+  Gruppe 2s egne økter i samme rekkefølge (første økt til første økt), på
+  Gruppe 2s egne datoer og klokkeslett. Har Gruppe 2 færre økter, står resten
+  igjen hos Gruppe 1 og nevnes; har den flere, står de siste tomme.
+- Vurderinger kopieres som nye vurderinger hos Gruppe 2, knyttet til økta på
+  samme plass i rekkefølgen, med frist på den øktas dato.
+- **Aldri** skåringer, øktlogg, notater, resultater, samtaler eller
+  elevkoblinger. Det er det som skiller gruppene.
+
+Endringer i Gruppe 1 kopieres **ikke** av seg selv. Gruppa som følger, får
+«Hent endringene fra Gruppe 1» i Økter, og først da kopieres det som er endret
+siden sist, til økter som ikke er skåret. «Koble fra» setter `felles_plan_id`
+til NULL; planen som allerede er kopiert, blir stående. En gruppe kan bare
+følge én annen, og den den følger, kan ikke selv følge noen (ingen kjeder).
+
+**Migrasjon.** Alle eksisterende rader får `gruppe = ''`, `klasse_id = NULL`
+og `felles_plan_id = NULL`. Den gamle unike nøkkelen `(skolear_id, fag_id)`
+står i tabelldefinisjonen, så tabellen bygges på nytt med den nye nøkkelen og
+radene kopieres over med samme id-er; fremmednøklene som peker hit, står
+urørt. Ingenting annet i basen endres.
+
 ```sql
 CREATE TABLE fag (
   id           TEXT PRIMARY KEY,
@@ -150,10 +219,13 @@ CREATE TABLE skolear_fag (
   laerer       TEXT,                    -- faglærer; NULL = lærernavnet (§4.8)
   kompetansemal TEXT,                   -- fritekst, for fag uten Udir-kode
   arknotat     TEXT,                    -- fritekst øverst på årsplanarket (§4.9)
+  gruppe       TEXT NOT NULL DEFAULT '', -- "1STA", "Gruppe 2"; '' = faget har bare én
+  klasse_id    TEXT REFERENCES klasse(id), -- faget har du i denne klassen; NULL = en gruppe
+  felles_plan_id TEXT REFERENCES skolear_fag(id), -- følger årsplanen til en annen gruppe i faget
   opprettet TEXT NOT NULL,
   endret    TEXT NOT NULL,
   slettet   TEXT,
-  UNIQUE(skolear_id, fag_id)
+  UNIQUE(skolear_id, fag_id, gruppe)
 );
 
 CREATE TABLE innstilling (
@@ -233,6 +305,8 @@ i nye år; det er det uteksaminert betyr her, og det trenger ikke noe eget felt.
 - **Én elev har mange fag samme år.** MFL1, ENG1, EBU1 — så mange læreren
   følger hen i, uten øvre grense.
 - **Ett fag henter elever fra flere klasser.** Fagpuljen er ikke en klasse.
+- **Ett fag kan ha flere klasser eller grupper samme år** (§3.2.1), hver med
+  sin egen elevliste. En elev er i høyst én av dem.
 
 Ingen av delene utledes av den andre. En elev uten klasse er lovlig og skal ikke
 blokkere noe.
@@ -331,7 +405,9 @@ CREATE TABLE oktnotat (
 
 `okt.kode` er en lesbar identifikator på formen `YYMM-fagkode-#`, der `#` teller
 øktene i det faget den måneden. `2608-ENG1-3` er tredje engelsktime i august
-2026. Den er til for å kunne snakke om og søke opp en økt, ikke for sortering —
+2026. Har faget flere grupper (§3.2.1), teller `#` per gruppe og gruppenavnet
+står med: `2608-ENG1-1STA-3`. Koder som finnes, skrives ikke om når faget får
+sin andre gruppe. Den er til for å kunne snakke om og søke opp en økt, ikke for sortering —
 sorteringen skjer alltid på `dato` og `klokkeslett`.
 
 Én rad per elev per økt. Skåres eleven på nytt, oppdateres raden — det lages
@@ -610,6 +686,9 @@ av det forrige:
    i skoleåret. Er banken tom, eller mangler faget, opprettes det her med kode,
    navn og farge — `MFL1`, `EBU2`, `Norsk`, hva brukeren nå enn underviser i.
    Neste år velges de samme fagene inn på nytt uten å skrives inn igjen.
+   For hvert fag velges klassene eller gruppene læreren har det i (§3.2.1):
+   fellesfag har klasser forhåndsvalgt, programfag én gruppe, med «Jeg har
+   faget i flere grupper».
 3. **Legg inn klasselister i fagene.** Ett fag om gangen: lim inn lista (§7)
    (InSchool-PDF eller `fornavn etternavn; klasse`). Klassen (`1STC`, `3STB`) settes i
    forhåndsvisningen og opprettes der hvis den ikke finnes fra før.
@@ -2126,6 +2205,10 @@ noen gang leses under eksport.
 | Innstillinger | `standard_varighet_min` | `innstilling` |
 | | `palett_egen` (`aksent`, `flate`), bare når den egne paletten er i bruk | `innstilling` |
 | Skalaer (valgfritt) | `navn`, `bruksomrade`, `verdier[]` | `skala` + `skalaverdi`, bare ikke-innebygde |
+
+Faget står én gang i fila, også når det har flere grupper: gruppene,
+gruppenavnene og klassene er ikke med (§3.2.1). Mottakeren legger til sine
+egne.
 
 Fargen på fagene er med vilje **ikke** med: den velges automatisk hos
 mottakeren og er personlig. Rom er heller ikke med: rom er fritekst per fag
