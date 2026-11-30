@@ -196,10 +196,10 @@ export function Sidemeny({
   return (
     <nav
       ref={nav}
-      className="glass-sidepanel ikkeutskrift relative my-2.5 ml-2.5 flex w-[236px] shrink-0 flex-col rounded-glass px-2 py-3"
+      className="glass-sidepanel ikkeutskrift relative flex w-[232px] shrink-0 flex-col border-r border-linje-medium px-3 py-4"
     >
       {/* Hover glir fra punkt til punkt, også inn i undermenyene (10.3). */}
-      <Hovermarkor beholder={nav} klasse="rounded-[10px]" />
+      <Hovermarkor beholder={nav} klasse="rounded-md" />
       <div className="flex items-center gap-2 px-2 pb-2.5">
         <Ordmerke storrelse={18} />
         <button
@@ -214,7 +214,7 @@ export function Sidemeny({
       {/* Synlig inngang til ⌘K, så snarveien kan oppdages. */}
       <button
         onClick={onSok}
-        className="mb-2.5 flex h-[30px] items-center gap-2 rounded-full border border-[var(--glass-kant)] bg-[var(--glass-valgt)]/60 px-3 text-liten text-blekk-dempet hover:text-blekk"
+        className="mb-3 flex h-8 items-center gap-2 rounded-md bg-ark px-2.5 text-liten text-blekk-svak shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
       >
         <IkonSok />
         Søk
@@ -229,7 +229,7 @@ export function Sidemeny({
         <Glideflate
           beholder={meny}
           mal={aktivKnapp}
-          klasse="glass-valgt rounded-[10px]"
+          klasse="glass-valgt rounded-md"
         />
         {PUNKTER.map((p) => {
           const liste = undermeny[p.id];
@@ -244,10 +244,8 @@ export function Sidemeny({
               data-punkt={p.id}
               onMouseEnter={liste && !erAktiv ? () => inn(p.id) : undefined}
               onMouseLeave={liste && !erAktiv ? ut : undefined}
-              className={`rounded-[10px] transition-[background-color,box-shadow] duration-[var(--tid-utfold)] ${
-                svever
-                  ? "bg-[var(--glass-valgt)]/55 shadow-[0_1px_3px_var(--glass-skygge)]"
-                  : ""
+              className={`rounded-md transition-[background-color] duration-[var(--tid-utfold)] ${
+                svever ? "bg-[var(--glass-valgt)]/55" : ""
               }`}
             >
               <button
@@ -256,14 +254,15 @@ export function Sidemeny({
                   else knapper.current.delete(p.id);
                 }}
                 onClick={() => onGa(p.id)}
+                // Snarveien står i ⌘K og «?» (38.3), og som hint her.
+                title={`${p.navn} · ${p.tast}`}
                 aria-current={erAktiv ? "page" : undefined}
                 data-hover
-                className={`relative z-[1] flex h-8 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[calc(14px*var(--tekst-skala))] text-blekk ${
+                className={`relative z-[1] flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[calc(14px*var(--tekst-skala))] text-blekk ${
                   erAktiv ? "font-medium" : ""
                 }`}
               >
                 {p.navn}
-                <Tast>{p.tast}</Tast>
               </button>
               {liste && (
                 <Utfold apen={apen} variant="rolig">
@@ -281,14 +280,13 @@ export function Sidemeny({
           onClick={onInnstillinger}
           aria-current={aktiv === "innstillinger" ? "page" : undefined}
           data-hover
-          className={`relative z-[1] flex h-8 min-w-0 flex-1 items-center rounded-[10px] px-2.5 text-left text-[calc(14px*var(--tekst-skala))] ${
+          className={`relative z-[1] flex h-8 min-w-0 flex-1 items-center rounded-md px-2.5 text-left text-[calc(14px*var(--tekst-skala))] ${
             aktiv === "innstillinger"
               ? "glass-valgt font-medium text-blekk"
               : "text-blekk"
           }`}
         >
           Innstillinger
-          <Tast>{visTast("⌘,")}</Tast>
         </button>
       </div>
     </nav>
@@ -337,7 +335,7 @@ function GiTilbakemelding({ visning }: { visning: string }) {
       <button
         onClick={klikk}
         data-hover
-        className="relative z-[1] flex min-h-8 min-w-0 flex-1 items-center rounded-[10px] px-2.5 py-1 text-left text-[calc(14px*var(--tekst-skala))] text-blekk"
+        className="relative z-[1] flex min-h-8 min-w-0 flex-1 items-center rounded-md px-2.5 py-1 text-left text-[calc(14px*var(--tekst-skala))] text-blekk"
       >
         {kopiert ? (
           <span

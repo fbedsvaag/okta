@@ -10,6 +10,9 @@
  * tekstfargen der det trengs, og det finnes ingen forsinkelse mellom at
  * skallet tegnes og at merket dukker opp.
  *
+ * Svart/hvitt i appen (ARBEIDSLISTE 38.3): mørk plate og hvite felt som
+ * avtar i styrke, uten lilla. Appikonet tegnes fortsatt av skriptet under.
+ *
  * Kildefilene ligger i `src/assets/`: `logo-glass.svg` (mørk, hovedvariant
  * og appikon), `logo-glass-lys.svg` (felt i aksenten) og
  * `logo-glass-tonet.svg` (hvitt på mørkt, for macOS sitt tonede utseende).
@@ -30,19 +33,19 @@ type Farger = {
 };
 
 const LYS: Farger = {
-  plate: "#F7F6FB",
-  platekant: "#D9D4E8",
+  plate: "#FFFFFF",
+  platekant: "#D8D8D4",
   innerkant: ["#FFFFFF", 1, 12],
-  skygge: ["#241F33", 0.12],
-  felt: ["#4A3D7D", "#9584C8", "#C4B8E3"],
+  skygge: ["#1C1C1A", 0.1],
+  felt: ["#1C1C1A", "#6F6C66", "#B5B3AD"],
   feltkant: [0.45, 0.5, 0.6],
 };
 const MORK: Farger = {
-  plate: "#241F33",
+  plate: "#1C1C1A",
   platekant: null,
-  innerkant: ["#FFFFFF", 0.16, 8],
+  innerkant: ["#FFFFFF", 0.12, 8],
   skygge: ["#000000", 0.3],
-  felt: ["#EEEDFE", "#C9C2DD", "#9A90B8"],
+  felt: ["#FFFFFF", "#BBBBBA", "#868685"],
   feltkant: [0.6, 0.4, 0.3],
 };
 

@@ -1,5 +1,4 @@
 import { lagreTema, TEMA, type Tema } from "../ui/tema";
-import { GLASS, lagreGlass, type Glass } from "../ui/glass";
 import { BEVEGELSE, lagreBevegelse, type Bevegelse } from "../ui/bevegelse";
 import {
   gyldigPalett,
@@ -52,7 +51,6 @@ import { Bryter, Fagfirkant, Knapp, Ikon } from "../ui/felles";
 import {
   bevegelseshjelp,
   filbehandler,
-  glasshjelp,
   nokkelringen,
   synkadvarsel,
   systemnavn,
@@ -1052,7 +1050,6 @@ function Egenvelger({
 
 function SideUtseende() {
   const [tema, setTema] = useState<Tema>("system");
-  const [glass, setGlass] = useState<Glass>("pa");
   const [bevegelse, setBevegelse] = useState<Bevegelse>("system");
   const [palett, setPalett] = useState<Palett>("blekk");
   const [egen, setEgen] = useState<Egenpalett>(STANDARD_EGEN);
@@ -1062,7 +1059,6 @@ function SideUtseende() {
     void hentInnstilling(TEMA).then((v) =>
       setTema(v === "lys" || v === "mork" ? v : "system"),
     );
-    void hentInnstilling(GLASS).then((v) => setGlass(v === "av" ? "av" : "pa"));
     void hentInnstilling(BEVEGELSE).then((v) =>
       setBevegelse(v === "pa" || v === "dempet" || v === "av" ? v : "system"),
     );
@@ -1147,17 +1143,6 @@ function SideUtseende() {
               }}
             />
           )}
-        </Rad>
-        <Rad k="glass" tittel="Glass" hjelp={glasshjelp()}>
-          <Vippebryter
-            pa={glass === "pa"}
-            etikett="Glass"
-            onBytt={(pa) => {
-              const v = pa ? "pa" : "av";
-              setGlass(v);
-              void lagreGlass(v);
-            }}
-          />
         </Rad>
         <Rad k="bev" tittel="Bevegelse" hjelp={bevegelseshjelp()}>
           <Bryter

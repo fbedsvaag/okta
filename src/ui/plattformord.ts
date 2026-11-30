@@ -20,15 +20,6 @@ export function systemnavn(mac: boolean = erMac): string {
   return mac ? "macOS" : "Windows";
 }
 
-/** Hjelpeteksten under Glass. Windows har ingen «Reduser gjennomsiktighet». */
-export function glasshjelp(mac: boolean = erMac): string {
-  const grunn =
-    "Sidemenyen og søket er gjennomsiktige, med farge bak. Av gir hele flater.";
-  return mac
-    ? `${grunn} Står «Reduser gjennomsiktighet» på i macOS, er glasset av uansett.`
-    : grunn;
-}
-
 /** Hjelpeteksten under Bevegelse. */
 export function bevegelseshjelp(mac: boolean = erMac): string {
   const innstilling = mac

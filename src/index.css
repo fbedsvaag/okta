@@ -153,7 +153,7 @@
 
   /*
    * Radier (DESIGN.md §6). 4 px på felt og knapper, 6 px på merkelapper og
-   * små flater, 10 px på hovedflaten (arket), 22 px på glassflater.
+   * små flater. Fra 38.1: 6 px på kontroller, 8 px på flater.
    * Fagfirkanten og heatmaprutene har sine egne 2 px.
    */
   --radius-liten: 6px;
@@ -281,206 +281,87 @@
 }
 
 /*
- * Glass (DESIGN.md §7).
+ * Skallet uten glass (ARBEIDSLISTE 38.3, lerretet UnslopRetning).
  *
- * Sidemenyen, verktøylinja, ⌘K og kontekstmenyer er gjennomsiktige flater
- * over et fargeteppe appen tegner selv. Ikke macOS-glass: CSS
- * (`backdrop-filter`) over teppet, så det ser likt ut på alle maskiner og
- * ikke trenger native kode. Aldri glass under innhold.
- *
- * Av (data-glass="av" fra Innstillinger, eller «Reduser gjennomsiktighet» i
- * macOS) gir tette flater og tar bort teppet. Flatene beholder formen.
- *
- * Sekundærtekst på glass er mørkere enn ellers: den vanlige gråtonen blir
- * for svak over teppet. Det gjøres ved å overstyre `--color-blekk-dempet`
- * inne i glassflatene, så komponentene ikke trenger å vite om det.
+ * Før var sidemenyen, verktøylinja, ⌘K og menyene frostet glass over et
+ * fargeteppe. Nå er de flate: sidemenyen i sidemeny-tonen, verktøylinja
+ * hvit med en hårstrek under, og skygge bare på det som ligger over
+ * (menyer, ⌘K, ark). Klassenavnene står igjen, så komponentene som bruker
+ * dem, følger med uten å røres. Variablene under er de komponentene
+ * fortsatt leser direkte.
  */
 :root {
-  --glass-sidepanel: rgba(255, 255, 255, 0.5);
-  --glass-verktoy: rgba(255, 255, 255, 0.68);
-  --glass-sok: rgba(255, 255, 255, 0.74);
-  --glass-valgt: rgba(255, 255, 255, 0.88);
-  --glass-kant: rgba(255, 255, 255, 0.75);
-  --glass-innerlys: rgba(255, 255, 255, 0.95);
-  --glass-skygge: rgba(28, 28, 26, 0.14);
-  --glass-dempet: #4b4560;
-  --glass-uskarp: blur(28px) saturate(170%);
-  --glass-uskarp-sok: blur(40px) saturate(180%);
-  --glass-meny: rgba(255, 255, 255, 0.94);
-  --glass-meny-kant: rgba(255, 255, 255, 0.9);
-  --glass-meny-skygge: rgba(28, 28, 26, 0.2);
-  --glass-uskarp-meny: blur(22px) saturate(140%);
-  --teppe-styrke: 1;
-}
-
-@media screen {
-  :root[data-tema="mork"] {
-    --glass-sidepanel: rgba(42, 36, 58, 0.55);
-    --glass-verktoy: rgba(40, 35, 54, 0.72);
-    --glass-sok: rgba(36, 31, 50, 0.8);
-    --glass-valgt: rgba(255, 255, 255, 0.1);
-    --glass-kant: rgba(255, 255, 255, 0.12);
-    --glass-innerlys: rgba(255, 255, 255, 0.06);
-    --glass-skygge: rgba(0, 0, 0, 0.4);
-    --glass-dempet: #c0b8d8;
-    --glass-meny: rgba(40, 35, 54, 0.9);
-    --glass-meny-kant: rgba(255, 255, 255, 0.12);
-    --glass-meny-skygge: rgba(0, 0, 0, 0.5);
-    --teppe-styrke: 0.45;
-  }
-}
-
-/* Glass av: tette flater, intet teppe. */
-:root[data-glass="av"] {
-  --glass-sidepanel: #f3f1f7;
-  --glass-verktoy: #f3f1f7;
-  --glass-sok: #f3f1f7;
-  --glass-valgt: #ffffff;
-  --glass-kant: var(--color-linje);
+  --glass-sidepanel: var(--color-bord);
+  --glass-verktoy: var(--color-ark);
+  --glass-sok: var(--color-ark);
+  --glass-meny: var(--color-ark);
+  --glass-matt: var(--color-ark);
+  --glass-valgt: rgba(28, 28, 26, 0.06);
+  --glass-kant: var(--color-linje-medium);
+  --glass-meny-kant: var(--color-linje-medium);
   --glass-innerlys: transparent;
+  --glass-skygge: rgba(28, 28, 26, 0.12);
+  --glass-meny-skygge: rgba(28, 28, 26, 0.14);
   --glass-dempet: var(--color-blekk-dempet);
   --glass-uskarp: none;
   --glass-uskarp-sok: none;
   --glass-uskarp-meny: none;
-  --glass-meny: var(--glass-sok);
-  --glass-meny-kant: var(--color-linje);
-  --teppe-styrke: 0;
-}
-
-@media screen {
-  :root[data-tema="mork"][data-glass="av"] {
-    --glass-sidepanel: #1e1a29;
-    --glass-verktoy: #1e1a29;
-    --glass-sok: #1e1a29;
-    --glass-valgt: #262133;
-    --glass-dempet: #aaa2c4;
-  }
-}
-
-/* macOS ber om redusert gjennomsiktighet: av, uansett hva som er valgt. */
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-glass] {
-    --glass-sidepanel: #f3f1f7;
-    --glass-verktoy: #f3f1f7;
-    --glass-sok: #f3f1f7;
-    --glass-valgt: #ffffff;
-    --glass-kant: var(--color-linje);
-    --glass-innerlys: transparent;
-    --glass-dempet: var(--color-blekk-dempet);
-    --glass-uskarp: none;
-    --glass-uskarp-sok: none;
-    --glass-uskarp-meny: none;
-    --glass-meny: var(--glass-sok);
-    --glass-meny-kant: var(--color-linje);
-    --teppe-styrke: 0;
-  }
-  :root[data-tema="mork"][data-glass] {
-    --glass-sidepanel: #1e1a29;
-    --glass-verktoy: #1e1a29;
-    --glass-sok: #1e1a29;
-    --glass-valgt: #262133;
-    --glass-dempet: #aaa2c4;
-  }
-}
-
-.glass-sidepanel,
-.glass-verktoy,
-.glass-sok,
-.glass-meny {
-  --color-blekk-dempet: var(--glass-dempet);
-  border: 1px solid var(--glass-kant);
-  -webkit-backdrop-filter: var(--glass-uskarp);
-  backdrop-filter: var(--glass-uskarp);
-}
-
-.glass-sidepanel {
-  background: var(--glass-sidepanel);
-  box-shadow:
-    inset 0 1px 0 var(--glass-innerlys),
-    0 10px 30px var(--glass-skygge);
-}
-
-/* Verktøylinja som i lerretet: kapsel med lys innerkant, myk skygge og en
-   hårfin ytterkant, så den står fram også over det hvite arket. */
-.glass-verktoy {
-  background: var(--glass-verktoy);
-  box-shadow:
-    inset 0 1px 0 var(--glass-innerlys),
-    0 6px 20px color-mix(in srgb, var(--glass-skygge) 70%, transparent),
-    0 0 0 0.5px color-mix(in srgb, var(--glass-skygge) 60%, transparent);
-}
-
-.glass-sok {
-  background: var(--glass-sok);
-  -webkit-backdrop-filter: var(--glass-uskarp-sok);
-  backdrop-filter: var(--glass-uskarp-sok);
-  box-shadow:
-    inset 0 1px 0 var(--glass-innerlys),
-    0 24px 60px -12px var(--glass-skygge),
-    0 10px 30px var(--glass-skygge);
-}
-
-/*
- * Menyene (kontekst, ⋯, Del) som ⋯-menyen i lerretet «ElevArk»: tettere
- * glass enn sidepanelet og en tydelig skygge, så kanten synes mot hvitt.
- */
-.glass-meny {
-  background: var(--glass-meny);
-  -webkit-backdrop-filter: var(--glass-uskarp-meny);
-  backdrop-filter: var(--glass-uskarp-meny);
-  border-color: var(--glass-meny-kant);
-  box-shadow:
-    inset 0 1px 0 var(--glass-innerlys),
-    0 14px 40px var(--glass-meny-skygge),
-    0 0 0 0.5px color-mix(in srgb, var(--glass-meny-skygge) 60%, transparent);
-}
-
-/* Valgt punkt på glass. */
-.glass-valgt {
-  background: var(--glass-valgt);
-  box-shadow: 0 1px 3px var(--glass-skygge);
-}
-
-/*
- * Hover som glir (ui/Hovermarkor.tsx, ARBEIDSLISTE 10.3): én glassflate som
- * følger musa fra punkt til punkt med S-kurven, 220 ms. Tones med bakgrunn
- * og skygge, ikke opacity (se inngangen under). På hvit eller nesten hvit
- * flate — menyene, Innstillinger — ville hvitt glass forsvunnet, så der får
- * den en svak tone av aksenten (`hovermarkor-tonet`).
- */
-:root {
-  --hover-glass: rgba(255, 255, 255, 0.55);
-  --hover-kant: rgba(255, 255, 255, 0.9);
-  --hover-skygge: rgba(28, 28, 26, 0.1);
 }
 
 @media screen {
   :root[data-tema="mork"] {
-    --hover-glass: rgba(255, 255, 255, 0.08);
-    --hover-kant: rgba(255, 255, 255, 0.1);
-    --hover-skygge: rgba(0, 0, 0, 0.3);
+    --glass-valgt: rgba(255, 255, 255, 0.07);
+    --glass-skygge: rgba(0, 0, 0, 0.4);
+    --glass-meny-skygge: rgba(0, 0, 0, 0.5);
+  }
+}
+
+.glass-sidepanel {
+  background: var(--color-bord);
+}
+
+.glass-verktoy {
+  background: var(--color-ark);
+}
+
+.glass-sok {
+  background: var(--color-ark);
+  border: 1px solid var(--color-linje-medium);
+  box-shadow: 0 24px 60px var(--glass-meny-skygge);
+}
+
+.glass-meny {
+  background: var(--color-ark);
+  border: 1px solid var(--color-linje-medium);
+  box-shadow: 0 12px 32px var(--glass-meny-skygge);
+}
+
+/* Valgt punkt: en svak grå flate, ingen skygge. */
+.glass-valgt {
+  background: var(--glass-valgt);
+}
+
+/*
+ * Hover som glir (ui/Hovermarkor.tsx, ARBEIDSLISTE 10.3): én flate som
+ * følger musa fra punkt til punkt. Flat grå, uten glass (38.3).
+ */
+:root {
+  --hover-glass: rgba(28, 28, 26, 0.045);
+}
+
+@media screen {
+  :root[data-tema="mork"] {
+    --hover-glass: rgba(255, 255, 255, 0.06);
   }
 }
 
 .hovermarkor {
   background-color: var(--hover-glass);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 var(--hover-kant),
-    0 0 0 0.5px var(--hover-skygge),
-    0 1px 3px var(--hover-skygge);
-  transition:
-    background-color 160ms var(--ease-inn),
-    box-shadow 160ms var(--ease-inn);
+  transition: background-color 160ms var(--ease-inn);
 }
 
 .hovermarkor-tonet {
-  background-color: color-mix(
-    in srgb,
-    var(--color-aksent) 7%,
-    var(--hover-glass)
-  );
+  background-color: var(--hover-glass);
 }
 
 .hovermarkor[data-glir="true"] {
@@ -488,99 +369,11 @@
     transform 220ms var(--ease-sprett),
     width 220ms var(--ease-sprett),
     height 220ms var(--ease-sprett),
-    background-color 160ms var(--ease-inn),
-    box-shadow 160ms var(--ease-inn);
+    background-color 160ms var(--ease-inn);
 }
 
-/* Skjult: uten farge og uten uskarphet. Uskarpheten alene tegnet en lys
-   flekk på sidepanelet, og flaten så ut til å bli hengende. */
 .hovermarkor[data-synlig="false"] {
   background-color: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-:root[data-glass="av"] .hovermarkor {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/*
- * Fargeteppet: store, uskarpe flater bak alt annet i vinduet, som i
- * lerretet: lilla oppe til venstre, blågrønn nede til venstre, lys lavendel
- * oppe til høyre (10.4). Før var det fire svake toner, og glasset over så
- * ut som grå flater. I lerretet ligger flatene under et vindu med
- * rgba(236,234,241,.42) — derfor dempes de med et lag i bordfargen.
- *
- * Fiolett har lerretets farger. De andre palettene regner flatene ut fra
- * aksenten, så teppet følger paletten (§4). Dempet i mørk modus, borte når
- * glass er av.
- */
-:root {
-  --teppe-a: #8a7bc2;
-  --teppe-b: #5f9e98;
-  --teppe-c: #b8aee0;
-}
-
-:root[data-palett] {
-  --teppe-a: color-mix(in srgb, var(--color-aksent) 62%, white);
-  --teppe-b: color-mix(in srgb, var(--color-aksent) 45%, #5f9e98);
-  --teppe-c: color-mix(in srgb, var(--color-aksent) 32%, white);
-}
-
-.fargeteppe {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: var(--teppe-styrke);
-}
-
-/*
- * Flatene er myke radialgradienter, ikke sirkler med filter: blur. WebKit
- * klipper uskarpheten ved boksens kant, og da fikk teppet en skarp, vannrett
- * kant midt i vinduet. Boksene er større enn sirklene i lerretet, så
- * overgangen får plass.
- */
-.fargeteppe > i {
-  position: absolute;
-}
-
-.fargeteppe > i:nth-child(1) {
-  left: -260px;
-  top: -220px;
-  width: 900px;
-  height: 900px;
-  background: radial-gradient(closest-side, var(--teppe-a) 36%, transparent);
-  opacity: 0.75;
-}
-
-.fargeteppe > i:nth-child(2) {
-  left: -220px;
-  top: 400px;
-  width: 840px;
-  height: 840px;
-  background: radial-gradient(closest-side, var(--teppe-b) 26%, transparent);
-  opacity: 0.7;
-}
-
-.fargeteppe > i:nth-child(3) {
-  right: -280px;
-  top: -240px;
-  width: 1060px;
-  height: 860px;
-  background: radial-gradient(closest-side, var(--teppe-c) 22%, transparent);
-  opacity: 0.6;
-}
-
-/* Vinduet over flatene i lerretet. */
-.fargeteppe::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--color-bord) 42%, transparent);
 }
 
 /*
@@ -934,41 +727,11 @@ html {
   background: color-mix(in srgb, var(--color-ark) 35%, transparent);
 }
 
-/*
- * Matt glass: vinduer som legger seg over alt — ⌘K og notatet fra
- * samtalen. Tettere og nesten uten fargemetning, mer frostet enn flytende.
- * Teppet bak tones ned og blir bare så vidt uskarpt.
- */
-:root {
-  --glass-matt: rgba(250, 249, 252, 0.93);
-}
-
-@media screen {
-  :root[data-tema="mork"] {
-    --glass-matt: rgba(34, 30, 46, 0.94);
-  }
-}
-
-:root[data-glass="av"] {
-  --glass-matt: var(--glass-sok);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-glass] {
-    --glass-matt: var(--glass-sok);
-  }
-}
-
+/* Arkene over skjermen (notatvinduet, økta, ⌘K): tett flate med skygge. */
 .glass-matt {
-  --color-blekk-dempet: var(--glass-dempet);
-  background: var(--glass-matt);
-  border: 1px solid var(--glass-kant);
-  -webkit-backdrop-filter: blur(22px) saturate(105%);
-  backdrop-filter: blur(22px) saturate(105%);
-  box-shadow:
-    0 1px 0 var(--glass-innerlys) inset,
-    0 2px 8px var(--glass-skygge),
-    0 28px 64px -16px var(--glass-skygge);
+  background: var(--color-ark);
+  border: 1px solid var(--color-linje-medium);
+  box-shadow: var(--shadow-dyp);
 }
 
 /*

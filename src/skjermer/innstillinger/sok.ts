@@ -132,7 +132,6 @@ export const INDEKS: Oppslag[] = [
     tittel: "Fargepalett",
     ord: ["aksentfarge", "farger"],
   },
-  { side: "utseende", k: "glass", tittel: "Glass", ord: ["gjennomsiktig"] },
   { side: "utseende", k: "bev", tittel: "Bevegelse", ord: ["animasjon"] },
   {
     side: "utseende",

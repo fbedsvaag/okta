@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   bevegelseshjelp,
   filbehandler,
-  glasshjelp,
   nokkelringen,
   synkadvarsel,
   systemnavn,
@@ -30,11 +29,7 @@ describe("plattformord", () => {
   });
 
   it("ingen Mac-ord i Windows-tekstene", () => {
-    for (const t of [
-      glasshjelp(false),
-      bevegelseshjelp(false),
-      synkadvarsel(false),
-    ]) {
+    for (const t of [bevegelseshjelp(false), synkadvarsel(false)]) {
       expect(t).not.toMatch(/macOS|Mac\b|Finder|iCloud|FileVault/);
     }
     expect(bevegelseshjelp(false)).toContain("«Som Windows»");

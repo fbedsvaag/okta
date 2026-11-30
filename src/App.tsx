@@ -16,7 +16,6 @@ import {
 } from "./data/endringer";
 import { Klassekart } from "./skjermer/Klassekart";
 import { brukTema } from "./ui/tema";
-import { brukGlass } from "./ui/glass";
 import { brukPalett } from "./ui/palett";
 import { brukBevegelse } from "./ui/bevegelse";
 import { ukenummer } from "./data/kalender";
@@ -465,7 +464,6 @@ export default function App() {
       // plass før noe tegnes.
       await brukTekstskala().catch((e) => console.error("tekstskala:", e));
       await brukTema().catch((e) => console.error("tema:", e));
-      await brukGlass().catch((e) => console.error("glass:", e));
       await brukPalett().catch((e) => console.error("palett:", e));
       await brukBevegelse().catch((e) => console.error("bevegelse:", e));
       await brukZoom().catch((e) => console.error("zoom:", e));
@@ -573,11 +571,6 @@ export default function App() {
     >
       <ArkKobling til={ark} />
       <div className="app-skall relative isolate flex h-full overflow-clip bg-bord text-blekk">
-        <div aria-hidden className="fargeteppe ikkeutskrift">
-          <i />
-          <i />
-          <i />
-        </div>
         <Toaster />
         {sokApent && (
           <Sokevindu
@@ -608,11 +601,10 @@ export default function App() {
         />
 
         {/*
-          Hovedflaten er et hvitt ark ved siden av sidemenyen, 8 px fra
-          kanten og med 10 px radius (DESIGN.md §6). Innholdet står alltid
-          på hel flate — glass kommer bare på det som ligger over (§7).
+          Hovedflaten er hvit og går helt ut til kanten av vinduet, ved
+          siden av sidemenyen (38.3). Ingen ramme, ingen skygge.
         */}
-        <div className="ark-flate m-2.5 flex min-w-0 flex-1 flex-col overflow-clip rounded-ark bg-ark shadow-[var(--shadow-panel)]">
+        <div className="ark-flate flex min-w-0 flex-1 flex-col overflow-clip bg-ark">
           <Verktoylinje
             visning={visning}
             fagTittel={
@@ -917,8 +909,7 @@ const SKJERMNAVN: Record<Visning, string> = {
 };
 
 /**
- * Verktøylinja øverst i arket: en glasskapsel som flyter 10 px inn
- * (DESIGN.md §6–7). Foreløpig står bare skjermnavnet her, og uka på «I dag»;
+ * Verktøylinja øverst i arket: en flat linje med en hårstrek under (38.3). Foreløpig står bare skjermnavnet her, og uka på «I dag»;
  * skjermenes egne knapper står fortsatt i skjermen.
  */
 function Verktoylinje({
@@ -1006,10 +997,8 @@ function Verktoylinje({
 
   return (
     <div
-      className={`glass-verktoy ikkeutskrift mx-3 mt-2.5 flex shrink-0 gap-2.5 pl-2 pr-2 ${
-        utvidet
-          ? "min-h-12 items-start rounded-[24px] py-2"
-          : "h-12 items-center rounded-full"
+      className={`glass-verktoy ikkeutskrift flex shrink-0 gap-2.5 border-b border-linje-medium pl-3 pr-4 ${
+        utvidet ? "min-h-14 items-start py-2.5" : "h-14 items-center"
       }`}
     >
       {/*
@@ -1200,7 +1189,7 @@ function Angreknapp() {
             ? `Angre ${siste.tekst} (${visTast("⌘Z")})`
             : "Ingenting å angre"
         }
-        className="ml-0.5 grid h-8 w-8 place-items-center rounded-full text-blekk hover:bg-[var(--glass-valgt)] disabled:text-blekk-svakest disabled:hover:bg-transparent"
+        className="ml-0.5 grid h-8 w-8 place-items-center rounded-md text-blekk hover:bg-[var(--glass-valgt)] disabled:text-blekk-svakest disabled:hover:bg-transparent"
       >
         <svg
           width="16"
@@ -1225,7 +1214,7 @@ function Angreknapp() {
           }
           aria-label="Gjør om"
           title={`Gjør om ${om.tekst} (${visTast("⇧⌘Z")})`}
-          className="grid h-8 w-8 place-items-center rounded-full text-blekk hover:bg-[var(--glass-valgt)]"
+          className="grid h-8 w-8 place-items-center rounded-md text-blekk hover:bg-[var(--glass-valgt)]"
         >
           <svg
             width="16"
@@ -1266,7 +1255,7 @@ function Pil({
           ? `Tilbake (${visTast("⌘[")} eller sveip til høyre med to fingre)`
           : `Fram (${visTast("⌘]")} eller sveip til venstre med to fingre)`
       }
-      className="grid h-8 w-8 place-items-center rounded-full text-[20px] leading-none text-blekk hover:bg-[var(--glass-valgt)] disabled:text-blekk-svakest disabled:hover:bg-transparent"
+      className="grid h-8 w-8 place-items-center rounded-md text-[20px] leading-none text-blekk hover:bg-[var(--glass-valgt)] disabled:text-blekk-svakest disabled:hover:bg-transparent"
     >
       {retning === "tilbake" ? "‹" : "›"}
     </button>

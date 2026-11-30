@@ -90,7 +90,7 @@ export function Malark({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-teppe/20 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 grid place-items-center bg-teppe/20"
       onClick={onLukk}
     >
       <div

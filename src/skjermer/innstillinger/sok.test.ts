@@ -8,7 +8,7 @@ describe("søk i innstillingene (23.3)", () => {
   });
 
   it("treffer tittelen, uansett store bokstaver", () => {
-    expect(sok("glass").map((x) => x.k)).toContain("glass");
+    expect(sok("fargepalett").map((x) => x.k)).toContain("palett");
     expect(sok("TEKSTSTØRRELSE")[0]).toMatchObject({
       side: "generelt",
       k: "tekst",
