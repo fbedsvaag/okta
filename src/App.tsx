@@ -66,6 +66,7 @@ import {
 import { taKopiNa } from "./data/sikkerhetskopi";
 import { Sokevindu } from "./ui/Sokevindu";
 import { ArkKobling, Arkstabel, useArk, type ArkApi } from "./ui/Arkstabel";
+import { Tekstmeny } from "./ui/Tekstmeny";
 import { brukZoom, zoomInn, zoomNull, zoomUt } from "./ui/zoom";
 import { hovedtast, harModifikator, tast as visTast } from "./ui/taster";
 import { useIdag } from "./ui/useIdag";
@@ -572,6 +573,7 @@ export default function App() {
       <ArkKobling til={ark} />
       <div className="app-skall relative isolate flex h-full overflow-clip bg-bord text-blekk">
         <Toaster />
+        <Tekstmeny />
         {sokApent && (
           <Sokevindu
             skolearId={skolear.id}
