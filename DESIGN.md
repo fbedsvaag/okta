@@ -58,56 +58,63 @@ skjer i samme øyeblikk i dataene; neste tast virker med en gang. Det som
 beveger seg — markøren som glir, prikken som popper (§8) — er bare
 visuelt, kan avbrytes midt i, og er av med redusert bevegelse.
 
-**Innholdet er alltid tett.** Glass (§7) brukes bare på det som ligger over
-eller ved siden av innholdet. Lister, tabeller, skåringslista, elevkortet og
-årsplanen står alltid på hel, hvit (eller mørk) flate.
+**Innholdet er alltid tett.** Det finnes ikke glass i appen lenger (§7,
+ARBEIDSLISTE 38.3). Alt står på hel, hvit (eller mørk) flate.
 
 **Utskriften må virke.** Årsplanarket er lesbart i svart-hvitt og flyter over
 så mange sider som trengs. `.ikkeutskrift` og `.kunutskrift` styrer hva som
-kommer på papir. Utskriften er alltid lys og uten glass.
+kommer på papir. Utskriften er alltid lys.
 
 ## 4. Farge
 
-Nøytralene har et kjølig fiolett stikk framfor å være rent grå. Alt er tokens
-i `@theme` i `index.css` — aldri hex i komponentene.
+Retningen er «uten slop» (ARBEIDSLISTE §38, lerretet `UnslopRetning`):
+rolig ramme, farge bare der den betyr noe (trafikklys, fag, elevbilder).
+Én aksent, Blekk, på hovedknapp, valgt rad, nå-strek og tid igjen. Alt er
+tokens i `@theme` i `index.css`, og de samme fargekodene står i `TOKENS` i
+`ui/tema.ts` for koden som trenger dem i JavaScript. Aldri hex i
+komponentene.
 
-| Rolle | Token | Bruk |
-|---|---|---|
-| Blekk | `blekk` `#241f33` | Tekst |
-| | `blekk-dempet` `#645d7a` | Sekundærtekst, etiketter |
-| | `blekk-svak`, `blekk-svakest` | Hint, plassholdere |
-| Flater | `bord` `#eceaf1` | Grunnen appen står på |
-| | `ark` `#ffffff` | Hovedflaten, panel, felt |
-| | `flate`, `flate-svak` | Hover, merkelapper |
-| | `valgt` `#e3ddf0` | Valgt rad |
-| Linjer | `linje`, `linje-medium`, `linje-svak`, `linje-sterk` | |
-| Aksent | `aksent` `#4a3d7d` (+ `-mork`, `-dyp`) | Primærknapp, fokus, markør |
-| Feil | `feil` `#b3261e`, `feil-flate` | Sletting, feilmeldinger, konflikt |
+| Rolle | Token | Verdi | Bruk |
+|---|---|---|---|
+| Tekst 1 | `blekk` | `#1c1c1a` | Tekst |
+| Tekst 2 | `blekk-dempet` | `#55534e` | Sekundærtekst, etiketter |
+| Tekst 3 | `blekk-svak` | `#6f6c66` | Hint, tall i margen |
+| Flate | `ark` | `#ffffff` | Hovedflaten, ark, felt |
+| Sidemeny | `bord` | `#f3f3f1` | Sidemenyen, grunnen |
+| Hevet | `flate` | `#f4f4f2` | Hover, felt som skal skille seg ut |
+| Papir | `flate-svak` | `#fafaf8` | Dagens kolonne, svake flater |
+| Valgt | `valgt` | `#edf1f8` | Valgt rad, økta nå på I dag |
+| Linjer | `linje-svak` / `linje-medium` / `linje` / `linje-sterk` | rgba(28,28,26,.05 / .08 / .14 / .22) | Hårstreker |
+| Aksent | `aksent` (+ `-mork`, `-dyp`) | `#24468a` | Hovedknapp, fokus, nå |
+| Feil | `feil`, `feil-flate` | `#b3261e` | Sletting, feilmeldinger |
 
-**Paletter.** Brukeren velger mellom seks under Innstillinger › Utseende.
-En palett bytter bare `aksent`, `valgt` og `bord` (pluss fargeteppet, §7).
-Blekk, linjer, trafikklys og fagfarger er like i alle.
+**Paletter** (Innstillinger › Utseende, 38.2). Alle fyller de samme
+rollene: `aksent`, `valgt` og `bord` (sidemenyen). Tekst, linjer,
+trafikklys og fagfarger er like i alle. Hver har egne mørke verdier.
 
 | Palett | `aksent` | `valgt` | `bord` |
 |---|---|---|---|
-| Fiolett (standard) | `#4a3d7d` | `#e3ddf0` | `#eceaf1` |
+| Blekk (standard) | `#24468a` | `#edf1f8` | `#f3f3f1` |
+| Fiolett | `#4a3d7d` | `#e3ddf0` | `#eceaf1` |
 | Skifer | `#3d5a80` | `#dde5f0` | `#e8ecf2` |
 | Mose | `#4d6b3c` | `#e1ead8` | `#eaede5` |
 | Rust | `#8a4a2a` | `#f0e0d6` | `#f1ebe6` |
 | Fjord | `#2f6b6b` | `#d8ebe9` | `#e6eeed` |
 | Grafitt | `#3a3a40` | `#e2e2e6` | `#ececee` |
+| Egen | velges | regnes ut (aksent 9 % i hvitt) | velges |
 
-Implementeres som `:root[data-palett="skifer"]` osv., på samme måte som mørk
-modus. Hver palett trenger også mørke verdier.
+«Egen» lagres i `innstilling.palett_egen` og følger med i oppsettfila.
+Fiolett var standard før 38.2; den som hadde den, fikk Blekk én gang.
 
-**Trafikklyset er det eneste mettede i appen:** grønn `#3f9d49`, gul
-`#d9a92f`, rød `#c04a3d`, «ikke i økta» `#d5d8dd` (lys grå). Se §9.
+**Trafikklyset er det eneste mettede i appen:** grønn `#2f8a43`, gul
+`#b98a12`, rød `#c0392b`, «ikke i økta» mørk `#3a3833` med kryss. Se §9.
 
 **Fagfarger** — tolv dempede blekkfarger (`FAGFARGER` i `farger.ts`). Vises
 **som en liten firkant** (8 px i lister, 10–12 px ved titler, radius 2 px),
 samme form som rutene i heatmapet og feltene i logoen. Aldri som strek i
-venstremarg, aldri som flate. Unntak: øktene i kalenderen har en svak tone
-i fagfargen (hex + `1c`) og fagkoden i fagfargen.
+venstremarg. Unntak: øktene i uka (I dag og Kalender) har en svakt farget
+flate i fagfargen (`color-mix(in oklab, fag 15%, flate)`) og fagkoden i
+fagfargen (38.6).
 
 **Periodefarger** — åtte (`PERIODEFARGER` i `perioder.ts`). Vises bare på
 merkelappen til perioden (prikk + svak tone, hex + `24`). Radene i øktlista
@@ -123,21 +130,18 @@ mye som skjer en dag — `#f4f2f9`, `#e3ddf0`, `#c4b8e3`, `#9584c8`,
 
 ## 5. Typografi
 
-**Geist** til alt (SIL OFL), lagt lokalt i `public/fonts/` som Fira er i dag.
-Fira Sans, Fira Sans Condensed og Georgia går ut. Georgia ble prøvd mot
-Geist og passet ikke.
+**IBM Plex Sans** til alt (SIL OFL), lagt lokalt i `public/fonts/` (latin og
+latin-ext, valgt med `unicode-range`). Geist er fjernet (38.4).
 
-- **Store overskrifter (24 px og over): Geist Light (300)**, sperring
-  −0,015 em. Det er dette som gir lettheten: datoen på «I dag», måned og uke
-  i kalenderen, elevnavnet, tittelen på årsplanen, oppsettveiviseren.
-- **Titler (17–19 px): Medium (500).** Økttitler, paneltitler.
-- **Seksjonsoverskrifter: 15 px, 600, vanlig skrift.** Ikke versaler med
-  sperring — det leste som mal. Versaler med sperring (`etikett`) brukes
-  bare på kolonnehoder og små etiketter i sidekolonner.
-- **Brødtekst og tabeller: Regular (400).**
+- **Vekter: 400 og 500.** 600 bare til små overskrifter og det valgte i en
+  fane. Ingen lett vekt: `font-light` faller til 400.
+- **Store overskrifter (24 px og over):** sperring −0,015 em.
+- **Seksjonsoverskrifter: 13 px, 600, vanlig skrift.** Ikke versaler med
+  sperring.
+- **Brødtekst og tabeller: 400.**
 
-**Tabulære sifre er bærende.** Alt som står i kolonner har `tabular-nums`.
-Sjekk at fontfila til Geist har `tnum` før Fira fjernes.
+**Ingen mono.** Tall som skal flukte, har `tabular-nums`. `font-mono` er
+samme skrift med tabellsifre.
 
 Skala (ganges med `--tekst-skala`, som settes i Innstillinger › Generelt med
 Mindre / Vanlig / Større):
@@ -154,9 +158,15 @@ Mindre / Vanlig / Større):
 
 ## 6. Form og komponenter
 
-**Radier:** 4 px på felt og knapper, 6 px på merkelapper og små flater,
-10 px på hovedflaten, 22 px på glassflater (§7). Med glass på får knappene
-i verktøylinja kapselform. ⌘K-vinduet har 26 px.
+**Radier:** 6 px på kontroller (felt, knapper, faner), 8 px på flater (ark,
+menyer, boksen på I dag). Skygge bare på det som ligger over (ark, menyer,
+⌘K); ellers en hårstrek.
+
+**Faner, ikke segmentvelger** (`Bryter`, 38.5): understreket tekst, det
+valgte i 600 med en strek i aksenten under. Bredden til den fete utgaven er
+reservert, så ingenting flytter seg når valget bytter. **Status som farget
+ord** (`Statusord`), ikke pille. **Filtre som understreket tekst**
+(`Filterlenke`).
 
 **Kontroller har felles høyde** (`KONTROLL`, 2,2 em).
 
@@ -325,58 +335,17 @@ svak skygge under det brede feltet. Tre varianter i `src/assets/`: mørk
 (hovedvariant og appikon), lys (felt i aksenten) og tonet (hvitt på mørkt,
 for macOS sitt tonede utseende). Under 32 px tegnes den uten glass.
 
-## 7. Glass
+## 7. Skallet (uten glass)
 
-Sidepanelet, verktøylinja, ⌘K-vinduet og kontekstmenyer er gjennomsiktige
-glassflater over et **fargeteppe** — store, uskarpe fargeflater i palettens
-farger som ligger i selve appvinduet. Det er ikke macOS-glass, men CSS
-(`backdrop-filter`) over et teppe appen tegner selv. Da trengs ingen native
-kode, og det ser likt ut på alle maskiner.
+Fra 38.3 finnes det ikke glass eller fargeteppe. Sidemenyen er en flat
+kolonne (232 px) i sidemeny-tonen med en hårstrek mot innholdet, uten
+hurtigtaster ved punktene (de står i ⌘K, «?» og som hint ved hover).
+Verktøylinja er en flat linje (56 px) med strek under. Hovedflaten går ut til
+kanten av vinduet. Menyer, ⌘K og arkene har tett flate, hårstrek og skygge.
+Logoen er svart/hvitt.
 
-**Aldri glass under innhold** (§3).
-
-Oppskrift, lys:
-
-```
-sidepanel   background: rgba(255,255,255,.50)
-            backdrop-filter: blur(28px) saturate(170%)
-            border: 1px solid rgba(255,255,255,.75)
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.95),
-                        0 10px 30px rgba(36,31,51,.14)
-            radius 22px, 10px fra vinduskanten
-verktøylinje background: rgba(255,255,255,.68), kapsel, flyter 10px inn
-⌘K          background: rgba(255,255,255,.74), blur(40px) saturate(180%)
-ark         background: rgba(255,255,255,.93), blur(22px) saturate(105%)
-            (økta, notatvindu, samtalenotat), radius 24px, slør
-            rgba(36,31,51,.20) bak
-valgt punkt rgba(255,255,255,.88) med skygge, radius 10px
-meny        background: rgba(255,255,255,.90), blur(30px) saturate(180%)
-            kant rgba(255,255,255,.9), skygge 0 18px 44px rgba(36,31,51,.26),
-            radius 14px (kontekst-, ⋯- og Del-menyer)
-hover       rgba(255,255,255,.55), blur(12px) saturate(160%), lys innerkant;
-            på hvit flate (menyer, Innstillinger) med en svak tone av aksenten
-```
-
-**Fargeteppet** er tre store, myke flater som i lerretet: lilla oppe til
-venstre, blågrønn nede til venstre, lys lavendel oppe til høyre, dempet med
-et lag i bordfargen. Andre paletter regner flatene ut fra aksenten. Flatene
-er radialgradienter, ikke sirkler med `filter: blur`: WebKit klipper
-uskarpheten i kanten og gir en skarp linje.
-
-**Hvor det er glass:** sidemenyen, verktøylinja (48 px kapsel), ⌘K
-(`.74`), menyene, hover-markøren og alle arkene (økta, elevkortet,
-vurdering og fag, samtalenotatet).
-
-Mørk: flatene er `rgba(42,36,58,.55)` (sidepanel), `rgba(40,35,54,.72)`
-(verktøylinje), `rgba(36,31,50,.80)` (⌘K), kant `rgba(255,255,255,.12)`.
-
-**Lesbarhet:** sekundærtekst på glass er mørkere enn ellers (`#4b4560` i
-stedet for `blekk-dempet`), fordi den vanlige gråtonen blir for svak.
-
-**Glass kan skrus av** i Innstillinger › Utseende (På / Av). Av gir tette
-flater (`#f3f1f7` / mørk `#1e1a29`) og fjerner teppet. Står «Reduser
-gjennomsiktighet» på i macOS (`prefers-reduced-transparency`), er glass av
-uansett hva som er valgt.
+Klassenavnene `glass-*` står igjen i CSS-en, så komponentene som bruker dem
+følger med, men de tegner flate flater. Valget «Glass» i Utseende er borte.
 
 ## 8. Dybde og bevegelse
 
@@ -643,23 +612,23 @@ angres.
 
 Samme tokens med andre verdier, i `index.css` under `:root[data-tema="mork"]`.
 Valget står i Innstillinger: som macOS, lys eller mørk. Aksenten er lys
-(`#b3a6ec`) og tekst på aksentflater er mørk (`text-ark`). Fagfarger lysnes
-gjennom `fagfarge()`. Trafikklyset har egne mørke verdier. Glass har egne
-mørke verdier (§7), og fargeteppet er dempet.
+(`#8fb0ec` i Blekk) og tekst på aksentflater er mørk (`text-ark`).
+Nøytralene er varme grå. Fagfarger lysnes gjennom `fagfarge()`.
+Trafikklyset har egne mørke verdier.
 
 ## 12. La være
 
 Prøvd eller vurdert, og valgt bort. Står her så det ikke dukker opp igjen.
 
 - Inter, `system-ui` eller Roboto som gjennomgående skrift
-- **Georgia eller annen serif i overskrifter** (prøvd 05.10, passet ikke med Geist)
+- **Georgia eller annen serif i overskrifter** (prøvd 05.10, passet ikke)
 - **Tynn fargestrek i venstremarg** for fag (leste som KI-mal)
 - **Versaler med sperring på seksjonsoverskrifter**
 - **Halvfylte og ringformede trafikklys** (erstattet av helfylte)
 - **Egen periodevisning som tidslinje** (perioder er merkelapper)
 - **Oppsummeringssetning over «Dagens økter»**
 - Kremhvit grunn med terrakotta-aksent
-- Gradienter som pynt. Fargeteppet bak glass er det eneste unntaket
+- Gradienter som pynt
 - Emoji som ikoner
 - Store tall som «stat-kort», grafer på forsiden
 - Tailwinds standardpalett som identitet

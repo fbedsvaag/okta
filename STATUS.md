@@ -1,13 +1,30 @@
 # Status
 
-Pr. 2026-11-15 (§28–32 bygget, 34 og deler av 35; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
+Pr. 2026-11-30 (§28–35 og 38.1–38.7 bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
-**904 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
+**915 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
 `tsc --noEmit` er ren. `npm run build` går gjennom. 41 migrasjoner.** Testene kjører på GitHub ved hver push (`tester.yml`, Mac).
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Uten slop, 38.1–38.7 (30.11)
+
+- Tokens i `index.css` og `ui/tema.ts`: varm grå, Blekk som aksent,
+  radius 6/8, skygge bare på det som ligger over.
+- Paletter: Blekk standard, de seks gamle beholdt, «Egen …» (i oppsettfila).
+- Skallet uten glass, fargeteppe og vindusramme; logo svart/hvitt; valget
+  «Glass» er borte.
+- IBM Plex Sans lokalt; Geist fjernet; tabellsifre i stedet for mono.
+- Faner (`Bryter`), `Statusord` og `Filterlenke` i `ui/felles.tsx`.
+- I dag: økta nå øverst, fagfarge i mini-uka, tre lister under.
+- Tast 4 = ikke i økta i skåringen (`taster(…, "skaring")`), 0 gjør
+  ingenting der. Vurderinger beholder 0.
+- Prøvd i systemets WebKit mot en kopi av dummybasen, med klokka satt til
+  13:20 (`?naa=` i prøvebenken). Ikke prøvd i selve appen eller i mørk
+  modus.
+- Venter: 38.8–38.11, og SPEC-linjene for tast 4, I dag og oppsettfila.
 
 ## Sletting, gruppesamtaler og elevkortet (15.11, ARBEIDSLISTE §34–35)
 
