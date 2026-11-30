@@ -9,6 +9,15 @@ den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
 
+## Elevkortet i økta (30.11, ARBEIDSLISTE §40)
+
+- Eleven åpnes i et panel ved siden av elevlista i økta, ikke som et ark
+  (`skjermer/elevkort/Elevpanel.tsx`, reglene i `data/elevpanel.ts` med
+  tester). Det store kortet står under Elever og bak «Hele kortet».
+- Kjønn står bare i Rediger (⌘E). Esc lukker det som ligger øverst først.
+- Prøvd i WebKit mot dummybasen: ↵, ↑/↓, Esc, skåring og notat fra panelet,
+  ⌘E til det store kortet og Esc tilbake.
+
 ## Samtaleoppsettet og dra og slipp (30.11, ARBEIDSLISTE §39)
 
 - Alt som dras går gjennom `ui/dra.ts` (39.8): `useDra` for rekkefølger,

@@ -516,6 +516,16 @@ esc og en liten
 Ferdig-knapp (28 px, ⌘↵). Under: naturlig dato · tid · rom · periode og
 bryteren. ⌘← og ⌘→ blar til forrige og neste økt i faget.
 
+**Elevkortet i økta er et panel** (§40, tegningen UnslopElevkort), ikke et
+ark over øktkortet: 600 px til høyre for lista, der Plan og Øktlogg ellers
+står, med bare en strek mot lista. ↵ eller et klikk på navnet åpner, ↑/↓
+bytter elev, Esc lukker. Hodet har bildet (48 px), navnet (20 px/500) og
+«3STB, HIS3, mentorelev». Så «I denne økta» (1–4 og notat, «sist: rød»),
+Innsats (månedene så langt), de tre siste notatene, «I klassen» (Sitter ved,
+Gruppe, Kan ikke sitte med, Fravær) og vurderingene i faget. Etikettene er
+13 px/600, alt annet 14 px/400. «Rediger ⌘E» og «Hele kortet» åpner det
+store elevkortet, som står uendret under Elever.
+
 **Økta: skåring og logg.** Over lista «n av 28 skåret» med tynn
 fremdriftslinje. Rad (44 px): markør, **trafikklyset**, bilde (32 px), navn,
 klasse, notat fra denne økta. Trafikklyset står først, så blikket ikke må
