@@ -59,6 +59,7 @@ import {
   Menyvalg,
   Ikon,
   Ikonknapp,
+  Statusord,
 } from "../ui/felles";
 import { hentElevnotater, settLukket, type Elevnotat } from "../data/elevnotat";
 import {
@@ -638,9 +639,9 @@ export function ElevPanel({
                   </h1>
                 )}
                 {detteAret?.mentor && (
-                  <span className="inline-flex h-6 items-center rounded-full bg-flate px-[9px] text-etikett font-medium text-aksent">
-                    Mentorelev
-                  </span>
+                  <Statusord tone="aksent" klasse="text-liten">
+                    mentorelev
+                  </Statusord>
                 )}
               </div>
 

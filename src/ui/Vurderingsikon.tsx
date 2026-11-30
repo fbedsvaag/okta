@@ -91,10 +91,9 @@ export function vurderingsvalg(v: {
 /** «Utkast» ved en vurdering hentet fra i fjor (§24). Nøytral, ikke farge. */
 export function Utkastmerke({ klasse = "" }: { klasse?: string }) {
   return (
-    <span
-      className={`shrink-0 rounded-full border border-dashed border-linje-sterk px-1.5 text-etikett leading-[16px] text-blekk-dempet ${klasse}`}
-    >
-      Utkast
+    // Et farget ord, ikke en pille (38.5).
+    <span className={`shrink-0 text-etikett italic text-blekk-svak ${klasse}`}>
+      utkast
     </span>
   );
 }

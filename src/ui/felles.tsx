@@ -399,7 +399,7 @@ export function Fagfiltre({
   if (fag.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <Fagknapp aktiv={valgt === ""} farge={null} onClick={() => settValgt("")}>
         {alleTekst}
       </Fagknapp>
@@ -449,7 +449,7 @@ export function Fagflervalg({
   if (fag.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <Fagknapp
         aktiv={valgte.size === 0 && !utenFag}
         farge={null}
@@ -541,11 +541,16 @@ export function Kappet({
 }
 
 /**
- * Segmentbryter — et valg mellom to eller flere likestilte alternativer.
+ * Valg mellom noen få visninger: Enkel · Full, Høst · Vår, Planlegg ·
+ * Gjennomfør (ARBEIDSLISTE 38.5, lerretet UnslopRetning). Understrekede
+ * faner, ikke en segmentvelger med tommel. Det valgte står i 600 med en
+ * strek under i aksenten; streken glir til det nye valget.
  *
- * Fantes åtte steder håndskrevet, med seks ulike paddinger og fire ulike
- * hjørneradier for nøyaktig samme kontroll. Det er den slags sprik som leser
- * som hjemmesnekra, selv når hvert enkelt sted ser greit ut for seg.
+ * **Ingen layout shift:** hver fane har bredden til den fete utgaven
+ * reservert (en usynlig kopi i 600 i samme rute), så ordene ved siden av
+ * ikke flytter seg når valget bytter.
+ *
+ * Én komponent overalt; fantes før åtte steder håndskrevet.
  */
 export function Bryter({
   valg,
@@ -556,7 +561,7 @@ export function Bryter({
   usikker = false,
 }: {
   valg: { id: string; navn: ReactNode; tittel?: string }[];
-  /** valget er gjettet og ikke bekreftet: tommelen er gjennomsiktig med kant */
+  /** valget er gjettet og ikke bekreftet: streken er stiplet */
   usikker?: boolean;
   verdi: string;
   settVerdi: (id: string) => void;
@@ -565,7 +570,6 @@ export function Bryter({
   fyll?: boolean;
 }) {
   const tekst = storrelse === "liten" ? "text-liten" : "text-brod";
-  // Den hvite tommelen glir under teksten (DESIGN.md §8).
   const beholder = useRef<HTMLSpanElement>(null);
   const knapper = useRef(new Map<string, HTMLButtonElement>());
   const [mal, setMal] = useState<HTMLElement | null>(null);
@@ -576,37 +580,130 @@ export function Bryter({
   return (
     <span
       ref={beholder}
-      className={`${fyll ? "flex w-full" : "inline-flex"} relative items-center gap-0.5 rounded-vanlig bg-flate p-0.5`}
+      role="tablist"
+      className={`${fyll ? "flex w-full" : "inline-flex"} relative items-center ${
+        storrelse === "liten" ? "gap-4" : "gap-5"
+      }`}
     >
       <Glideflate
         beholder={beholder}
         mal={mal}
+        akse="x"
         klasse={
           usikker
-            ? "rounded-liten bg-ark/60 shadow-[inset_0_0_0_1px_var(--color-linje-sterk)]"
-            : "rounded-liten bg-ark shadow-lav"
+            ? "border-b-2 border-dashed border-aksent/60"
+            : "shadow-[inset_0_-2px_0_var(--color-aksent)]"
         }
       />
-      {valg.map((v) => (
-        <button
-          key={v.id}
-          ref={(el) => {
-            if (el) knapper.current.set(v.id, el);
-            else knapper.current.delete(v.id);
-          }}
-          onClick={() => settVerdi(v.id)}
-          aria-pressed={verdi === v.id}
-          title={v.tittel}
-          className={`${fyll ? "flex-1" : ""} relative z-[1] rounded-liten px-2.5 py-1 ${tekst} whitespace-nowrap transition-colors ${
-            verdi === v.id
-              ? "font-medium text-blekk"
-              : "text-blekk-dempet hover:text-blekk"
-          }`}
-        >
-          {v.navn}
-        </button>
-      ))}
+      {valg.map((v) => {
+        const pa = verdi === v.id;
+        return (
+          <button
+            key={v.id}
+            ref={(el) => {
+              if (el) knapper.current.set(v.id, el);
+              else knapper.current.delete(v.id);
+            }}
+            role="tab"
+            onClick={() => settVerdi(v.id)}
+            aria-pressed={pa}
+            aria-selected={pa}
+            title={v.tittel}
+            className={`${fyll ? "flex-1 justify-items-center" : ""} relative z-[1] inline-grid py-1.5 ${tekst} whitespace-nowrap transition-colors ${
+              pa
+                ? "font-semibold text-blekk"
+                : "text-blekk-dempet hover:text-blekk"
+            }`}
+          >
+            <span className="[grid-area:1/1]">{v.navn}</span>
+            {/* Bredden til den fete utgaven, så ingenting hopper. */}
+            <span
+              aria-hidden
+              className="invisible h-0 overflow-hidden font-semibold [grid-area:1/1]"
+            >
+              {v.navn}
+            </span>
+          </button>
+        );
+      })}
     </span>
+  );
+}
+
+/**
+ * Status som et farget ord (38.5): «pågår», «utkast», «nådd», «følges opp».
+ * Ikke en pille. Fargen sier hva slags status; ordet sier resten.
+ */
+export function Statusord({
+  tone = "dempet",
+  sterk = false,
+  klasse = "",
+  tittel,
+  children,
+}: {
+  tone?: "aksent" | "god" | "varsel" | "feil" | "dempet" | "svak";
+  /** 500 i stedet for 400, til det som haster mest (en økt som pågår) */
+  sterk?: boolean;
+  klasse?: string;
+  tittel?: string;
+  children: ReactNode;
+}) {
+  const farge = {
+    aksent: "text-aksent",
+    god: "text-god",
+    varsel: "text-varsel",
+    feil: "text-feil",
+    dempet: "text-blekk-dempet",
+    svak: "text-blekk-svak",
+  }[tone];
+  return (
+    <span
+      title={tittel}
+      className={`shrink-0 whitespace-nowrap tabular-nums ${farge} ${sterk ? "font-medium" : ""} ${klasse}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Et filter som understreket tekst (38.5): fag, typer, «Mentorelever».
+ * Valgt står i blekk med strek under; ellers dempet. Ingen ramme, ingen
+ * flate. `fyllt` gjør det valgte mørkt, til «Alle»-valget der det trengs.
+ */
+export function Filterlenke({
+  pa,
+  onKlikk,
+  tittel,
+  children,
+}: {
+  pa: boolean;
+  onKlikk: () => void;
+  tittel?: string;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      onClick={onKlikk}
+      aria-pressed={pa}
+      title={tittel}
+      className={`inline-grid h-7 items-center whitespace-nowrap text-[calc(13.5px*var(--tekst-skala))] transition-colors ${
+        pa
+          ? "font-medium text-blekk shadow-[inset_0_-2px_0_var(--color-aksent)]"
+          : "text-blekk-dempet hover:text-blekk"
+      }`}
+    >
+      <span className="inline-flex items-center gap-1.5 [grid-area:1/1]">
+        {children}
+      </span>
+      {/* Bredden til den fete utgaven, så rekka ikke hopper. */}
+      <span
+        aria-hidden
+        className="invisible inline-flex h-0 items-center gap-1.5 overflow-hidden font-medium [grid-area:1/1]"
+      >
+        {children}
+      </span>
+    </button>
   );
 }
 
@@ -649,27 +746,12 @@ function Fagknapp({
   onClick: () => void;
   children: React.ReactNode;
 }) {
-  // Nøytral; faget vises som firkant (20.2).
-  const stil = aktiv
-    ? {
-        background: "var(--color-valgt)",
-        color: "var(--color-blekk)",
-        borderColor: "var(--color-linje-sterk)",
-      }
-    : { color: "var(--color-blekk-dempet)" };
-
+  // Understreket tekst med fagfirkant (20.2, 38.5).
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={aktiv}
-      style={stil}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-liten border px-2 py-1 text-liten font-medium ${
-        aktiv ? "" : "border-linje hover:bg-flate"
-      }`}
-    >
+    <Filterlenke pa={aktiv} onKlikk={onClick}>
       {farge && <Fagfirkant farge={farge} />}
       {children}
-    </button>
+    </Filterlenke>
   );
 }
 

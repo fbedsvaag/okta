@@ -45,6 +45,7 @@ import {
   Menylinje,
   Menyskille,
   Menyvalg,
+  Filterlenke,
 } from "../ui/felles";
 import {
   slettRundeMedSporsmal,
@@ -277,7 +278,7 @@ export function Vurderinger({
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {typer.map(([id, navn]) => (
               <Filterbrikke
                 key={id}
@@ -391,6 +392,7 @@ export function Vurderinger({
   );
 }
 
+/** Filtrene over lista: understreket tekst (38.5). */
 function Filterbrikke({
   pa,
   onKlikk,
@@ -401,17 +403,9 @@ function Filterbrikke({
   children: React.ReactNode;
 }) {
   return (
-    <button
-      onClick={onKlikk}
-      aria-pressed={pa}
-      className={`inline-flex h-[30px] items-center gap-[7px] whitespace-nowrap rounded-full px-3 text-[calc(13px*var(--tekst-skala))] transition-colors duration-200 ${
-        pa
-          ? "bg-blekk text-ark"
-          : "bg-ark text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
-      }`}
-    >
+    <Filterlenke pa={pa} onKlikk={onKlikk}>
       {children}
-    </button>
+    </Filterlenke>
   );
 }
 

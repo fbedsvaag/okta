@@ -248,7 +248,7 @@ export function ForingArk({
           />
         </span>
         <span className="flex-1" />
-        <span className="rounded-full bg-flate px-2.5 py-0.5 text-liten tabular-nums">
+        <span className="text-liten tabular-nums text-blekk-dempet">
           {fort} av {elever.length} ført
         </span>
         <button

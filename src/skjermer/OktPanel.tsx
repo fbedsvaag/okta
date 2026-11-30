@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Elevfoto } from "../ui/Elevfoto";
-import { Bryter, Fagfirkant } from "../ui/felles";
+import { Bryter, Fagfirkant, Statusord } from "../ui/felles";
 import { narTekst, standardModus, type Oktmodus } from "../data/oktplan";
 import { kortDag } from "../data/fagside";
 import { OktPlanlegging } from "./OktPlanlegging";
@@ -368,13 +368,11 @@ export function OktPanel({
           <span className="flex-1" />
           {pagar !== null ? (
             // Uten pulserende prikk: skåringen animeres aldri (§13).
-            <span className="inline-flex shrink-0 items-center rounded-full bg-flate px-2.5 py-1 text-[calc(12.5px*var(--tekst-skala))] font-medium tabular-nums text-aksent">
-              Pågår · {pagar} min igjen
-            </span>
+            <Statusord tone="aksent" sterk>
+              {pagar} min igjen
+            </Statusord>
           ) : (
-            <span className="shrink-0 rounded-full bg-flate px-2.5 py-1 text-[calc(12.5px*var(--tekst-skala))] text-aksent">
-              {narTekst(okt, na)}
-            </span>
+            <Statusord tone="dempet">{narTekst(okt, na)}</Statusord>
           )}
           <span className="shrink-0 rounded-full bg-flate px-2 py-0.5 text-etikett text-blekk-dempet">
             esc

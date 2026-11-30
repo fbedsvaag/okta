@@ -254,7 +254,7 @@ export function MentorArk({
           />
         </span>
         <span className="flex-1" />
-        <span className="rounded-full bg-flate px-2.5 py-0.5 text-liten tabular-nums">
+        <span className="text-liten tabular-nums text-blekk-dempet">
           {antHoldt} av {elever.length} holdt
         </span>
         <button

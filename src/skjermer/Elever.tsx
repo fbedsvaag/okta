@@ -30,6 +30,7 @@ import {
   Menyskille,
   Menyvalg,
   Tomtilstand,
+  Filterlenke,
 } from "../ui/felles";
 import { hentForfalte } from "../data/elevnotat";
 import { useArk } from "../ui/Arkstabel";
@@ -511,7 +512,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
       ) : (
         <>
           {/* Gruppering og filtre blir stående mens lista ruller. */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5 px-2 pt-1">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-2 pt-1">
             <Bryter
               storrelse="liten"
               verdi={gruppering}
@@ -789,37 +790,23 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
 const RUTENETT =
   "grid grid-cols-[16px_30px_minmax(0,1.6fr)_54px_minmax(0,1.3fr)_150px_96px_40px] items-center gap-x-4";
 
+/** Filtrene over lista: understreket tekst (38.5). */
 function Pille({
   pa,
-  mork = false,
-  omriss = false,
   onKlikk,
   children,
 }: {
   pa: boolean;
-  /** «Alle fag»: mørk når den er valgt */
+  /** brukes ikke lenger: alle valgte ser like ut */
   mork?: boolean;
-  /** Mentorelever: omriss når den ikke er valgt */
   omriss?: boolean;
   onKlikk: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <button
-      onClick={onKlikk}
-      aria-pressed={pa}
-      className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[calc(12px*var(--tekst-skala))] ${
-        pa
-          ? mork
-            ? "bg-blekk text-ark"
-            : "bg-valgt font-medium text-blekk shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-aksent)_35%,transparent)]"
-          : omriss
-            ? "text-blekk shadow-[inset_0_0_0_1px_var(--color-linje-sterk)] hover:bg-flate-svak"
-            : "bg-[color-mix(in_srgb,var(--color-aksent)_6%,var(--color-ark))] text-blekk hover:bg-flate"
-      }`}
-    >
+    <Filterlenke pa={pa} onKlikk={onKlikk}>
       {children}
-    </button>
+    </Filterlenke>
   );
 }
 
