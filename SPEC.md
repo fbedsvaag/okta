@@ -144,16 +144,21 @@ gruppene i faget.
   (`1STA`), ellers «Gruppe 1», «Gruppe 2» som læreren kan gi nytt navn. Tom
   streng betyr at læreren har faget i bare én gruppe; slik er alle fag som
   fantes før dette, og de ser ut som før.
-- `klasse_id` er satt når faget er i en klasse (vanlig for fellesfag). Den
-  brukes til å foreslå elevlista og navnet, men **`elev_fag` er fortsatt
-  sannheten** om hvem som er i faget: en elev som bytter klasse, flyttes ikke
-  ut av faget av seg selv.
+- `klasse_id` er satt når faget er i en klasse (vanlig for fellesfag).
+  **Klasselista limes inn én gang per klasse** og gjelder alle fagene læreren
+  har i den klassen («Lista gjelder begge fagene», tegningen
+  OppsettSjekkliste): eleven får en `elev_fag`-rad i hvert av dem. En gruppe
+  (uten `klasse_id`) har sin egen liste, med elever fra flere klasser.
+  **`elev_fag` er fortsatt sannheten** om hvem som er i faget: en elev som
+  bytter klasse, flyttes ikke ut av faget av seg selv, men appen foreslår det.
 - `UNIQUE(skolear_id, fag_id, gruppe)`: to grupper i samme fag kan ikke hete
   det samme.
 
 **Navnet som vises** er fagets navn (aliaset eller koden, som før), og
-gruppenavnet etter når faget har mer enn én gruppe: «MFL2», men «MFL2 Gruppe
-1» og «MFL2 Gruppe 2», «ENG 1STA» og «ENG 1STB». Det gjelder overalt: i
+etter det klassen eller gruppa: et fag i en klasse viser alltid klassen
+(«ENG 1STA», også når det er den eneste), et fag i grupper viser gruppa bare
+når det er mer enn én («MFL2», men «MFL2 Gruppe 1» og «MFL2 Gruppe 2»). Der
+det er trangt, som i uka, forkortes gruppa: «MFL2 G1». Det gjelder overalt: i
 sidemenyen, i uka, i filtrene, i ⌘K, i Karakterer, i elevkortet og i
 Teams-kopien. Gruppene deler fagets farge; navnet skiller dem. Kalenderen
 (§8.1) får fagets navn som før, uten gruppenavnet: feltlista dit utvides ikke
