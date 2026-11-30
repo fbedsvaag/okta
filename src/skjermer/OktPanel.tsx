@@ -319,7 +319,9 @@ export function OktPanel({
       f.map((e, i) => (i === indeks ? { ...e, skalaverdiId: verdi.id } : e)),
     );
     setSistSatt(elev.elevId);
-    setMarkert(nesteSynlige(indeks, 1));
+    // Med elevpanelet åpent blir markøren stående på eleven man ser på
+    // (40.3); ellers går den videre som før.
+    if (!panel) setMarkert(nesteSynlige(indeks, 1));
 
     await settSkaring(elev.elevId, okt.id, verdi.id);
     onEndret();
@@ -378,7 +380,10 @@ export function OktPanel({
     }
     if (e.key.toLowerCase() === "n") {
       e.preventDefault();
-      setNotatFor(elever[markert]?.elevId ?? null);
+      // Med elevpanelet åpent skrives notatet der (40.3).
+      const felt = panel ? document.getElementById("elevpanel-notat") : null;
+      if (felt) felt.focus();
+      else setNotatFor(elever[markert]?.elevId ?? null);
       return;
     }
     if (e.key.toLowerCase() === "f") {
@@ -775,6 +780,37 @@ export function OktPanel({
                 elevId={elever[markert].elevId}
                 skolearId={skolearId}
                 fagKode={okt.fagKode}
+                skolearFagId={okt.skolearFagId}
+                oktDato={okt.dato}
+                denne={{
+                  valg: [
+                    ...plott.filter((v) => v.rang > 0),
+                    ...(nullverdi ? [nullverdi] : []),
+                  ].map((v) => ({
+                    id: v.id,
+                    navn: v.teller_ikke === 1 ? "Ikke i økta" : v.kode,
+                    farge: skalafarge(v.farge) || "var(--color-borte)",
+                    tast: tastekart.get(v.id),
+                  })),
+                  valgt: elever[markert].skalaverdiId,
+                  onVelg: (id) => {
+                    const v = verdier.find((x) => x.id === id);
+                    if (v) void skaar(markert, v);
+                  },
+                  notat: elever[markert].notat ?? "",
+                  onNotat: async (tekst) => {
+                    const e = elever[markert];
+                    await settSkaringsnotat(e.elevId, okt.id, tekst);
+                    setElever((f) =>
+                      f.map((x) =>
+                        x.elevId === e.elevId
+                          ? { ...x, notat: tekst.trim() || null }
+                          : x,
+                      ),
+                    );
+                  },
+                  onFerdig: () => liste.current?.focus(),
+                }}
                 nr={synlige.indexOf(markert) + 1}
                 av={synlige.length}
                 onForrige={() => setMarkert((i) => nesteSynlige(i, -1))}

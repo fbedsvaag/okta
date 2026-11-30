@@ -2,9 +2,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   hentElevAr,
   hentElevGrunnlag,
+  hentHeatmap,
   type ElevAr,
   type ElevGrunnlag,
+  type HeatmapRute,
 } from "../../data/elevportal";
+import { sist } from "../../data/elevpanel";
 import { lyttElever } from "../../data/endringer";
 import { Knapp } from "../../ui/felles";
 import { Elevfoto } from "../../ui/Elevfoto";
@@ -22,6 +25,9 @@ export function Elevpanel({
   elevId,
   skolearId,
   fagKode,
+  skolearFagId,
+  oktDato,
+  denne,
   nr,
   av,
   onForrige,
@@ -33,6 +39,22 @@ export function Elevpanel({
   skolearId: string;
   /** faget økta er i, til linja under navnet */
   fagKode: string;
+  skolearFagId: string;
+  /** datoen til økta, så «sist» blir økta før denne */
+  oktDato: string;
+  /**
+   * «I denne økta» (40.3): de samme valgene og tastene som i lista, og
+   * notatet fra økta. Det som settes her, er det samme som i lista.
+   */
+  denne: {
+    valg: { id: string; navn: string; farge: string; tast?: string }[];
+    valgt: string | null;
+    onVelg: (id: string) => void;
+    notat: string;
+    onNotat: (tekst: string) => void;
+    /** Esc eller ↵ i notatfeltet: tilbake til lista */
+    onFerdig: () => void;
+  };
   /** plassen i lista, «6 av 17» */
   nr: number;
   av: number;
@@ -43,21 +65,26 @@ export function Elevpanel({
 }) {
   const [elev, setElev] = useState<ElevGrunnlag | null>(null);
   const [ar, setAr] = useState<ElevAr | null>(null);
+  const [ruter, setRuter] = useState<HeatmapRute[]>([]);
   const vakt = useSisteSvar();
   useEffect(() => {
     const les = () => {
       const gjeldende = vakt();
-      void Promise.all([hentElevGrunnlag(elevId), hentElevAr(elevId)]).then(
-        ([g, a]) => {
-          if (!gjeldende()) return;
-          setElev(g);
-          setAr(a.find((x) => x.skolearId === skolearId) ?? null);
-        },
-      );
+      void Promise.all([
+        hentElevGrunnlag(elevId),
+        hentElevAr(elevId),
+        hentHeatmap(elevId, skolearId),
+      ]).then(([g, a, h]) => {
+        if (!gjeldende()) return;
+        setElev(g);
+        setAr(a.find((x) => x.skolearId === skolearId) ?? null);
+        setRuter(h.find((r) => r.skolearFagId === skolearFagId)?.ruter ?? []);
+      });
     };
     les();
     return lyttElever(les);
-  }, [elevId, skolearId]);
+  }, [elevId, skolearId, skolearFagId]);
+  const forrige = sist(ruter, oktDato);
 
   // Esc lukker også når fokus står i panelet, ikke i lista.
   useEffect(() => {
@@ -117,7 +144,71 @@ export function Elevpanel({
           </Knapp>
         </Navigering>
       </div>
+
+      {/* I denne økta (40.3): det man gjør her, øverst. */}
+      <section className="mt-5 rounded-[8px] bg-flate-svak px-4 pb-4 pt-3.5 shadow-[inset_0_0_0_1px_var(--color-linje-svak)]">
+        <div className="mb-2 flex items-baseline">
+          <h3 className="text-[13px] font-semibold">I denne økta</h3>
+          {forrige && (
+            <span className="ml-auto text-[13px] text-blekk-svak">
+              sist: {forrige}
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.45fr)] gap-1.5">
+          {denne.valg.map((v) => {
+            const pa = denne.valgt === v.id;
+            return (
+              <button
+                key={v.id}
+                aria-pressed={pa}
+                onClick={() => denne.onVelg(v.id)}
+                className={`flex h-9 items-center gap-2 rounded-vanlig px-2.5 text-left ${
+                  pa
+                    ? "bg-valgt font-medium shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+                    : "bg-ark shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
+                }`}
+              >
+                <span
+                  aria-hidden
+                  className="h-3 w-3 shrink-0 rounded-full"
+                  style={{ background: v.farge }}
+                />
+                <span className="min-w-0 flex-1 truncate">{v.navn}</span>
+                {v.tast && <Tast>{v.tast}</Tast>}
+              </button>
+            );
+          })}
+        </div>
+        <input
+          id="elevpanel-notat"
+          key={`${elevId}-${denne.notat}`}
+          defaultValue={denne.notat}
+          placeholder="Notat til økta  (N)"
+          onBlur={(e) => {
+            if (e.target.value !== denne.notat) denne.onNotat(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              if (e.key === "Escape") e.currentTarget.value = denne.notat;
+              e.currentTarget.blur();
+              denne.onFerdig();
+            }
+          }}
+          className="mt-2.5 block h-9 w-full rounded-vanlig bg-ark px-2.5 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none placeholder:text-blekk-svak focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+        />
+      </section>
     </aside>
+  );
+}
+
+function Tast({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-grid h-[18px] min-w-[18px] place-items-center rounded px-1 font-sans text-[11px] font-medium text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)]">
+      {children}
+    </kbd>
   );
 }
 
