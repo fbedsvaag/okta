@@ -147,14 +147,12 @@ export function Liveplan({
         )}
       </div>
       {punkter.length === 0 ? (
-        <div className="mt-2 rounded-[10px] border border-dashed border-linje p-3.5 text-[calc(13px*var(--tekst-skala))] leading-normal text-blekk-dempet">
-          Ingen plan for økta.
-          <br />
+        <p className="mt-2 text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+          Ingen plan for økta.{" "}
           <button onClick={onApnePlan} className="text-aksent hover:underline">
             Legg til aktivitet
-          </button>{" "}
-          åpner Planlegging.
-        </div>
+          </button>
+        </p>
       ) : (
         <div className="mt-2 flex flex-col gap-0.5">
           {punkter.map((p, i) => {
@@ -170,12 +168,16 @@ export function Liveplan({
               <div
                 key={i}
                 onClick={() => klikk(i)}
-                className={`grid min-h-[34px] grid-cols-[18px_minmax(0,1fr)_auto_auto] items-center gap-[9px] rounded-[8px] px-2 py-1 text-[calc(13px*var(--tekst-skala))] ${
+                // Tida i margen (38.8, tegningen UnslopOktkort).
+                className={`grid min-h-[34px] grid-cols-[40px_16px_minmax(0,1fr)_auto_auto] items-center gap-[9px] rounded-vanlig px-1 py-1 text-[calc(14px*var(--tekst-skala))] ${
                   erAktiv
                     ? "bg-[color-mix(in_srgb,var(--color-aksent)_7%,var(--color-ark))]"
                     : ""
                 } ${kan ? "cursor-pointer" : ""}`}
               >
+                <span className="text-[13px] tabular-nums text-blekk-svak">
+                  {start ? klokke(tilMinutter(start) + l.s) : ""}
+                </span>
                 {p.type === "pause" ? (
                   <span aria-hidden className="planpause" />
                 ) : (

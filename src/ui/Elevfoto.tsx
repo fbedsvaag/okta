@@ -118,7 +118,7 @@ export function Elevfoto({
         style={{
           width: storrelse,
           height: storrelse,
-          fontSize: Math.round(storrelse * 0.44),
+          fontSize: Math.max(10.5, Math.round(storrelse * 0.36)),
         }}
       >
         {ini.toUpperCase()}

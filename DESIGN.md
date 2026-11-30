@@ -49,8 +49,10 @@ Ingen CDN, ingen `@import url()` mot nett.
 **Skalafarger er data.** `skalaverdi.farge` lagrer et navn (`gronn`, `gul`,
 `rod`), ikke en hex. Oppslaget skjer i `src/ui/farger.ts`.
 
-**Skåringslista har 38 px rader med 28 px bilde** (bestemt 06.10; før
-28 px). Lista ruller i arket og følger markøren, så den eleven du står på
+**Skåringslista har 44 px rader med 32 px bilde** (38.8; før 38 px med
+28 px). Bare det valgte trafikklyset står, med sin form; med musa over
+raden kommer alle valgene fram til høyre. Valgt rad har blå tone, ingen
+venstrekant. Initialer når bildet mangler. Lista ruller i arket og følger markøren, så den eleven du står på
 alltid er synlig. Resten av appen har 34 px.
 
 **Skåringen venter aldri på animasjonen.** Tastetrykk → farge → neste elev
@@ -515,7 +517,7 @@ Ferdig-knapp (28 px, ⌘↵). Under: naturlig dato · tid · rom · periode og
 bryteren. ⌘← og ⌘→ blar til forrige og neste økt i faget.
 
 **Økta: skåring og logg.** Over lista «n av 28 skåret» med tynn
-fremdriftslinje. Rad (38 px): markør, **trafikklyset**, bilde (28 px), navn,
+fremdriftslinje. Rad (44 px): markør, **trafikklyset**, bilde (32 px), navn,
 klasse, notat fra denne økta. Trafikklyset står først, så blikket ikke må
 hoppe ut til høyre kant. N åpner notatfeltet i raden; uten notat vises
 forrige økts notat i grå kursiv. Høyre kolonne: «Fra forrige økt · tor

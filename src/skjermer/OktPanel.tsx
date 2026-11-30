@@ -646,7 +646,7 @@ export function OktPanel({
                 {elever.length > 0 && (
                   <div
                     aria-hidden
-                    className="markor-flate pointer-events-none absolute inset-x-0 top-0 z-0 h-[38px] rounded-lg"
+                    className="markor-flate pointer-events-none absolute inset-x-0 top-0 z-0 h-[44px] rounded-vanlig"
                     style={{
                       transform: `translateY(${Math.max(0, synlige.indexOf(markert)) * RAD}px)`,
                     }}
@@ -790,8 +790,8 @@ export function OktPanel({
   );
 }
 
-/** Radhøyden i skåringslista (DESIGN.md §3: 38 px med 28 px bilde). */
-const RAD = 38;
+/** Radhøyden i skåringslista (38.8: 44 px med 32 px bilde). */
+const RAD = 44;
 
 type Filter = "alle" | "tilstede" | "borte" | "ikkesett";
 
@@ -858,17 +858,35 @@ function ElevRad({
     <div
       ref={radRef}
       onClick={onKlikk}
-      // 38 px rader med 28 px bilde (DESIGN.md §3, bestemt 06.10). Høyden
+      // 44 px rader med 32 px bilde (38.8, tegningen UnslopOktkort). Høyden
       // er låst, så heller ikke notatfeltet i raden kan gjøre den høyere.
-      className={`group relative z-[1] grid h-[38px] cursor-default grid-cols-[132px_28px_minmax(0,1fr)_52px] items-center gap-x-3 border-b border-linje-svak pl-2.5 pr-2 text-[calc(13.5px*var(--tekst-skala))] hover:bg-[color-mix(in_srgb,var(--color-aksent)_3.5%,transparent)] ${
+      className={`group relative z-[1] grid h-[44px] cursor-default grid-cols-[16px_32px_minmax(0,1fr)_48px] items-center gap-x-3 rounded-vanlig px-2 text-[calc(14px*var(--tekst-skala))] hover:bg-flate-svak ${
         blink ? "bytteblink" : ""
       }`}
     >
       {/*
         Trafikklyset først (11.4), så blikket ikke må hoppe fra navnet og
-        ut til høyre kant. Fast rekkefølge: rød · gul · grønn · ikke i økta.
+        ut til høyre kant. Bare det som er valgt, med sin form (38.8); ikke
+        skåret er en tom ring.
       */}
-      <div className="flex gap-1">
+      <span className={pop ? "pop" : ""}>
+        <Skarprikk
+          slag={
+            eksplisitt
+              ? slagFraVerdi(
+                  verdier.find((v) => v.id === elev.skalaverdiId) ?? null,
+                )
+              : "t"
+          }
+          storrelse={12}
+        />
+      </span>
+      {/*
+        Med musa: alle valgene kommer fram til høyre i raden, så man kan
+        skåre uten tastaturet. Fast rekkefølge: rød · gul · grønn · ikke i
+        økta.
+      */}
+      <div className="absolute right-14 top-1/2 z-[2] hidden -translate-y-1/2 gap-1 rounded-vanlig bg-ark px-1 shadow-[0_0_0_1px_var(--color-linje)] group-hover:flex">
         {verdier.map((v) => (
           <Merke
             key={v.id}
@@ -889,7 +907,12 @@ function ElevRad({
         className="inline-flex"
         style={borte ? { opacity: 0.4, filter: "grayscale(1)" } : undefined}
       >
-        <Elevfoto elevId={elev.elevId} storrelse={28} />
+        <Elevfoto
+          elevId={elev.elevId}
+          storrelse={32}
+          navn={`${elev.fornavn} ${elev.etternavn}`}
+          initialer
+        />
       </span>
       {/*
         Navnet, og notatet fra økta i kursiv rett etter (30.3). N åpner
