@@ -1,7 +1,16 @@
 import { lagreTema, TEMA, type Tema } from "../ui/tema";
 import { GLASS, lagreGlass, type Glass } from "../ui/glass";
 import { BEVEGELSE, lagreBevegelse, type Bevegelse } from "../ui/bevegelse";
-import { lagrePalett, PALETT, PALETTER, type Palett } from "../ui/palett";
+import {
+  gyldigPalett,
+  hentEgenpalett,
+  lagrePalett,
+  PALETT,
+  PALETTER,
+  STANDARD_EGEN,
+  type Egenpalett,
+  type Palett,
+} from "../ui/palett";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DelOppsett } from "./Oppsettfil";
@@ -975,11 +984,80 @@ function SideFag({
 
 // --------------------------------------------------------------- Utseende
 
+/**
+ * «Egen …» (38.2): aksent og tonen på sidemenyen, med en liten
+ * forhåndsvisning. Valgt-fargen og mørk modus regnes ut fra de to.
+ */
+function Egenvelger({
+  egen,
+  onEndre,
+}: {
+  egen: Egenpalett;
+  onEndre: (e: Egenpalett) => void;
+}) {
+  const felt = (navn: string, verdi: string, sett: (v: string) => void) => (
+    <label className="flex items-center gap-2 text-etikett text-blekk-dempet">
+      <input
+        type="color"
+        value={verdi}
+        onChange={(e) => sett(e.target.value)}
+        className="h-7 w-9 cursor-pointer rounded-md border border-linje bg-ark p-0.5"
+      />
+      {navn}
+      <span className="tabular-nums text-blekk-svak">{verdi}</span>
+    </label>
+  );
+  return (
+    <div className="mt-3 flex flex-wrap items-start gap-5">
+      <div className="flex flex-col gap-2">
+        {felt("Aksent", egen.aksent, (aksent) => onEndre({ ...egen, aksent }))}
+        {felt("Sidemeny", egen.flate, (flate) => onEndre({ ...egen, flate }))}
+        <button
+          onClick={() => onEndre(STANDARD_EGEN)}
+          className="self-start text-etikett text-blekk-svak hover:text-blekk"
+        >
+          Start fra Blekk
+        </button>
+      </div>
+      {/* Forhåndsvisning: sidemeny, valgt rad og hovedknapp. */}
+      <div
+        aria-hidden
+        className="flex h-[86px] w-[220px] overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_var(--color-linje-medium)]"
+      >
+        <div
+          className="flex w-[70px] flex-col gap-1 p-2"
+          style={{ background: egen.flate }}
+        >
+          <i className="block h-2 w-10 rounded-sm bg-blekk/15" />
+          <i className="block h-2 w-8 rounded-sm bg-blekk/15" />
+          <i className="block h-2 w-11 rounded-sm bg-blekk/15" />
+        </div>
+        <div className="flex flex-1 flex-col gap-1.5 bg-ark p-2">
+          <span
+            className="block h-4 rounded"
+            style={{
+              background: `color-mix(in srgb, ${egen.aksent} 9%, white)`,
+            }}
+          />
+          <span className="block h-2 w-20 rounded-sm bg-blekk/10" />
+          <span
+            className="mt-auto block h-5 w-16 rounded-md"
+            style={{ background: egen.aksent }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SideUtseende() {
   const [tema, setTema] = useState<Tema>("system");
   const [glass, setGlass] = useState<Glass>("pa");
   const [bevegelse, setBevegelse] = useState<Bevegelse>("system");
-  const [palett, setPalett] = useState<Palett>("fiolett");
+  const [palett, setPalett] = useState<Palett>("blekk");
+  const [egen, setEgen] = useState<Egenpalett>(STANDARD_EGEN);
+  // «Egen …» står åpen med fargevelgerne (38.2).
+  const [lagerEgen, setLagerEgen] = useState(false);
   useEffect(() => {
     void hentInnstilling(TEMA).then((v) =>
       setTema(v === "lys" || v === "mork" ? v : "system"),
@@ -988,10 +1066,8 @@ function SideUtseende() {
     void hentInnstilling(BEVEGELSE).then((v) =>
       setBevegelse(v === "pa" || v === "dempet" || v === "av" ? v : "system"),
     );
-    void hentInnstilling(PALETT).then((v) => {
-      const p = PALETTER.find((x) => x.id === v);
-      setPalett(p ? p.id : "fiolett");
-    });
+    void hentInnstilling(PALETT).then((v) => setPalett(gyldigPalett(v)));
+    void hentEgenpalett().then(setEgen);
   }, []);
 
   return (
@@ -1000,18 +1076,19 @@ function SideUtseende() {
         <Rad
           k="palett"
           tittel="Fargepalett"
-          hjelp="Bytter knapper, markering og bakgrunn. Trafikklyset og fagfargene er like i alle."
+          hjelp="Bytter knapper, markering og sidemenyen. Trafikklyset og fagfargene er like i alle. Blekk er standard."
         >
           {/*
-            Hexene står her og ikke som tokens med vilje: alle seks skal vises
+            Hexene står her og ikke som tokens med vilje: alle skal vises
             samtidig, uavhengig av hvilken som er på.
           */}
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
             {PALETTER.map((p) => (
               <button
                 key={p.id}
                 onClick={() => {
                   setPalett(p.id);
+                  setLagerEgen(false);
                   void lagrePalett(p.id);
                 }}
                 aria-pressed={palett === p.id}
@@ -1034,7 +1111,42 @@ function SideUtseende() {
                 {p.navn}
               </button>
             ))}
+            <button
+              onClick={() => {
+                setLagerEgen((x) => !x || palett !== "egen");
+                setPalett("egen");
+                void lagrePalett("egen", egen);
+              }}
+              aria-pressed={palett === "egen"}
+              aria-expanded={lagerEgen}
+              className={`flex h-[34px] w-24 items-center gap-2 rounded-[9px] px-2 text-etikett ${
+                palett === "egen"
+                  ? "font-medium shadow-[inset_0_0_0_1.5px_var(--color-blekk)]"
+                  : "shadow-[inset_0_0_0_1px_var(--color-linje-medium)]"
+              }`}
+            >
+              <span className="flex overflow-hidden rounded-[5px]">
+                <i
+                  className="block h-[18px] w-2.5"
+                  style={{ background: egen.aksent }}
+                />
+                <i
+                  className="block h-[18px] w-2.5"
+                  style={{ background: egen.flate }}
+                />
+              </span>
+              Egen …
+            </button>
           </div>
+          {lagerEgen && palett === "egen" && (
+            <Egenvelger
+              egen={egen}
+              onEndre={(e) => {
+                setEgen(e);
+                void lagrePalett("egen", e);
+              }}
+            />
+          )}
         </Rad>
         <Rad k="glass" tittel="Glass" hjelp={glasshjelp()}>
           <Vippebryter

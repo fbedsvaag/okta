@@ -10,6 +10,7 @@ import {
 import { LAERERNAVN } from "./arsplanark";
 import { ALLE_FAGFARGER } from "../ui/farger";
 import { lesRubrikk } from "./muntlig";
+import { lesEgen as lesEgenpalett } from "../ui/palett";
 
 /**
  * Oppsettfila, SPEC §8.2 og docs/oppsettfil.md.
@@ -64,7 +65,11 @@ export type Oppsett = {
   skolear: { navn: string; start: string; slutt: string } | null;
   fridager: { navn: string; type: string; fra: string; til: string }[];
   fag: Oppsettfag[];
-  innstillinger: { standard_varighet_min?: number };
+  innstillinger: {
+    standard_varighet_min?: number;
+    /** den egne fargepaletten (38.2), når læreren bruker den */
+    palett_egen?: { aksent: string; flate: string };
+  };
   skalaer: Oppsettskala[];
   /** med skalaene; mangler i filer fra før 0.6 */
   rubrikker: Oppsettrubrikk[];
@@ -91,6 +96,11 @@ export async function lagOppsett(valg: {
   const varighet = valg.deler.oktlengde
     ? await hentInnstilling("standard_varighet_min")
     : null;
+  // Den egne paletten følger med når den er i bruk (38.2). Bare to farger.
+  const egen =
+    (await hentInnstilling("palett")) === "egen"
+      ? lesEgenpalett(await hentInnstilling("palett_egen"))
+      : null;
 
   const skalaer: Oppsettskala[] = [];
   if (valg.deler.skalaer) {
@@ -155,10 +165,12 @@ export async function lagOppsett(valg: {
       arstimetall: f.arstimetall,
       standard_varighet_min: f.standardVarighetMin,
     })),
-    innstillinger:
-      varighet && Number(varighet) > 0
+    innstillinger: {
+      ...(varighet && Number(varighet) > 0
         ? { standard_varighet_min: Number(varighet) }
-        : {},
+        : {}),
+      ...(egen ? { palett_egen: egen } : {}),
+    },
     skalaer,
     rubrikker,
   };
@@ -330,7 +342,26 @@ export function lesOppsett(
   if (inn !== undefined) {
     if (!objekt(inn)) feil.push("Innstillingene er ikke lesbare.");
     else {
-      ukjente(inn, ["standard_varighet_min"], "i innstillingene");
+      ukjente(
+        inn,
+        ["standard_varighet_min", "palett_egen"],
+        "i innstillingene",
+      );
+      if (inn.palett_egen !== undefined) {
+        const e = inn.palett_egen;
+        if (!objekt(e)) feil.push("Fargepaletten er ikke lesbar.");
+        else {
+          ukjente(e, ["aksent", "flate"], "i fargepaletten");
+          if (
+            !["aksent", "flate"].every(
+              (k) =>
+                typeof e[k] === "string" &&
+                /^#[0-9a-f]{6}$/i.test(e[k] as string),
+            )
+          )
+            feil.push("Fargene i paletten er ugyldige.");
+        }
+      }
       if (
         inn.standard_varighet_min !== undefined &&
         !(
@@ -450,6 +481,8 @@ export type Importplan = {
   fagNye: Oppsettfag[];
   fagFinnes: Oppsettfag[];
   settOktlengde: boolean;
+  /** den egne paletten fra fila legges under Utseende → Egen */
+  settEgenpalett: boolean;
   skalaerNye: Oppsettskala[];
   skalaerFinnes: string[];
   rubrikkerNye: Oppsettrubrikk[];
@@ -529,6 +562,10 @@ export async function planleggImport(oppsett: Oppsett): Promise<Importplan> {
       onsket !== undefined &&
       String(onsket) !== varighetNaa &&
       (varighetNaa === null || okter === 0),
+    // Bare når mottakeren ikke har laget en egen palett selv.
+    settEgenpalett:
+      !!oppsett.innstillinger.palett_egen &&
+      (await hentInnstilling("palett_egen")) === null,
     skalaerNye: oppsett.skalaer.filter(
       (s) => !skalanavn.has(s.navn.toLowerCase()),
     ),
@@ -572,6 +609,8 @@ export function plantekst(p: Importplan): string[] {
     ut.push(
       `Standard øktlengde settes til ${p.oppsett.innstillinger.standard_varighet_min} minutter.`,
     );
+  if (p.settEgenpalett)
+    ut.push("Fargepaletten fra fila legges under Utseende → Egen.");
   if (p.skalaerNye.length > 0)
     ut.push(
       `${flertall(p.skalaerNye.length, "skala", "skalaer")} legges til: ${p.skalaerNye.map((s) => s.navn).join(", ")}.`,
@@ -637,6 +676,13 @@ export async function importerOppsett(
       t,
       "standard_varighet_min",
       String(p.oppsett.innstillinger.standard_varighet_min),
+    );
+
+  if (p.settEgenpalett && p.oppsett.innstillinger.palett_egen)
+    settInnstillingI(
+      t,
+      "palett_egen",
+      JSON.stringify(p.oppsett.innstillinger.palett_egen),
     );
 
   for (const s of p.skalaerNye) {

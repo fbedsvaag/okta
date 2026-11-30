@@ -523,7 +523,7 @@
   --teppe-c: #b8aee0;
 }
 
-:root[data-palett]:not([data-palett="fiolett"]) {
+:root[data-palett] {
   --teppe-a: color-mix(in srgb, var(--color-aksent) 62%, white);
   --teppe-b: color-mix(in srgb, var(--color-aksent) 45%, #5f9e98);
   --teppe-c: color-mix(in srgb, var(--color-aksent) 32%, white);
@@ -584,17 +584,24 @@
 }
 
 /*
- * Paletter (DESIGN.md §4). Fiolett er standard og står i @theme over; de
- * andre bytter bare aksent, valgt og bord. Aksentens mørkere trinn (hover,
- * trykk) regnes ut fra aksenten, så de følger med. Hver palett har egne
- * verdier i mørk modus. Fargeteppet bygger på aksent og valgt og følger av
- * seg selv. Utskriften er alltid lys og bruker ikke paletten.
+ * Paletter (DESIGN.md §4, ARBEIDSLISTE 38.2). Blekk er standard og står i
+ * @theme over; de andre fyller de samme rollene: aksent, valgt og sidemeny
+ * (`--color-bord`). Flaten er hvit i alle, bortsett fra «Egen», der
+ * sidemenyens tone velges. Aksentens mørkere trinn (hover, trykk) regnes ut
+ * fra aksenten. Hver palett har egne verdier i mørk modus. Utskriften er
+ * alltid lys og bruker ikke paletten.
  */
 @media screen {
-  :root[data-palett]:not([data-palett="fiolett"]) {
+  :root[data-palett]:not([data-palett="blekk"]) {
     --color-aksent-mork: color-mix(in srgb, var(--color-aksent), black 18%);
     --color-aksent-dyp: color-mix(in srgb, var(--color-aksent), black 30%);
     --color-aksent-dypere: color-mix(in srgb, var(--color-aksent), black 24%);
+  }
+
+  :root[data-palett="fiolett"] {
+    --color-aksent: #4a3d7d;
+    --color-valgt: #e3ddf0;
+    --color-bord: #eceaf1;
   }
 
   :root[data-palett="skifer"] {
@@ -626,13 +633,26 @@
     --color-valgt: #e2e2e6;
     --color-bord: #ececee;
   }
+
+  /* Egen: to farger fra Utseende (ui/palett.ts), resten regnes ut. */
+  :root[data-palett="egen"] {
+    --color-aksent: var(--egen-aksent, #24468a);
+    --color-valgt: color-mix(in srgb, var(--egen-aksent, #24468a) 9%, white);
+    --color-bord: var(--egen-flate, #f3f3f1);
+  }
 }
 
 @media screen {
-  :root[data-tema="mork"][data-palett]:not([data-palett="fiolett"]) {
+  :root[data-tema="mork"][data-palett]:not([data-palett="blekk"]) {
     --color-aksent-mork: color-mix(in srgb, var(--color-aksent), white 15%);
     --color-aksent-dyp: color-mix(in srgb, var(--color-aksent), white 30%);
     --color-aksent-dypere: color-mix(in srgb, var(--color-aksent), white 15%);
+  }
+
+  :root[data-tema="mork"][data-palett="fiolett"] {
+    --color-aksent: #b3a6ec;
+    --color-valgt: #352c50;
+    --color-bord: #15121d;
   }
 
   :root[data-tema="mork"][data-palett="skifer"] {
@@ -663,6 +683,12 @@
     --color-aksent: #c4c4cc;
     --color-valgt: #2f2f35;
     --color-bord: #141416;
+  }
+
+  :root[data-tema="mork"][data-palett="egen"] {
+    --color-aksent: color-mix(in srgb, var(--egen-aksent, #24468a), white 50%);
+    --color-valgt: color-mix(in srgb, var(--egen-aksent, #24468a) 30%, #1f1f1d);
+    --color-bord: color-mix(in srgb, var(--egen-flate, #f3f3f1) 6%, #191917);
   }
 }
 

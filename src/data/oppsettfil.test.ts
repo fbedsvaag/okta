@@ -310,6 +310,50 @@ describe("import", () => {
     expect((await planleggImport(lest.oppsett)).rubrikkerNye).toEqual([]);
   });
 
+  it("tar med den egne fargepaletten, og legger den under Egen hos mottakeren", async () => {
+    await kilde();
+    const egen = { aksent: "#7a2e4f", flate: "#f4efe9" };
+    await settInnstilling("palett_egen", JSON.stringify(egen));
+    // Bare når paletten faktisk er i bruk.
+    expect(
+      (await lagOppsett({ skole: null, deler: ALT })).innstillinger.palett_egen,
+    ).toBeUndefined();
+    await settInnstilling("palett", "egen");
+    const ut = await lagOppsett({ skole: null, deler: ALT });
+    expect(ut.innstillinger.palett_egen).toEqual(egen);
+
+    base.nullstill();
+    const lest = lesOppsett(JSON.stringify(ut));
+    if (!lest.ok) throw new Error(lest.feil.join("\n"));
+    const plan = await planleggImport(lest.oppsett);
+    expect(plantekst(plan)).toContain(
+      "Fargepaletten fra fila legges under Utseende → Egen.",
+    );
+    await importerOppsett(plan);
+    expect(JSON.parse((await hentInnstilling("palett_egen"))!)).toEqual(egen);
+    // Mottakerens valgte palett røres ikke.
+    expect(await hentInnstilling("palett")).toBeNull();
+    // Har mottakeren en egen fra før, beholdes den.
+    expect((await planleggImport(lest.oppsett)).settEgenpalett).toBe(false);
+  });
+
+  it("avviser en palett med noe annet enn to fargekoder", () => {
+    const ut = {
+      format: "okta-oppsett",
+      versjon: 1,
+      laget: "2026-10-05T18:00:00+02:00",
+      laget_av: null,
+      skole: null,
+      skolear: null,
+      fridager: [],
+      fag: [],
+      innstillinger: { palett_egen: { aksent: "red", flate: "#ffffff" } },
+      skalaer: [],
+    };
+    const r = lesOppsett(JSON.stringify(ut));
+    expect(r.ok).toBe(false);
+  });
+
   it("gjør ingenting andre gang", async () => {
     const o = await fil();
     await importerOppsett(await planleggImport(o));
