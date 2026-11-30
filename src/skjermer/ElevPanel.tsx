@@ -380,9 +380,6 @@ export function ElevPanel({
       }`}
     >
       <header className="flex shrink-0 items-center gap-2.5 border-b border-linje-medium px-[22px] py-3 text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-        <span className="rounded-full bg-flate px-2 py-0.5 text-etikett">
-          esc
-        </span>
         {bla && bla.av > 1 && (
           <span className="flex items-center gap-1">
             <Ikonknapp

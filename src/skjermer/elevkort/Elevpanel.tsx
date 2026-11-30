@@ -7,6 +7,7 @@ import {
 } from "../../data/elevportal";
 import { lyttElever } from "../../data/endringer";
 import { Knapp } from "../../ui/felles";
+import { Elevfoto } from "../../ui/Elevfoto";
 import { useSisteSvar } from "../../ui/sisteSvar";
 
 /**
@@ -20,6 +21,7 @@ import { useSisteSvar } from "../../ui/sisteSvar";
 export function Elevpanel({
   elevId,
   skolearId,
+  fagKode,
   nr,
   av,
   onForrige,
@@ -29,6 +31,8 @@ export function Elevpanel({
 }: {
   elevId: string;
   skolearId: string;
+  /** faget økta er i, til linja under navnet */
+  fagKode: string;
   /** plassen i lista, «6 av 17» */
   nr: number;
   av: number;
@@ -80,14 +84,26 @@ export function Elevpanel({
       data-esc-forst
       className="flex w-[600px] shrink-0 flex-col overflow-auto border-l border-linje-svak px-8 pb-6 pt-5 text-[calc(14px*var(--tekst-skala))]"
     >
+      {/* Hodet (40.2): bildet, navnet størst på kortet, og hvem eleven er. */}
       <div className="flex items-center gap-3.5">
+        <Elevfoto
+          elevId={elevId}
+          storrelse={48}
+          navn={`${elev.fornavn} ${elev.etternavn}`}
+          initialer
+        />
         <div className="min-w-0">
-          <h2 className="truncate text-[calc(20px*var(--tekst-skala))] font-medium">
+          <h2 className="truncate text-[calc(20px*var(--tekst-skala))] font-medium leading-[26px] tracking-[-.005em]">
             {elev.fornavn} {elev.etternavn}
           </h2>
-          {ar?.klasse && (
-            <div className="text-[13.5px] text-blekk-dempet">{ar.klasse}</div>
-          )}
+          <div className="text-[calc(13.5px*var(--tekst-skala))] text-blekk-dempet">
+            {[ar?.klasse, fagKode].filter(Boolean).join(", ")}
+            {ar?.mentor && (
+              <>
+                , <b className="font-medium text-aksent">mentorelev</b>
+              </>
+            )}
+          </div>
         </div>
         <Navigering
           nr={nr}

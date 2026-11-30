@@ -1219,7 +1219,7 @@ Tegning: docs/lerret/UnslopSamtaler.dc.html. Avklart 30.11: samtaleoppsettet er 
 Tegning: docs/lerret/UnslopElevkort.dc.html. Avklart 30.11: det som irriterer mest er vekta på tekstene og alle gjentakelsene. Panel ved siden av lista skal prøves i stedet for ark oppå ark.
 
 - [x] 40.1 I øktkortet åpnes eleven i et panel til høyre for elevlista (der Plan og Øktlogg står), ikke som et ark over øktkortet. Ingen skygge, bare en strek. Lista er synlig hele tiden, og valgt elev er markert i den. ↑/↓ bytter elev og panelet følger med, Esc lukker og viser Plan og Øktlogg igjen, ↵ åpner. Navigeringen fra kortene beholdes: pilene og «6 av 17» i panelhodet. Utenfor økta (Elever) er det fortsatt det store kortet.
-- 40.2 Hodet: elevbilde 48 px (initialer som reserve), navn 20 px/500, «1STA · HIS3 · mentorelev» under. Den grå silhuetten og esc-pillen forsvinner.
+- [x] 40.2 Hodet: elevbilde 48 px (initialer som reserve), navn 20 px/500, «1STA · HIS3 · mentorelev» under. Den grå silhuetten og esc-pillen forsvinner.
 - 40.3 Øverst: «I denne økta» med Rød / Gul / Grønn / Ikke i økta (tast 1–4) og et notatfelt (N). Skåren du setter her er den samme som i lista. «sist: rød» til høyre.
 - 40.4 Kjønn flyttes til Rediger (⌘E). Det vises ikke på kortet.
 - 40.5 Innsats: bare månedene så langt, med de vanlige skåremerkene (10 px), og en linje med antall («8 grønn · 5 gul · 2 rød · 1 ikke i økta»). Ingen forklaring med seks oppføringer og ingen tomme ruter for måneder som ikke har kommet.

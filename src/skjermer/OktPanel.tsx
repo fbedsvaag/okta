@@ -774,6 +774,7 @@ export function OktPanel({
               <Elevpanel
                 elevId={elever[markert].elevId}
                 skolearId={skolearId}
+                fagKode={okt.fagKode}
                 nr={synlige.indexOf(markert) + 1}
                 av={synlige.length}
                 onForrige={() => setMarkert((i) => nesteSynlige(i, -1))}
