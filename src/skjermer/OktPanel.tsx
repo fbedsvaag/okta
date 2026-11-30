@@ -74,7 +74,7 @@ export function OktPanel({
   startModus?: Oktmodus;
   onLukk: () => void;
   onEndret: () => void;
-  onApneElev: (elevId: string) => void;
+  onApneElev: (elevId: string, valg?: { rediger?: boolean }) => void;
   onVisIOkter: () => void;
   /** ⌘← / ⌘→: forrige og neste økt i faget */
   onForrige?: () => void;
@@ -820,6 +820,9 @@ export function OktPanel({
                   liste.current?.focus();
                 }}
                 onHeleKortet={() => onApneElev(elever[markert].elevId)}
+                onRediger={() =>
+                  onApneElev(elever[markert].elevId, { rediger: true })
+                }
               />
             )}
             <aside

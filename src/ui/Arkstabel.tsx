@@ -57,6 +57,8 @@ type Ark =
       liste?: string[];
       /** faget kortet skal stå filtrert på */
       startFag?: string;
+      /** åpnes rett i Rediger (⌘E), fra elevpanelet i økta (40.4) */
+      rediger?: boolean;
     };
 
 /**
@@ -78,7 +80,7 @@ type Api = {
   apneFagInnstillinger: (id: string) => void;
   apneElev: (
     id: string,
-    valg?: { liste?: string[]; startFag?: string },
+    valg?: { liste?: string[]; startFag?: string; rediger?: boolean },
   ) => void;
   /** ut av arkene, til en skjerm — «Åpne i Samtaler» og lignende */
   gaTil: (visning: Utgang, id?: string) => void;
@@ -208,7 +210,14 @@ export function Arkstabel({
     const tast = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       // Et kort over arket (kartet i økta, 27) lukker seg selv først.
-      if (document.querySelector("[data-esc-forst]")) return;
+      // Bare i det som ligger øverst: et panel i et ark som er dekket av
+      // et annet (elevpanelet i økta under elevkortet), teller ikke.
+      if (
+        [...document.querySelectorAll("[data-esc-forst]")].some(
+          (e) => !e.closest('[aria-hidden="true"]'),
+        )
+      )
+        return;
       // Mens noe dras, avbryter Esc draget (ui/dra.ts), ikke arket.
       if (document.documentElement.dataset.drar !== undefined) return;
       const i = e.target as HTMLElement;
@@ -260,7 +269,7 @@ export function Arkstabel({
                     modus={ark.modus}
                     skolearId={skolearId}
                     onLukk={lukk}
-                    onApneElev={(id) => api.apneElev(id)}
+                    onApneElev={(id, valg) => api.apneElev(id, valg)}
                     onVisIOkter={() => gaTil("okter", ark.id)}
                   />
                 ) : ark.type === "vurdering" ? (
@@ -473,7 +482,7 @@ function OktArk({
   modus?: Oktmodus;
   skolearId: string;
   onLukk: () => void;
-  onApneElev: (id: string) => void;
+  onApneElev: (id: string, valg?: { rediger?: boolean }) => void;
   onVisIOkter: () => void;
 }) {
   // Økta som vises. ⌘← og ⌘→ blar til forrige og neste økt i faget (11.5)
@@ -699,6 +708,7 @@ function ElevArk({
       elevId={elevId}
       aktivtSkolearId={skolearId}
       startFag={ark.startFag}
+      startRediger={ark.rediger}
       onLukk={onLukk}
       onApneOkt={onApneOkt}
       bla={

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   hentElevAr,
   hentElevGrunnlag,
@@ -11,6 +11,7 @@ import { sist } from "../../data/elevpanel";
 import { lyttElever } from "../../data/endringer";
 import { Knapp } from "../../ui/felles";
 import { Elevfoto } from "../../ui/Elevfoto";
+import { hovedtast, tast as visTast } from "../../ui/taster";
 import { useSisteSvar } from "../../ui/sisteSvar";
 
 /**
@@ -34,7 +35,10 @@ export function Elevpanel({
   onNeste,
   onLukk,
   onHeleKortet,
+  onRediger,
 }: {
+  /** Rediger (⌘E): det store kortet, rett i redigering (40.4) */
+  onRediger: () => void;
   elevId: string;
   skolearId: string;
   /** faget økta er i, til linja under navnet */
@@ -86,9 +90,17 @@ export function Elevpanel({
   }, [elevId, skolearId, skolearFagId]);
   const forrige = sist(ruter, oktDato);
 
-  // Esc lukker også når fokus står i panelet, ikke i lista.
+  // Esc lukker også når fokus står i panelet, ikke i lista. ⌘E redigerer.
+  // Ikke når noe ligger over økta (det store kortet).
+  const rot = useRef<HTMLElement>(null);
   useEffect(() => {
     const tast = (e: KeyboardEvent) => {
+      if (rot.current?.closest('[aria-hidden="true"]')) return;
+      if (hovedtast(e) && !e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        onRediger();
+        return;
+      }
       if (e.key !== "Escape") return;
       if (
         (e.target as HTMLElement).closest?.(
@@ -100,12 +112,13 @@ export function Elevpanel({
     };
     window.addEventListener("keydown", tast);
     return () => window.removeEventListener("keydown", tast);
-  }, [onLukk]);
+  }, [onLukk, onRediger]);
 
   if (!elev) return null;
 
   return (
     <aside
+      ref={rot}
       aria-label={`Elevkort: ${elev.fornavn} ${elev.etternavn}`}
       // Esc lukker panelet, ikke økta (Arkstabel lar det være).
       data-esc-forst
@@ -139,6 +152,9 @@ export function Elevpanel({
           onNeste={onNeste}
           onLukk={onLukk}
         >
+          <Knapp variant="stille" onClick={onRediger}>
+            Rediger <Tast>{visTast("⌘E")}</Tast>
+          </Knapp>
           <Knapp variant="stille" onClick={onHeleKortet}>
             Hele kortet
           </Knapp>

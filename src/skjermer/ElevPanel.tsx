@@ -109,7 +109,10 @@ export function ElevPanel({
   onApneOkt,
   bla,
   startFag = "",
+  startRediger = false,
 }: {
+  /** åpnes rett i Rediger (⌘E), fra elevpanelet i økta (40.4) */
+  startRediger?: boolean;
   elevId: string;
   aktivtSkolearId: string;
   /**
@@ -166,7 +169,7 @@ export function ElevPanel({
   // Alle fagene i året, ikke bare elevens — man må kunne koble til et nytt.
   const [arsFag, setArsFag] = useState<FagIAr[]>([]);
   const [apne, setApne] = useState<Elevnotat[]>([]);
-  const [rediger, setRediger] = useState(false);
+  const [rediger, setRediger] = useState(startRediger);
   const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
   const [nyttNotat, setNyttNotat] = useState(0);
   // M: det nye notatet er et oppfølgingspunkt (35.6).
@@ -667,12 +670,11 @@ export function ElevPanel({
                 ))}
 
               {/*
-              Kjønn (SPEC §4.11) står fremme bare når det trengs: ikke satt,
-              eller gjettet ved import (stiplet, bekreftes med ett klikk).
-              Er det bekreftet, ligger det i Rediger (⌘E) — ellers blir det
-              støy hver gang kortet åpnes (22.10).
+              Kjønn (SPEC §4.11) står bare i Rediger (⌘E), også når det
+              ikke er satt eller er gjettet ved import (40.4). Det vises
+              ikke på kortet.
             */}
-              {(!elev.kjonn || elev.kjonnKilde === "gjettet" || rediger) && (
+              {rediger && (
                 <div className="mt-3 flex flex-wrap items-center gap-2.5">
                   <span className="text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet">
                     Kjønn
