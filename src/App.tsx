@@ -35,7 +35,10 @@ import {
 import { daglingKopi } from "./data/sikkerhetskopi";
 import { startAuto as startCaldav } from "./data/caldav";
 import { skrivArkiv, skrivArkivTilBackup } from "./data/arkiv";
-import { hentFagIAr, type FagIAr } from "./data/fag";
+import { endreFag, endreFagIAr, hentFagIAr, type FagIAr } from "./data/fag";
+import { FAGFARGER } from "./ui/farger";
+import { leggTilAngring } from "./ui/angre";
+import { idag } from "./db";
 import { Verktoylinjespor } from "./ui/Verktoylinje";
 import { Veiviser } from "./skjermer/Veiviser";
 import { IDag } from "./skjermer/IDag";
@@ -51,7 +54,15 @@ import { Vurderinger } from "./skjermer/Vurderinger";
 import { Samtaler } from "./skjermer/Samtaler";
 import { ElevPanel } from "./skjermer/ElevPanel";
 import { FagPanel } from "./skjermer/FagPanel";
-import { Bryter, Fagfirkant, Knapp, Ikon } from "./ui/felles";
+import {
+  Bryter,
+  Fagfirkant,
+  Ikon,
+  Knapp,
+  Kontekstmeny,
+  Menyskille,
+  Menyvalg,
+} from "./ui/felles";
 import { Fagoversikt } from "./skjermer/Fagoversikt";
 import { Karakterer } from "./skjermer/Karakterer";
 import { FolgOpp } from "./skjermer/FolgOpp";
@@ -109,6 +120,12 @@ type Visning =
 export default function App() {
   const [skolear, setSkolear] = useState<Skolear | null>(null);
   const [fag, setFag] = useState<FagIAr[]>([]);
+  // Høyreklikk på et fag i sidemenyen (33.8).
+  const [fagMeny, setFagMeny] = useState<{
+    id: string;
+    x: number;
+    y: number;
+  } | null>(null);
   // Lytteren for ⌘1–9 står fast; den leser fagene herfra.
   const fagRef = useRef<FagIAr[]>([]);
   fagRef.current = fag;
@@ -572,6 +589,69 @@ export default function App() {
     >
       <ArkKobling til={ark} />
       <div className="app-skall relative isolate flex h-full overflow-clip bg-bord text-blekk">
+        {fagMeny &&
+          (() => {
+            const f = fag.find((x) => x.id === fagMeny.id);
+            if (!f) return null;
+            const til = (gjor: () => void) => () => {
+              ark.current?.lukkAlle();
+              gjor();
+            };
+            return (
+              <Kontekstmeny
+                x={fagMeny.x}
+                y={fagMeny.y}
+                tittel={f.kode}
+                onLukk={() => setFagMeny(null)}
+              >
+                <Menyvalg onKlikk={til(() => velgFag(f.id))}>Ny økt</Menyvalg>
+                <Menyvalg onKlikk={til(() => ga("vurderinger"))}>
+                  Ny vurdering
+                </Menyvalg>
+                <Menyskille />
+                <Menyvalg
+                  onKlikk={() => ark.current?.apneFagInnstillinger(f.id)}
+                >
+                  Innstillinger for faget
+                </Menyvalg>
+                <Menyvalg
+                  undermeny={Object.entries(FAGFARGER).map(([navn, f6]) => (
+                    <Menyvalg
+                      key={navn}
+                      farge={f6[0]}
+                      onKlikk={async () => {
+                        await endreFag(f.fagId, { farge: f6[0] });
+                        await last();
+                      }}
+                    >
+                      {navn}
+                    </Menyvalg>
+                  ))}
+                >
+                  Farge
+                </Menyvalg>
+                <Menyskille />
+                <Menyvalg
+                  farlig
+                  onKlikk={async () => {
+                    await endreFagIAr(f.id, { arkivert: idag() });
+                    await last();
+                    const angring = {
+                      tekst: `${f.kode} er arkivert`,
+                      angre: async () => {
+                        await endreFagIAr(f.id, { arkivert: null });
+                        await last();
+                      },
+                    };
+                    leggTilAngring(angring);
+                    visToast(angring.tekst, { angring });
+                  }}
+                >
+                  Arkiver faget
+                </Menyvalg>
+              </Kontekstmeny>
+            );
+          })()}
         <Toaster />
         <Tekstmeny />
         {sokApent && (
@@ -597,6 +677,7 @@ export default function App() {
             ark.current?.lukkAlle();
             velgFag(id);
           }}
+          onFagMeny={(id, x, y) => setFagMeny({ id, x, y })}
           onGa={(p) => {
             ark.current?.lukkAlle();
             ga(p);

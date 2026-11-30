@@ -62,6 +62,7 @@ export function Sidemeny({
   valgtFag,
   onGa,
   onVelgFag,
+  onFagMeny,
   klassekart,
   apentKart,
   onApneKart,
@@ -79,6 +80,8 @@ export function Sidemeny({
   onGa: (p: Menypunkt) => void;
   /** et fag i undermenyen under Økter; "" = Alle fag */
   onVelgFag: (id: string) => void;
+  /** høyreklikk på et fag (33.8) */
+  onFagMeny?: (skolearFagId: string, x: number, y: number) => void;
   /** kartene i skoleåret, under Klassekart */
   klassekart: Kart[];
   /** kartet som er åpent; undefined = ikke i Klassekart */
@@ -157,6 +160,14 @@ export function Sidemeny({
             tast={i < 9 ? visTast(`⌘${i + 1}`) : undefined}
             tittel={`${f.kode} · ${f.navn}`}
             onKlikk={() => onVelgFag(f.id)}
+            onMeny={
+              onFagMeny
+                ? (e) => {
+                    e.preventDefault();
+                    onFagMeny(f.id, e.clientX, e.clientY);
+                  }
+                : undefined
+            }
           >
             {f.kode}
           </Underpunkt>
@@ -364,6 +375,7 @@ function Underpunkt({
   tast,
   tittel,
   onKlikk,
+  onMeny,
   children,
 }: {
   aktiv?: boolean;
@@ -373,12 +385,15 @@ function Underpunkt({
   tast?: string;
   tittel?: string;
   onKlikk: () => void;
+  /** høyreklikk */
+  onMeny?: (e: React.MouseEvent) => void;
   children: ReactNode;
 }) {
   return (
     <li className="relative ml-[22px] before:absolute before:-bottom-px before:-left-[11px] before:-top-px before:w-[1.5px] before:rounded-[1px] before:bg-[color-mix(in_srgb,var(--color-blekk)_16%,transparent)]">
       <button
         onClick={onKlikk}
+        onContextMenu={onMeny}
         title={tittel}
         aria-current={aktiv ? "true" : undefined}
         data-hover

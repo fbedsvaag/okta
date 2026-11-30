@@ -1127,7 +1127,7 @@ Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra 
 - [ ] **33.5 Økt i Økter-lista:** Åpne · Planlegg · Bytt med neste økt ⌥↓ · Flytt innholdet til › (neste økt, neste uke, dato) · Dupliser ⌘D · Avlys økta (datoen står, innholdet skyves) · Kopier «Til elevene» · Slett innholdet.
 - [ ] **33.6 Vurdering:** Før karakterer · Endre frist · Dupliser til et annet fag › · Kopier til Teams · Eksporter tidsplan · Arkiver · Slett.
 - [ ] **33.7 Plass i klassekartet:** Bytt plass med … · Lås plassen (stokk hopper over) · Gjør plassen tom · Farge på gruppa › · Skal sitte med … (§26) · Åpne elevkort.
-- [ ] **33.8 Fag i sidemenyen:** Ny økt · Ny vurdering · Innstillinger for faget (§29.2) · Farge › · Skjul fra sidemenyen · Arkiver faget.
+- [x] **33.8 Fag i sidemenyen:** Ny økt · Ny vurdering · Innstillinger for faget (§29.2) · Farge › · Skjul fra sidemenyen · Arkiver faget. Bygget 30.11, uten «Skjul fra sidemenyen»: det finnes ikke noe skjult fag i dag, og arkivering gjør det samme. Arkiver har Angre. «Ny økt» åpner Økter for faget, «Ny vurdering» Vurderinger, som i ⌘K.
 - [ ] **33.9 Markert tekst i notat** (§29.1): Klipp ut / Kopier / Lim inn / Lim inn som ren tekst · Gjør til › (overskrift, punktliste, sjekkliste, sitat) · Gjør til gjøremål på I dag · Nevn en elev @.
 - [ ] **33.10 Flere valgt** (⇧/⌘-klikk): overskrift «3 elever», bare handlinger som gir mening for alle. Tomt område gir «Ny …» for siden du står på.
 
