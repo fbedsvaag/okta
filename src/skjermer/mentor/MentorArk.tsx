@@ -14,6 +14,8 @@ import {
   hentMal,
   hentMentorelever,
   hentRunder,
+  opprettRunde,
+  rundenavn,
   hentSamtalensNotat,
   leggTilMal,
   settForesatt,
@@ -55,8 +57,10 @@ import { Ferdigkort, ferdiglinje } from "../tidsplan/Ferdigkort";
 import { Elevsok } from "../Elevsok";
 import { hentAlleElever } from "../../data/elever";
 import { somMarkdown, somTeamsHtml } from "../../data/samtale";
+import { useArk } from "../../ui/Arkstabel";
+import { Notater } from "./Notater";
 
-type Modus = "plan" | "gj" | "sum";
+type Modus = "plan" | "gj" | "not" | "sum";
 
 type Mentorelev = { elevId: string; fornavn: string; etternavn: string };
 
@@ -82,6 +86,9 @@ export function MentorArk({
   onApneElev: (elevId: string) => void;
 }) {
   const [runde, setRunde] = useState<Samtalerunde | null>(null);
+  // Alle rundene i året, til Notater (§37).
+  const [runder, setRunder] = useState<Samtalerunde[]>([]);
+  const ark = useArk();
   const [dager, setDager] = useState<Samtaledag[]>([]);
   const [elever, setElever] = useState<Mentorelev[]>([]);
   const [plan, setPlan] = useState<Lesttidsplan | null>(null);
@@ -114,6 +121,7 @@ export function MentorArk({
       .sort(dagrekkefolge);
     const p = await lesTidsplan(d, e);
     setRunde(r.find((x) => x.id === rundeId) ?? null);
+    setRunder(r);
     setDager(d);
     setElever(e);
     setPlan(p);
@@ -249,6 +257,7 @@ export function MentorArk({
             valg={[
               { id: "plan", navn: "Planlegg" },
               { id: "gj", navn: "Gjennomfør" },
+              { id: "not", navn: "Notater" },
               { id: "sum", navn: "Oppsummering" },
             ]}
           />
@@ -274,7 +283,26 @@ export function MentorArk({
         />
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)] gap-[26px] px-6">
+      {modus === "not" && (
+        <Notater
+          skolearId={skolearId}
+          runder={runder}
+          rundeId={rundeId}
+          elever={elever}
+          onApneElev={onApneElev}
+          onNyRunde={() =>
+            void opprettRunde(
+              skolearId,
+              rundenavn(iDag(), MENTORORD.samtaler),
+            ).then((id) => ark.apneRunde(id))
+          }
+        />
+      )}
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)] gap-[26px] px-6 ${
+          modus === "not" ? "hidden" : ""
+        }`}
+      >
         <div className="min-h-0 overflow-auto pb-5">
           <Tidsplanliste
             utlagt={utlagt}

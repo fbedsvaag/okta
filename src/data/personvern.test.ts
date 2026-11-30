@@ -107,6 +107,16 @@ describe("mentorsamtalene går aldri ut", () => {
   });
 });
 
+describe("Notater-fanen i mentorsamtalene (§37)", () => {
+  it("leser notatet og målet, men bare mentorsamtalene", async () => {
+    const { hentMentornotater } = await import("./mentornotater");
+    const d = await hentMentornotater(skolear.id);
+    expect(d.samtaler).toHaveLength(1);
+    expect(d.samtaler[0]).toMatchObject({ notat: NOTAT, motte: true });
+    expect(d.mal.map((m) => m.tekst)).toContain(MAL);
+  });
+});
+
 describe("utgangene leser ikke de private tabellene", () => {
   const rot = join(import.meta.dirname, "..");
   const les = (fil: string) => readFileSync(join(rot, fil), "utf8");
@@ -121,7 +131,7 @@ describe("utgangene leser ikke de private tabellene", () => {
     "skjermer/foring/ForingArk.tsx",
   ];
   const privat =
-    /\b(samtalemal|elevonske|neste_sammen|samtalerunde|hentOnsker|hentAvtaler|hentMal|hentKlassen|hentSamtalensNotat|guide_stilt|med_foresatt)\b/;
+    /\b(samtalemal|elevonske|neste_sammen|samtalerunde|hentOnsker|hentAvtaler|hentMal|hentKlassen|hentSamtalensNotat|guide_stilt|med_foresatt|mentornotater|hentMentornotater)\b/;
 
   for (const fil of utganger)
     it(`${fil} rører ikke ønsker, mål, relasjoner eller samtalenotater`, () => {
