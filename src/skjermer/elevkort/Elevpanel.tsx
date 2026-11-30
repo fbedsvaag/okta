@@ -8,8 +8,14 @@ import {
   type HeatmapRute,
 } from "../../data/elevportal";
 import { innsatsPerManed, sist, telling } from "../../data/elevpanel";
+import {
+  flettTidslinje,
+  hentElevnotater,
+  hentOktnotater,
+  type Tidslinjepunkt,
+} from "../../data/elevnotat";
 import { Skarprikk } from "../../ui/Skarprikk";
-import { lyttElever } from "../../data/endringer";
+import { lytt, lyttElever } from "../../data/endringer";
 import { Knapp } from "../../ui/felles";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { hovedtast, tast as visTast } from "../../ui/taster";
@@ -71,6 +77,7 @@ export function Elevpanel({
   const [elev, setElev] = useState<ElevGrunnlag | null>(null);
   const [ar, setAr] = useState<ElevAr | null>(null);
   const [ruter, setRuter] = useState<HeatmapRute[]>([]);
+  const [notater, setNotater] = useState<Tidslinjepunkt[]>([]);
   const vakt = useSisteSvar();
   useEffect(() => {
     const les = () => {
@@ -79,15 +86,27 @@ export function Elevpanel({
         hentElevGrunnlag(elevId),
         hentElevAr(elevId),
         hentHeatmap(elevId, skolearId),
-      ]).then(([g, a, h]) => {
+        hentElevnotater(elevId),
+        hentOktnotater(elevId),
+      ]).then(([g, a, h, n, o]) => {
         if (!gjeldende()) return;
+        // De siste først, uansett om det er møtelogg eller økt (40.7).
+        setNotater(
+          flettTidslinje(n, o).sort((x, y) => y.dato.localeCompare(x.dato)),
+        );
         setElev(g);
         setAr(a.find((x) => x.skolearId === skolearId) ?? null);
         setRuter(h.find((r) => r.skolearFagId === skolearFagId)?.ruter ?? []);
       });
     };
     les();
-    return lyttElever(les);
+    // Notatet fra økta og skåringene skal stå her så snart de er lagret.
+    const a = lyttElever(les);
+    const b = lytt(les);
+    return () => {
+      a();
+      b();
+    };
   }, [elevId, skolearId, skolearFagId]);
   const forrige = sist(ruter, oktDato);
   const idag = oktDato > iDag() ? oktDato : iDag();
@@ -247,6 +266,34 @@ export function Elevpanel({
           </div>
         )}
       </Seksjon>
+
+      {/* Notater (40.6): 14 px, dato i margen, hvor det kom fra under. */}
+      <Seksjon tittel="Notater">
+        {notater.length === 0 ? (
+          <p className="text-blekk-svak">Ingen notater ennå.</p>
+        ) : (
+          notater.slice(0, 3).map((p, i) => (
+            <div
+              key={`${p.slag}-${p.notat.id}`}
+              className={`grid grid-cols-[56px_minmax(0,1fr)] gap-3 py-[7px] leading-5 ${
+                i > 0 ? "border-t border-linje-svak" : ""
+              }`}
+            >
+              <span className="tabular-nums text-blekk-svak">
+                {kortDato(p.dato)}
+              </span>
+              <span className="min-w-0">
+                <span className="line-clamp-3">
+                  {forsteLinjer(p.notat.tekst)}
+                </span>
+                <small className="block text-[12.5px] text-blekk-svak">
+                  {kilde(p)}
+                </small>
+              </span>
+            </div>
+          ))
+        )}
+      </Seksjon>
     </aside>
   );
 }
@@ -274,6 +321,28 @@ function Seksjon({
       {children}
     </section>
   );
+}
+
+/** «2.10» */
+function kortDato(dato: string): string {
+  const [, m, d] = dato.split("-").map(Number);
+  return `${d}.${m}`;
+}
+
+/** Notatet som én tekst, uten listetegn og overskriftstegn. */
+function forsteLinjer(tekst: string): string {
+  return tekst
+    .split("\n")
+    .map((l) => l.replace(/^\s*([-*+]|#+|\d+\.)\s+(\[[ xX]\]\s+)?/, "").trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Hvor notatet kom fra: økta, en samtale, eller møteloggen. */
+function kilde(p: Tidslinjepunkt): string {
+  if (p.slag === "okt") return `Økt: ${p.notat.tema || p.notat.fagKode}`;
+  if (p.notat.samtaleId) return "Samtale";
+  return p.notat.fagKode ? `Notat, ${p.notat.fagKode}` : "Notat";
 }
 
 function iDag(): string {
