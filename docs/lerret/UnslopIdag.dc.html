@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>I dag, uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.dag{flex:1;min-height:0;overflow:auto;padding:24px 32px 32px}
+.na{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;padding:16px 20px 64px;border-radius:8px;background:var(--blekk-svak);max-width:1100px}
+.na .tt{font-size:18px;font-weight:500;line-height:24px;display:flex;align-items:baseline;gap:8px}
+.na .mt{color:var(--t2);margin-top:2px}
+.na .sist{margin-top:12px;max-width:640px;line-height:21px}
+.na .sist b{display:block;font-weight:500;color:var(--t2);font-size:13px}
+.na .hand{position:absolute;left:20px;bottom:16px;display:flex;align-items:center;gap:12px}
+.na .neste{text-align:right;color:var(--t2);font-size:13.5px;line-height:20px}
+.na .neste b{display:block;color:var(--t1);font-weight:500}
+.ukehode{display:flex;align-items:baseline;gap:12px;margin:32px 0 10px;max-width:1100px}
+.uke{position:relative;display:grid;grid-template-columns:36px repeat(5,minmax(0,1fr));max-width:1100px}
+.dh{height:26px;font-size:13px;color:var(--t2);padding-left:6px;display:flex;align-items:center;gap:6px}
+.dh.i{color:var(--t1);font-weight:600}
+.dh.i span{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:5px;background:var(--blekk);color:#fff;font-size:12.5px}
+.marg{position:relative;height:278px}
+.marg .num{position:absolute;left:0;font-size:12px;color:var(--t3);transform:translateY(-8px)}
+.kolonne{position:relative;height:278px;border-left:1px solid var(--linje)}
+.kolonne.i{background:var(--papir)}
+.time{position:absolute;left:36px;right:0;height:1px;background:var(--linje)}
+.mb{position:absolute;left:4px;right:4px;border-radius:5px;padding:4px 8px;background:var(--hevet);overflow:hidden;font-size:12.5px;line-height:16px;cursor:pointer}
+.mb:hover{filter:brightness(.97)}.mb.na2{box-shadow:inset 0 0 0 1.5px var(--blekk)}
+.mb .k b{color:var(--fag)}
+.mb .k{display:flex;gap:6px;align-items:baseline;color:var(--t2)}.mb .k b{font-weight:500;color:var(--t1)}
+.mb .tt2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb .rom{color:var(--t3)}
+.nalinje{position:absolute;left:36px;right:0;height:0;border-top:1.5px solid var(--blekk);z-index:2;pointer-events:none}
+.natid{position:absolute;left:0;z-index:3;font-size:11.5px;font-weight:500;color:var(--blekk);background:var(--flate);transform:translateY(-8px)}
+.lister{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:36px;max-width:1100px}
+.rad{display:flex;align-items:baseline;gap:12px;padding:6px 0;font-size:14px}
+.rad .hvem{flex:1;min-width:0}.rad .hvem small{display:block;color:var(--t2);font-size:13px}
+.rad .num{color:var(--t3);flex:none}
+.boks{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2);flex:none;align-self:center;cursor:pointer}
+.boks.ok{background:var(--blekk);box-shadow:none}
+.rad.ferdig .hvem{color:var(--t3);text-decoration:line-through}
+</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv on">I dag</div><div class="nv">Økter</div><div class="nv">Elever</div><div class="nv">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp"><span class="tittel">Mandag 5. oktober</span><span class="num t3">uke 41</span><span style="flex:1"></span>
+<div class="faner"><button class="{{f0}}" data-t="Enkel" onClick="{{v0}}"><span>Enkel</span></button><button class="{{f1}}" data-t="Full" onClick="{{v1}}"><span>Full</span></button></div></div>
+<div class="dag"><div class="na"><div><div class="tt"><span class="fk" style="background:#9b6a3c"></span>Markedsføringsmiksen: pris</div><div class="mt">MFL2 i rom 214, <span class="num">08:30–11:30</span></div><div class="sist"><b>Fra forrige økt</b>Halve klassen ble ikke ferdig med SWOT. Start med ti minutters oppsummering før pris.</div></div><div class="neste">Neste i dag<b>12:30 Narrative perspective</b>ENG1, rom 108</div><div class="hand"><button class="knapp pri">Skår økta <kbd class="k">&#8629;</kbd></button><span class="num" style="color:var(--blekk)">50 min igjen</span></div></div>
+<div class="ukehode"><span class="lab" style="margin:0">Uka</span><span class="t3">5.–9. oktober</span><span style="flex:1"></span><button class="knapp tekst">&#8592;</button><button class="knapp tekst">Denne uka</button><button class="knapp tekst">&#8594;</button></div>
+<div class="uke"><div class="time" style="top:26px"></div><div class="time" style="top:61px"></div><div class="time" style="top:96px"></div><div class="time" style="top:130px"></div><div class="time" style="top:165px"></div><div class="time" style="top:200px"></div><div class="time" style="top:235px"></div><div class="time" style="top:270px"></div><div></div><div class="dh i">man <span>5</span></div><div class="dh">tir 6</div><div class="dh">ons 7</div><div class="dh">tor 8</div><div class="dh">fre 9</div><div class="marg"><span class="num" style="top:0px">08</span><span class="num" style="top:35px">09</span><span class="num" style="top:70px">10</span><span class="num" style="top:139px">12</span><span class="num" style="top:174px">13</span><span class="num" style="top:209px">14</span><span class="num" style="top:244px">15</span><span class="natid" style="top:93px">10:40</span></div><div class="kolonne i"><div class="mb na2" style="top:18px;height:102px;--fag:#9b6a3c;background:color-mix(in oklab,#9b6a3c 15%,#fff)"><div class="k"><b>MFL2</b><span class="num">08:30</span></div><div class="tt2">Markedsføringsmiksen: pris</div><div class="rom">rom 214</div></div><div class="mb" style="top:158px;height:50px;--fag:#4f7d5c;background:color-mix(in oklab,#4f7d5c 15%,#fff)"><div class="k"><b>ENG1</b><span class="num">12:30</span></div><div class="tt2">Narrative perspective</div><div class="rom">rom 108</div></div></div><div class="kolonne"><div class="mb" style="top:18px;height:50px;--fag:#4f7d5c;background:color-mix(in oklab,#4f7d5c 15%,#fff)"><div class="k"><b>ENG1</b><span class="num">08:30</span></div><div class="tt2">Short stories</div><div class="rom">rom 108</div></div></div><div class="kolonne"><div class="mb" style="top:36px;height:68px;--fag:#3f6f8f;background:color-mix(in oklab,#3f6f8f 15%,#fff)"><div class="k"><b>MFL1</b><span class="num">09:00</span></div><div class="tt2">Kundebehov</div><div class="rom">rom 216</div></div></div><div class="kolonne"><div class="mb" style="top:158px;height:50px;--fag:#9b6a3c;background:color-mix(in oklab,#9b6a3c 15%,#fff)"><div class="k"><b>MFL2</b><span class="num">12:30</span></div><div class="tt2">Pris: case Kiwi mot Meny</div><div class="rom">rom 214</div></div></div><div class="kolonne"><div class="mb" style="top:79px;height:50px;--fag:#4f7d5c;background:color-mix(in oklab,#4f7d5c 15%,#fff)"><div class="k"><b>ENG1</b><span class="num">10:15</span></div><div class="tt2">Essay planning</div><div class="rom">rom 108</div></div></div><div class="nalinje" style="top:119px;right:auto;width:calc((100% - 36px) / 5)"></div></div>
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}"><div class="lister">
+<div><div class="lab">Rød, borte eller ikke sett sist</div>
+<sc-for list="{{folg}}" as="r" hint-placeholder-count="4"><div class="rad"><span class="{{r.sk}}" style="align-self:center"></span><span class="hvem">{{r.n}}<small>{{r.g}}</small></span><span class="num">{{r.f}}</span></div></sc-for></div>
+<div><div class="lab">Gjøremål</div>
+<sc-for list="{{gjor}}" as="r" hint-placeholder-count="3"><div class="{{r.kl}}"><span class="{{r.bk}}" onClick="{{r.t}}"></span><span class="hvem">{{r.n}}</span><span class="num">{{r.d}}</span></div></sc-for></div>
+<div><div class="lab">Frister</div>
+<div class="rad"><span class="hvem">Muntlig: prisstrategi<small>MFL2, starter i dag</small></span><span class="num">5.10</span></div>
+<div class="rad"><span class="hvem">Kampanjeplan<small>MFL2, 4 av 26 levert</small></span><span class="num">13.11</span></div></div>
+</div></sc-if></div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+var FOLG = [['r','Kristian Haugland','Rød to økter på rad','MFL2'],['r','Vegard Solli','Rød sist','MFL2'],['tom','Ada Lie, Jonas Lie, Maja Lund','Ikke sett på tre økter','MFL2'],['b','Andreas Solheim','Borte sist, ikke meldt','MFL2']];
+var GJ = [['Snakke med Kristian om fraværet','i dag'],['Rette SWOT-innleveringer','8.10'],['Bestille rom til muntlig presentasjon','9.10']];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { full: true, ok: {} }; }
+  renderVals() { var self = this, st = this.state;
+    return { f0: 'fane' + (st.full ? '' : ' on'), f1: 'fane' + (st.full ? ' on' : ''), v0: function () { self.setState({ full: false }); }, v1: function () { self.setState({ full: true }); }, full: st.full,
+      folg: FOLG.map(function (r) { return { sk: 'sk ' + r[0], n: r[1], g: r[2], f: r[3] }; }),
+      gjor: GJ.map(function (r, i) { var ok = !!st.ok[i]; return { n: r[0], d: r[1], kl: 'rad' + (ok ? ' ferdig' : ''), bk: 'boks' + (ok ? ' ok' : ''), t: function () { var o = Object.assign({}, st.ok); o[i] = !o[i]; self.setState({ ok: o }); } }; }) }; } }
+</script></body></html>

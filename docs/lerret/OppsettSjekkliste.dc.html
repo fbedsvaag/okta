@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Oppsett som sjekkliste</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#d4cee2}
+:root{--pal:#4a3d7d;--blekk:#241f33;--dus:#5d5672;--linje:#e3ddf0;--svak:#f4f2f9}
+.os{height:1180px;box-sizing:border-box;overflow:auto;background:linear-gradient(160deg,#e9e5f3,#dde9e7);font-family:'Geist',-apple-system,sans-serif;color:var(--blekk);font-size:15px}
+.topp{position:relative;display:flex;align-items:center;gap:10px;padding:22px 34px 0}
+.senere{all:unset;cursor:pointer;margin-left:auto;height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px #d9d4e8;font-size:14px;color:var(--blekk)}
+.senere:hover{background:#fff}
+.frem{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+.fp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 6px;border-radius:999px;font-size:14px;color:var(--dus)}
+.fp:hover{background:rgba(255,255,255,.6)}
+.fp i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;box-shadow:inset 0 0 0 1.5px #b2a8d2;background:rgba(255,255,255,.6)}
+.fp.ok i{background:#3f9d49;color:#fff;box-shadow:none}
+.fp.na{background:#fff;color:var(--blekk);font-weight:600;box-shadow:0 1px 3px rgba(36,31,51,.12)}.fp.na i{background:var(--pal);color:#fff;box-shadow:none}
+.fs{width:22px;height:2px;border-radius:1px;background:#c9c2dd}.fs.ok{background:#3f9d49}
+.spalte{width:960px;margin:0 auto;padding:10px 0 60px}
+.h1{font-size:32px;font-weight:300;letter-spacing:-.015em;margin:8px 0 4px}
+.ing{font-size:15px;color:var(--dus);margin:0 0 20px}
+.steg{border-radius:20px;background:#fff;box-shadow:0 1px 3px rgba(36,31,51,.08),0 0 0 1px rgba(36,31,51,.06);margin-bottom:12px}
+.steg.apen{box-shadow:0 10px 34px rgba(36,31,51,.12),0 0 0 1.5px var(--pal)}
+.sh{display:flex;align-items:center;gap:14px;padding:16px 22px;min-height:28px}
+.nr{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px #c9c2dd;color:var(--dus)}
+.nr.na{background:var(--pal);color:#fff;box-shadow:none}
+.nr.ok{background:#3f9d49;color:#fff;box-shadow:none}
+.st{font-size:17px;font-weight:600}
+.ss{font-size:14px;color:var(--dus)}
+.sk{padding:0 22px 22px 66px}
+.hjelp{font-size:14.5px;color:var(--dus);line-height:1.5;margin:-4px 0 16px}
+.kn{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:12px;font-size:15.5px;font-weight:500;white-space:nowrap;transition:background 160ms}
+.kn.pri{background:var(--pal);color:#fff}.kn.pri:hover{background:#3d3269}
+.kn.sek{box-shadow:inset 0 0 0 1.5px #c9c2dd;color:var(--blekk);background:#fff}.kn.sek:hover{background:var(--svak)}
+.kn.tekst{color:var(--dus);padding:0 12px}.kn.tekst:hover{color:var(--blekk);text-decoration:underline;text-underline-offset:3px}
+.kn.liten{height:36px;padding:0 14px;font-size:14px;border-radius:10px}
+.kn.fare{color:#a8362b;box-shadow:inset 0 0 0 1.5px #e7c4bf;background:#fff}.kn.fare:hover{background:#fbefed}
+.sok{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #b2a8d2}
+.sok:focus-within{box-shadow:inset 0 0 0 2px var(--pal)}
+.sok input{all:unset;flex:1;font-size:16px}.sok input::placeholder{color:#8a83a0}
+.res{margin-top:6px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--linje);overflow:hidden}
+.rr{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 8px 6px 16px;border-top:1px solid #f1eff6}
+.rr:first-child{border-top:none}
+.rr b{font-weight:500;font-size:15px}.rr small{display:block;font-size:13px;color:var(--dus);margin-top:1px}
+.fk{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
+.lagt{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#2f7a38;font-weight:500;padding:0 10px}
+.dele{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:13px;font-weight:600;color:var(--dus)}
+.dele:after{content:"";flex:1;height:1px;background:var(--linje)}
+.fag{border-radius:16px;background:#faf9fc;box-shadow:inset 0 0 0 1px var(--linje);padding:14px 16px;margin-bottom:10px;animation:inn 260ms cubic-bezier(.22,1,.36,1)}
+@keyframes inn{from{opacity:0;transform:translateY(6px)}}
+.fh{display:flex;align-items:center;gap:10px}
+.fh b{font-size:16px;font-weight:600}.fh span.n{font-size:14px;color:var(--dus)}
+.kl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kl .lab,.modus .lab{font-size:14px;color:var(--dus);width:104px;flex:none}
+.modus{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mv{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9c2dd}
+.mv i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #b2a8d2;flex:none}
+.mv b{display:block;font-size:14.5px;font-weight:500}.mv small{display:block;font-size:13px;color:var(--dus)}
+.mv.on{box-shadow:inset 0 0 0 2px var(--pal)}.mv.on i{box-shadow:inset 0 0 0 5.5px var(--pal)}.mv.on b{font-weight:600}
+.brikke{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 6px 0 14px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pal);font-size:14.5px;font-weight:500}
+.brikke button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--dus);font-size:15px}.brikke button:hover{background:#fbefed;color:#a8362b}
+.velgkl{all:unset;cursor:pointer;height:36px;padding:0 14px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9c2dd;font-size:14.5px}.velgkl:hover{box-shadow:inset 0 0 0 1.5px var(--pal)}
+.mangler{font-size:14px;color:#8a5a00;background:#fdf4dc;border-radius:10px;padding:8px 12px;margin-top:10px}
+.sporsmal{margin-top:12px;padding:14px 16px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #b2a8d2}
+.sporsmal p{margin:0 0 4px;font-size:15px;font-weight:600}.sporsmal small{display:block;font-size:14px;color:var(--dus);line-height:1.45;margin-bottom:12px}
+.valgt{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14.5px;color:var(--blekk)}
+.hr{display:flex;align-items:center;gap:10px;min-height:38px;border-top:1px solid #efecf5;font-size:14.5px}.hr b{font-weight:500;width:150px;flex:none}.hr span{color:var(--dus)}
+.lab2{font-size:14px;color:var(--dus)}
+.pv{margin-top:10px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #b2a8d2;padding:12px 14px}
+.pr{display:grid;grid-template-columns:1fr 60px;gap:8px;padding:6px 0;border-top:1px solid #efecf5;font-size:14px}.pr.ut b{text-decoration:line-through;color:#8a83a0;font-weight:400}
+.pr b{font-weight:500}.pr small{grid-column:1/-1;font-size:13px;color:#8a5a00}
+.fot{display:flex;align-items:center;gap:10px;margin-top:20px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.klk{border-radius:16px;background:#faf9fc;box-shadow:inset 0 0 0 1px var(--linje);padding:14px 16px}
+.klk h4{margin:0;font-size:17px;font-weight:600}
+.slipp{margin-top:10px;border-radius:12px;border:1.5px dashed #b2a8d2;background:#fff;padding:16px;text-align:center;font-size:14px;color:var(--dus);line-height:1.5}
+.navn{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.navn span{font-size:13px;padding:3px 9px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--linje)}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px}
+.tr{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #f1eff6;flex-wrap:wrap}
+.tr:first-child{border-top:none}
+.dag{all:unset;cursor:pointer;width:44px;height:40px;border-radius:10px;text-align:center;font-size:14.5px;box-shadow:inset 0 0 0 1.5px #c9c2dd;background:#fff}
+.dag.on{background:var(--blekk);color:#fff;box-shadow:none;font-weight:500}
+.tid{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9c2dd;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tp .tr{align-items:flex-start;flex-wrap:nowrap;gap:6px}.tp .tr>.fk{margin:14px 4px 0 0}
+.dk{display:flex;flex-direction:column;align-items:center;gap:4px;width:56px;flex:none;min-height:66px}.dk .dag{width:100%}
+.tidl{all:unset;cursor:pointer;font-size:13px;font-variant-numeric:tabular-nums;color:var(--blekk);padding:2px 4px;border-radius:6px;white-space:nowrap}.tidl:hover{background:var(--svak)}
+.tider{width:100%;display:flex;gap:8px;flex-wrap:wrap;padding-left:22px}.tid b{font-weight:600;margin-right:2px}
+.fv{border-radius:16px;background:#faf9fc;box-shadow:inset 0 0 0 1px var(--linje);padding:14px 16px;align-self:start}
+.ug{display:grid;grid-template-columns:42px repeat(5,1fr);gap:4px;align-items:stretch}
+.ugh{font-size:12.5px;font-weight:600;color:var(--dus);text-align:center}.ugt{font-size:12px;color:var(--dus);font-variant-numeric:tabular-nums;align-self:center}
+.ugc{min-height:34px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 1px #e9e5f1;display:flex;flex-direction:column;gap:2px;padding:2px}
+.ugc i{font-style:normal;flex:1;display:grid;place-items:center;border-radius:5px;color:#fff;font-size:11px;font-weight:600;line-height:1.1;text-align:center;padding:3px 1px;animation:inn 240ms cubic-bezier(.22,1,.36,1)}
+.ot{display:grid;grid-template-columns:34px 28px 46px 46px minmax(0,1fr);gap:6px;padding:6px 0;border-top:1px solid #efecf5;font-size:13.5px;font-variant-numeric:tabular-nums;align-items:center}
+.ot.oth{border-top:none;border-bottom:1.5px solid var(--blekk);font-size:12px;font-weight:600;padding-bottom:4px;margin-top:4px}
+.ot.fri{color:#8a83a0;font-style:italic}
+.fv h5{margin:0 0 2px;font-size:14px;font-weight:600}
+.uke{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:7px 0;border-top:1px solid #efecf5;font-size:13.5px}
+.uke b{font-weight:600;color:var(--pal)}
+.uke.fri{color:#8a83a0}.uke.fri b{color:#8a83a0}
+.toast{position:sticky;bottom:22px;margin:0 auto;width:max-content;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-radius:14px;background:var(--blekk);color:#fff;font-size:15px;box-shadow:0 14px 40px rgba(36,31,51,.3);animation:inn 220ms cubic-bezier(.22,1,.36,1)}
+.toast button{all:unset;cursor:pointer;height:34px;padding:0 14px;border-radius:9px;background:rgba(255,255,255,.16);font-weight:500}
+.ferdig{text-align:center;padding:50px 0}
+</style>
+</helmet>
+<div class="os">
+<div class="topp"><svg width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="40" y="40" width="944" height="944" rx="215" fill="#241F33"></rect><rect x="290" y="330" width="200" height="364" rx="44" fill="#EEEDFE"></rect><rect x="516" y="330" width="100" height="364" rx="40" fill="#C9C2DD"></rect><rect x="642" y="330" width="100" height="364" rx="40" fill="#9A90B8"></rect></svg><b style="font-size:16px">Økta</b>
+<sc-if value="{{iOppsett}}" hint-placeholder-val="{{ true }}"><div class="frem"><sc-for list="{{frem}}" as="p" hint-placeholder-count="4"><sc-if value="{{p.strek}}" hint-placeholder-val="{{ true }}"><span class="{{p.sk}}"></span></sc-if><button class="{{p.kl}}" onClick="{{p.klikk}}"><i>{{p.tegn}}</i>{{p.n}}</button></sc-for></div></sc-if>
+<sc-if value="{{iOppsett}}" hint-placeholder-val="{{ true }}"><button class="senere" onClick="{{tilApp}}">Ta meg til appen, jeg gjør dette senere</button></sc-if></div>
+<div class="spalte">
+<sc-if value="{{iApp}}" hint-placeholder-val="{{ false }}"><div class="steg ferdig"><div class="h1">{{appTittel}}</div><sc-if value="{{appSum}}" hint-placeholder-val="{{ false }}"><p class="ss" style="margin:8px 0 22px;font-size:15px">{{appSum}}</p></sc-if><div style="display:flex;gap:10px;justify-content:center"><button class="kn pri" onClick="{{apneIdag}}">{{appKnapp}}</button><button class="kn tekst" onClick="{{tilbake}}">Tilbake til oppsettet</button></div><sc-if value="{{idagApnet}}" hint-placeholder-val="{{ false }}"><p class="ss" style="margin:18px 0 0;font-size:13.5px">Her åpnes I dag, med dagens første økt øverst.</p></sc-if></div></sc-if>
+<sc-if value="{{iOppsett}}" hint-placeholder-val="{{ true }}">
+<div class="h1">La oss gjøre Økta klar</div>
+<p class="ing">{{stegTekst}} Du kan hoppe over et steg og gjøre det senere. Alt lagres med en gang.</p>
+
+<div class="{{s0.kl}}"><div class="sh"><span class="{{s0.nr}}">{{s0.tegn}}</span><span class="st">Skoleåret</span><span class="ss">{{s0.sum}}</span><span style="flex:1"></span><sc-if value="{{s0.lukket}}" hint-placeholder-val="{{ true }}"><button class="kn tekst liten" onClick="{{s0.apne}}">Endre</button></sc-if></div>
+<sc-if value="{{s0.apen}}" hint-placeholder-val="{{ false }}"><div class="sk">
+<p class="hjelp">Økta trenger å vite når skoleåret starter og slutter, og når det er ferie. Har en kollega gitt deg en oppsettfil, fylles alt ut for deg.</p>
+<div class="modus" style="margin-top:0"><button class="{{k.filKl}}" onClick="{{k.velgFil}}"><i></i><span><b>Jeg har en oppsettfil fra en kollega</b><small>Skolerute, ferier, rom og skolens fagliste fylles ut</small></span></button><button class="{{k.selvKl}}" onClick="{{k.velgSelv}}"><i></i><span><b>Jeg setter opp selv</b><small>Du skriver inn datoene. Det tar et par minutter</small></span></button></div>
+<sc-if value="{{k.filTom}}" hint-placeholder-val="{{ false }}"><div class="slipp" style="margin-top:14px">Dra fila hit. Den slutter på <b>.okta</b> og ligger ofte i Teams eller e-posten.<div style="margin-top:10px"><button class="kn pri liten" onClick="{{k.last}}">Velg oppsettfil</button></div></div></sc-if>
+<sc-if value="{{k.filOk}}" hint-placeholder-val="{{ true }}"><div class="fag" style="margin-top:14px"><div class="fh"><span class="lagt" style="padding:0">✓</span><b>skolen-oppsett 2026-27.okta</b><span class="n">fra en kollega</span><span style="flex:1"></span><button class="kn sek liten" onClick="{{k.tom}}">Bytt fil</button></div>
+<div class="dele" style="margin-top:14px">Dette ble hentet</div><sc-for list="{{k.hentet}}" as="h" hint-placeholder-count="4"><div class="hr"><span style="color:#2f7a38">✓</span><b>{{h.n}}</b><span>{{h.t}}</span></div></sc-for>
+<div class="ss" style="margin-top:10px;font-size:13.5px">Fila inneholder aldri elever eller noe om deg. Du kan rette alt etterpå i Innstillinger.</div></div></sc-if>
+<sc-if value="{{k.selv}}" hint-placeholder-val="{{ false }}"><div class="fag" style="margin-top:14px"><div class="tr" style="border:none;padding:0 0 10px"><span class="lab2">Første skoledag</span><span class="tid">man 17.8.2026 <span style="color:#8a83a0">⌄</span></span><span class="lab2" style="margin-left:18px">Siste skoledag</span><span class="tid">fre 18.6.2027 <span style="color:#8a83a0">⌄</span></span></div>
+<div class="dele" style="margin-top:6px">Ferier og fridager</div><sc-for list="{{k.ferier}}" as="h" hint-placeholder-count="4"><div class="hr"><b>{{h.n}}</b><span>{{h.t}}</span><span style="flex:1"></span><button class="kn fare liten" style="height:32px" onClick="{{h.bort}}">Fjern</button></div></sc-for>
+<div style="margin-top:10px"><button class="kn sek liten">+ Legg til ferie eller fridag</button></div>
+<div class="ss" style="margin-top:10px;font-size:13.5px">Dette er et forslag. Rett det som ikke stemmer for skolen din.</div></div></sc-if>
+<div class="fot"><button class="kn pri" onClick="{{s0.neste}}">Videre til fag og klasser</button><button class="kn tekst" onClick="{{s0.neste}}">Hopp over</button></div>
+</div></sc-if></div>
+
+<div class="{{s1.kl}}"><div class="sh"><span class="{{s1.nr}}">{{s1.tegn}}</span><span class="st">Fag og klasser</span><span class="ss">{{s1.sum}}</span><span style="flex:1"></span><sc-if value="{{s1.lukket}}" hint-placeholder-val="{{ false }}"><button class="kn tekst liten" onClick="{{s1.apne}}">Endre</button></sc-if></div>
+<sc-if value="{{s1.apen}}" hint-placeholder-val="{{ true }}"><div class="sk">
+<p class="hjelp">Søk opp et fag og trykk <b>Legg til</b>. Legg til hvert fag én gang. På kortet velger du om du har det i klasser eller grupper, og hvor mange.</p>
+<div class="sok"><svg width="18" height="18" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="#5d5672" stroke-width="1.5"></circle><path d="M10.5 10.5L14 14" stroke="#5d5672" stroke-width="1.5"></path></svg><input value="{{q}}" onInput="{{skriv}}" placeholder="Skriv navnet på et fag, f.eks. «engelsk»"><sc-if value="{{harQ}}" hint-placeholder-val="{{ true }}"><button class="kn tekst liten" onClick="{{tomQ}}">Tøm</button></sc-if></div>
+<sc-if value="{{harQ}}" hint-placeholder-val="{{ true }}"><div class="res"><sc-for list="{{treff}}" as="t" hint-placeholder-count="3"><div class="rr"><span class="fk" style="background:{{t.c}}"></span><div style="flex:1;min-width:0"><b>{{t.navn}}</b><small>{{t.info}}</small></div>
+<sc-if value="{{t.lagt}}" hint-placeholder-val="{{ false }}"><span class="lagt">✓ Lagt til</span></sc-if>
+<sc-if value="{{t.ny}}" hint-placeholder-val="{{ true }}"><button class="kn pri liten" onClick="{{t.legg}}">Legg til</button></sc-if></div></sc-for>
+<sc-if value="{{ingenTreff}}" hint-placeholder-val="{{ false }}"><div class="rr"><div style="flex:1"><b>Fant ikke «{{q}}»</b><small>Du kan lage faget selv. Navn og timetall kan endres senere.</small></div><button class="kn sek liten">Lag «{{q}}» som eget fag</button></div></sc-if></div></sc-if>
+
+<div class="dele">{{antFag}}</div>
+<sc-if value="{{ingenFag}}" hint-placeholder-val="{{ false }}"><div class="slipp">Ingen fag ennå. Søk i feltet over og trykk <b>Legg til</b>.</div></sc-if>
+<sc-for list="{{fag}}" as="f" hint-placeholder-count="2"><div class="fag"><div class="fh"><span class="fk" style="background:{{f.c}}"></span><b>{{f.navn}}</b><span class="n">{{f.info}}</span><span style="flex:1"></span><button class="kn fare liten" onClick="{{f.fjern}}">Fjern faget</button></div>
+<div class="modus"><span class="lab">Du har faget i</span><button class="{{f.mK}}" onClick="{{f.tilK}}"><i></i><span><b>Klasser</b><small>En hel klasse om gangen, f.eks. 1STA</small></span></button><button class="{{f.mG}}" onClick="{{f.tilG}}"><i></i><span><b>Grupper</b><small>Elever fra flere klasser i samme gruppe</small></span></button><span class="ss" style="font-size:13.5px">{{f.vanlig}}</span></div>
+<sc-if value="{{f.enkel}}" hint-placeholder-val="{{ false }}"><div class="kl"><span class="lab">Grupper</span><b style="font-size:14.5px;font-weight:500">Én gruppe</b><button class="kn sek liten" onClick="{{f.apne}}">Jeg har faget i flere grupper</button></div></sc-if>
+<sc-if value="{{f.fler}}" hint-placeholder-val="{{ true }}"><div class="kl"><span class="lab">{{f.lab}}</span><sc-for list="{{f.kl}}" as="k" hint-placeholder-count="2"><span class="brikke">{{k.n}}<button title="Ta bort" onClick="{{k.bort}}">×</button></span></sc-for>
+<sc-if value="{{f.lukket}}" hint-placeholder-val="{{ true }}"><button class="kn sek liten" onClick="{{f.apne}}">{{f.leggTil}}</button></sc-if>
+<sc-if value="{{f.velger}}" hint-placeholder-val="{{ false }}"><sc-for list="{{f.ledige}}" as="k" hint-placeholder-count="4"><button class="velgkl" onClick="{{k.velg}}">{{k.n}}</button></sc-for><button class="velgkl" style="color:#5d5672">Ny klasse …</button><button class="kn tekst liten" onClick="{{f.lukk}}">Ferdig</button></sc-if></div></sc-if>
+<sc-if value="{{f.ingenKl}}" hint-placeholder-val="{{ false }}"><div class="mangler">{{f.manglerT}}</div></sc-if>
+<sc-if value="{{f.forkl}}" hint-placeholder-val="{{ false }}"><div class="ss" style="margin-top:10px;font-size:14px;line-height:1.45">{{f.forkl}}</div></sc-if>
+<sc-if value="{{f.spor}}" hint-placeholder-val="{{ false }}"><div class="sporsmal"><p>Skal {{f.andre}} følge samme årsplan som {{f.forste}}?</p><small>Da planlegger du én gang, og planen legges inn for begge på deres egne dager. Du kan koble fra når som helst.</small><div style="display:flex;gap:10px"><button class="kn pri liten" onClick="{{f.ja}}">Ja, samme plan</button><button class="kn sek liten" onClick="{{f.nei}}">Nei, hver for seg</button></div></div></sc-if>
+<sc-if value="{{f.svart}}" hint-placeholder-val="{{ false }}"><div class="valgt"><span style="color:#2f7a38">✓</span>{{f.svar}}<button class="kn tekst liten" onClick="{{f.om}}">Endre</button></div></sc-if>
+</div></sc-for>
+<div class="fot"><button class="kn pri" onClick="{{s1.neste}}">Videre til klasselister</button><button class="kn tekst" onClick="{{s1.neste}}">Hopp over</button><span style="flex:1"></span><span class="ss">{{s1.fot}}</span></div>
+</div></sc-if></div>
+
+<div class="{{s2.kl}}"><div class="sh"><span class="{{s2.nr}}">{{s2.tegn}}</span><span class="st">Klasselister</span><span class="ss">{{s2.sum}}</span><span style="flex:1"></span><sc-if value="{{s2.lukket}}" hint-placeholder-val="{{ true }}"><button class="kn tekst liten" onClick="{{s2.apne}}">{{s2.knapp}}</button></sc-if></div>
+<sc-if value="{{s2.apen}}" hint-placeholder-val="{{ false }}"><div class="sk">
+<p class="hjelp">Én liste per klasse og per gruppe. Kopier navnene fra Visma, Excel eller Teams og trykk <b>Lim inn liste</b>. Har du en klasse i flere fag, limer du inn bare én gang.</p>
+<div class="kgrid"><sc-for list="{{klasser}}" as="k" hint-placeholder-count="3"><div class="klk"><div style="display:flex;align-items:baseline;gap:10px"><h4>{{k.n}}</h4><span class="ss">{{k.fag}}</span><span style="flex:1"></span><sc-if value="{{k.har}}" hint-placeholder-val="{{ false }}"><span class="lagt" style="padding:0">{{k.ant}}</span></sc-if></div>
+<sc-if value="{{k.forh}}" hint-placeholder-val="{{ false }}"><div class="pv"><div style="font-size:15px;font-weight:600">Vi fant {{k.fant}} elever</div><div class="ss" style="font-size:13.5px;margin:2px 0 6px">Se over før du legger dem inn. Her er de første:</div><sc-for list="{{k.prov}}" as="r" hint-placeholder-count="5"><div class="{{r.kl}}"><b>{{r.n}}</b><span>{{r.k}}</span><sc-if value="{{r.m}}" hint-placeholder-val="{{ false }}"><small>{{r.m}}</small></sc-if></div></sc-for><div class="ss" style="font-size:13.5px;margin-top:6px">{{k.fler}}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="kn pri liten" onClick="{{k.bekreft}}">{{k.leggInn}}</button><button class="kn tekst liten" onClick="{{k.avbryt}}">Avbryt</button></div></div></sc-if>
+<sc-if value="{{k.tom}}" hint-placeholder-val="{{ true }}"><div class="slipp">Kopier navnene, én per linje.<div style="margin-top:10px"><button class="kn pri liten" onClick="{{k.lim}}">Lim inn liste</button> <button class="kn tekst liten">Skriv inn selv</button></div></div></sc-if>
+<sc-if value="{{k.har}}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px;font-size:14.5px;line-height:1.5">{{k.navnT}}</div>
+<sc-if value="{{k.kjent}}" hint-placeholder-val="{{ false }}"><div class="ss" style="margin-top:8px;font-size:13.5px">{{k.kjent}}</div></sc-if>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="kn sek liten" onClick="{{k.lim}}">Se over lista</button><button class="kn fare liten" onClick="{{k.tomL}}">Fjern lista</button></div></sc-if></div></sc-for></div>
+<div class="fot"><button class="kn pri" onClick="{{s2.neste}}">Videre til timeplan</button><button class="kn tekst" onClick="{{s2.neste}}">Hopp over</button><span style="flex:1"></span><span class="ss">{{s2.fot}}</span></div>
+</div></sc-if></div>
+
+<div class="{{s3.kl}}"><div class="sh"><span class="{{s3.nr}}">{{s3.tegn}}</span><span class="st">Timeplan og økter</span><span class="ss">{{s3.sum}}</span><span style="flex:1"></span><sc-if value="{{s3.lukket}}" hint-placeholder-val="{{ true }}"><button class="kn tekst liten" onClick="{{s3.apne}}">{{s3.knapp}}</button></sc-if></div>
+<sc-if value="{{s3.apen}}" hint-placeholder-val="{{ false }}"><div class="sk">
+<p class="hjelp">Trykk på dagene du har faget. Klokkeslettet står under dagen, og du trykker på det for å endre. Økta lager øktene for hele året, uten ferier og fridager. Til høyre ser du uka fylle seg, og de første øktene slik de blir i årsplanen.</p>
+<div class="tp"><div><sc-for list="{{rader}}" as="r" hint-placeholder-count="3"><div class="tr"><span class="fk" style="background:{{r.c}}"></span><span style="width:136px;flex:none;padding-top:9px"><b style="font-size:15px;font-weight:600;white-space:nowrap">{{r.n}}</b><span class="ss" style="display:block;font-size:13px">{{r.lengde}} per økt</span><sc-if value="{{r.folger}}" hint-placeholder-val="{{ false }}"><span class="ss" style="display:block;font-size:13px">{{r.folger}}</span></sc-if></span><sc-for list="{{r.dager}}" as="d" hint-placeholder-count="5"><span class="dk"><button class="{{d.kl}}" onClick="{{d.t}}">{{d.n}}</button><sc-if value="{{d.on}}" hint-placeholder-val="{{ false }}"><button class="tidl" title="Endre klokkeslett">{{d.tid}} ⌄</button></sc-if></span></sc-for>
+</div></sc-for></div>
+<div class="fv"><h5>Uka di</h5><div class="ss" style="font-size:13px;margin-bottom:8px">{{fvSum}}</div>
+<div class="ug"><span></span><sc-for list="{{ugDager}}" as="d" hint-placeholder-count="5"><span class="ugh">{{d}}</span></sc-for>
+<sc-for list="{{ugRader}}" as="t" hint-placeholder-count="3"><span class="ugt">{{t.tid}}</span><sc-for list="{{t.celler}}" as="c" hint-placeholder-count="5"><span class="ugc"><sc-for list="{{c}}" as="b" hint-placeholder-count="1"><i style="background:{{b.c}}">{{b.n}}</i></sc-for></span></sc-for></sc-for></div>
+<sc-if value="{{krasj}}" hint-placeholder-val="{{ false }}"><div class="mangler">{{krasj}}</div></sc-if>
+<h5 style="margin-top:16px">De første øktene</h5>
+<sc-if value="{{ingenOkter}}" hint-placeholder-val="{{ false }}"><div class="ss" style="font-size:13.5px;margin-top:4px">Lista fylles ut når du trykker på en dag.</div></sc-if>
+<sc-if value="{{harOkter}}" hint-placeholder-val="{{ true }}"><div class="ot oth"><span>Uke</span><span>Dag</span><span>Dato</span><span>Tid</span><span>Fag</span></div>
+<sc-for list="{{okter}}" as="u" hint-placeholder-count="8"><div class="{{u.kl}}"><span>{{u.uke}}</span><span>{{u.dag}}</span><span>{{u.dato}}</span><span>{{u.tid}}</span><span class="ell"><span class="fk" style="background:{{u.c}};width:8px;height:8px;border-radius:2px;margin-right:6px"></span>{{u.fag}}</span></div></sc-for>
+<div class="ss" style="font-size:13px;margin-top:8px">{{okterFot}}</div></sc-if></div></div>
+<div class="fot"><button class="kn pri" onClick="{{ferdig}}">Lag øktene og åpne Økta</button><button class="kn tekst" onClick="{{tilApp}}">Hopp over</button></div>
+</div></sc-if></div>
+
+<sc-if value="{{harToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toast}}<button onClick="{{angre}}">Angre</button></div></sc-if>
+</sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+var BANK = [
+  ['MFL1', 'Markedsføring og ledelse 1', 'Programfag · Vg2 · 140 timer', '#2e6a8e', 'p'],
+  ['MFL2', 'Markedsføring og ledelse 2', 'Programfag · Vg3 · 140 timer', '#9a5a2c', 'p'],
+  ['ENG', 'Engelsk', 'Fellesfag · Vg1 · 140 timer', '#3d7a5a', 'f'],
+  ['SAK', 'Samfunnskunnskap', 'Fellesfag · Vg1 og Vg2 · 84 timer', '#7d6bb0', 'f'],
+  ['SOK1', 'Samfunnsøkonomi 1', 'Programfag · Vg2 · 140 timer', '#c0607a', 'p'],
+  ['SGEO', 'Samfunnsgeografi', 'Programfag · Vg2 · 140 timer', '#2f9a8a', 'p'],
+  ['NOR', 'Norsk', 'Fellesfag · Vg1 · 113 timer', '#c9922e', 'f']
+];
+var KLASSER = ['1STA', '1STB', '2STA', '2STB', '3STA', '3STB'];
+var NAVN = ['Ada', 'Aksel', 'Elias', 'Ella', 'Emil', 'Filip', 'Frida', 'Hedda'];
+var TIDER = ['08:30–10:00', '10:15–11:45', '12:30–14:00'];
+var DN = ['ma', 'ti', 'on', 'to', 'fr'];
+function erProg(f) { return f.modus ? f.modus === 'p' : bank(f.id)[4] === 'p'; }
+function bank(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i][0] === id) return BANK[i]; }
+class Component extends DCLogic {
+  constructor(p) { super(p);
+    this.state = { steg: 1, kilde: 'fil', fil: true, ferier: [['Høstferie', 'uke 41'], ['Juleferie', 'man 21.12 – fre 1.1'], ['Vinterferie', 'uke 9'], ['Påskeferie', 'man 22.3 – man 29.3']], forh: '', q: '', app: '', toast: '', forrige: null, velger: '',
+      fag: [{ id: 'MFL2', kl: ['Gruppe 1', 'Gruppe 2'], plan: '' }, { id: 'MFL1', kl: ['Gruppe 1'], plan: '' }, { id: 'ENG', kl: ['1STA'], plan: '' }],
+      lister: { '1STA': 26 }, dager: { 'MFL2·Gruppe 1': [1, 0, 0, 1, 0], 'MFL2·Gruppe 2': [0, 1, 0, 0, 1], 'ENG·1STA': [0, 1, 1, 0, 0] } }; }
+  settFag(fag, tekst) { this.setState({ forrige: this.state.fag, fag: fag, toast: tekst || '' }); }
+  renderVals() { var self = this, st = this.state, o = {};
+    o.iApp = !!st.app; o.iOppsett = !st.app;
+    o.appTittel = st.app === 'ferdig' ? 'Økta er klar!' : 'Du er inne i Økta';
+    o.appTekst = st.app === 'ferdig' ? 'La oss sette i gang.' : 'På I dag står det en rolig påminnelse: «Oppsettet er ikke ferdig: klasselister og timeplan mangler. Fortsett oppsettet». Den tar deg rett tilbake til steget som mangler.';
+    o.appKnapp = st.app === 'ferdig' ? 'Åpne' : 'Gå til I dag'; o.idagApnet = !!st.idag; o.apneIdag = function () { self.setState({ idag: true }); };
+    function opp(e) { var el = e && e.currentTarget && e.currentTarget.closest('.os'); if (el) el.scrollTop = 0; }
+    o.tilApp = function (e) { opp(e); self.setState({ app: 'senere' }); }; o.tilbake = function () { self.setState({ app: '', idag: false }); };
+    o.ferdig = function (e) { opp(e); self.setState({ app: 'ferdig' }); };
+    // steg
+    var klasser = [], grupper = []; st.fag.forEach(function (f) { var pr = erProg(f); f.kl.forEach(function (k) { if (pr) grupper.push(f.id + '·' + k); else if (klasser.indexOf(k) < 0) klasser.push(k); }); }); klasser.sort(); var antKl = klasser.length, antGr = grupper.length; klasser = klasser.concat(grupper);
+    var hva = (antKl ? antKl + (antKl === 1 ? ' klasse' : ' klasser') : '') + (antKl && antGr ? ' · ' : '') + (antGr ? antGr + (antGr === 1 ? ' gruppe' : ' grupper') : '');
+    var antL = klasser.filter(function (k) { return st.lister[k]; }).length;
+    function steg(n, sum, fot, knapp) { var ap = st.steg === n, gjort = st.steg > n;
+      return { kl: 'steg' + (ap ? ' apen' : ''), nr: 'nr' + (ap ? ' na' : gjort ? ' ok' : ''), tegn: gjort ? '✓' : n + 1, apen: ap, lukket: !ap, sum: ap ? '' : sum, fot: fot || '',
+        knapp: knapp || 'Endre', apne: function () { self.setState({ steg: n }); }, neste: function () { self.setState({ steg: n + 1, toast: '' }); } }; }
+    var uten = st.fag.filter(function (f) { return !f.kl.length; }).length;
+    o.s1 = steg(1, st.fag.length + ' fag · ' + hva, uten ? uten + ' fag mangler klasse eller gruppe' : '');
+    o.s2 = steg(2, st.steg > 2 ? antL + ' av ' + klasser.length + ' har liste' : 'Lim inn elevene i hver klasse og gruppe', antL + ' av ' + klasser.length + ' har liste', st.steg > 2 ? 'Endre' : 'Åpne');
+    o.s3 = steg(3, 'Faste dager, og øktene for hele året', '', 'Åpne');
+    o.s0 = steg(0, st.kilde === 'fil' && st.fil ? '2026/27 · skolerute og ferier hentet fra oppsettfila' : '2026/27 · 17.8 – 18.6 · ' + st.ferier.length + ' ferier');
+    o.k = { filKl: 'mv' + (st.kilde === 'fil' ? ' on' : ''), selvKl: 'mv' + (st.kilde === 'selv' ? ' on' : ''), velgFil: function () { self.setState({ kilde: 'fil' }); }, velgSelv: function () { self.setState({ kilde: 'selv' }); },
+      filTom: st.kilde === 'fil' && !st.fil, filOk: st.kilde === 'fil' && st.fil, selv: st.kilde === 'selv', last: function () { self.setState({ fil: true }); }, tom: function () { self.setState({ fil: false }); },
+      hentet: [['Skoleåret', 'man 17.8.2026 – fre 18.6.2027'], ['Ferier og fridager', '9 stk., blant annet høstferie uke 41 og vinterferie uke 9'], ['Rom', '14 rom, til klassekartene'], ['Skolens fagliste', '22 fag. Du velger dine i neste steg']].map(function (x) { return { n: x[0], t: x[1] }; }),
+      ferier: st.ferier.map(function (x, i) { return { n: x[0], t: x[1], bort: function () { self.setState({ ferier: st.ferier.filter(function (_, j) { return j !== i; }) }); } }; }) };
+    o.frem = ['Skoleåret', 'Fag og klasser', 'Klasselister', 'Timeplan'].map(function (n, i) { var gjort = i < st.steg, na = i === st.steg;
+      return { n: n, tegn: gjort ? '✓' : i + 1, kl: 'fp' + (gjort ? ' ok' : na ? ' na' : ''), strek: i > 0, sk: 'fs' + (i <= st.steg ? ' ok' : ''), klikk: function () { self.setState({ steg: i }); } }; });
+    o.stegTekst = 'Steg ' + (st.steg + 1) + ' av 4.';
+    // søk
+    o.q = st.q; o.harQ = !!st.q.trim(); o.skriv = function (e) { self.setState({ q: e.target.value }); }; o.tomQ = function () { self.setState({ q: '' }); };
+    var ord = st.q.trim().toLowerCase();
+    var tr = BANK.filter(function (b) { return ord && b[1].toLowerCase().indexOf(ord) >= 0; });
+    o.treff = tr.map(function (b) { var lagt = st.fag.some(function (f) { return f.id === b[0]; });
+      return { navn: b[1], info: b[2], c: b[3], lagt: lagt, ny: !lagt, legg: function () { self.setState({ fag: st.fag.concat([{ id: b[0], kl: b[4] === 'p' ? ['Gruppe 1'] : [], plan: '' }]), velger: b[4] === 'p' ? '' : b[0], q: '', toast: '', forrige: null }); } }; });
+    o.ingenTreff = !!ord && !tr.length;
+    // fagkort
+    o.antFag = 'Fagene dine · ' + st.fag.length; o.ingenFag = !st.fag.length;
+    o.fag = st.fag.map(function (f, i) { var b = bank(f.id);
+      function bytt(ny, tekst) { var a = st.fag.slice(); a[i] = Object.assign({}, f, ny); self.settFag(a, tekst); }
+      function byttM() { var a = st.fag.slice(); a[i] = Object.assign({}, f, { modus: prog ? 'f' : 'p', kl: prog ? [] : ['Gruppe 1'], plan: '' }); self.setState({ fag: a, velger: prog ? f.id : '', toast: '' }); }
+      var flere = f.kl.length > 1, velger = st.velger === f.id, prog = erProg(f);
+      return { navn: b[1], info: b[2], c: b[3],
+        fjern: function () { self.settFag(st.fag.filter(function (x) { return x !== f; }), b[1] + ' er fjernet'); },
+        kl: f.kl.map(function (k) { return { n: k, bort: function () { bytt({ kl: f.kl.filter(function (x) { return x !== k; }), plan: '' }, k + ' er tatt ut av ' + b[1]); } }; }),
+        lukket: !velger, velger: velger, lab: prog ? 'Grupper' : 'Klasser', leggTil: prog ? '+ Legg til gruppe' : '+ Legg til klasse',
+        mK: 'mv' + (prog ? '' : ' on'), mG: 'mv' + (prog ? ' on' : ''), vanlig: b[4] === 'p' ? 'Vanlig for programfag: grupper' : 'Vanlig for fellesfag: klasser',
+        tilK: function () { if (prog) byttM(); }, tilG: function () { if (!prog) byttM(); }, byttM0: function () { var a = st.fag.slice(); a[i] = Object.assign({}, f, { modus: prog ? 'f' : 'p', kl: prog ? [] : ['Gruppe 1'], plan: '' }); self.setState({ fag: a, velger: prog ? f.id : '', toast: '' }); },
+        enkel: prog && f.kl.length <= 1, fler: !(prog && f.kl.length <= 1),
+        forkl: prog && f.kl.length > 1 ? 'Har du faget i flere grupper, trykker du «+ Legg til gruppe». Hver gruppe får sin egen elevliste og sine egne dager. Navnet kan endres.' : '',
+        manglerT: prog ? 'Legg til minst én gruppe.' : 'Velg hvilken klasse du har faget i. Trykk «+ Legg til klasse».',
+        apne: function () { if (prog) { var n = 1; while (f.kl.indexOf('Gruppe ' + n) >= 0) n++; var a = st.fag.slice(); a[i] = Object.assign({}, f, { kl: f.kl.concat(['Gruppe ' + n]) }); self.setState({ fag: a, toast: '' }); } else self.setState({ velger: f.id }); }, lukk: function () { self.setState({ velger: '' }); },
+        ledige: KLASSER.filter(function (k) { return f.kl.indexOf(k) < 0; }).map(function (k) { return { n: k, velg: function () { var a = st.fag.slice(); a[i] = Object.assign({}, f, { kl: f.kl.concat([k]) }); self.setState({ fag: a, toast: '' }); } }; }),
+        ingenKl: !f.kl.length && !velger,
+        spor: flere && !f.plan, svart: flere && !!f.plan, forste: f.kl[0], andre: f.kl.slice(1).join(' og '),
+        svar: f.plan === 'ja' ? f.kl.slice(1).join(' og ') + ' følger årsplanen til ' + f.kl[0] : (prog ? 'Gruppene' : 'Klassene') + ' har hver sin årsplan',
+        ja: function () { var a = st.fag.slice(); a[i] = Object.assign({}, f, { plan: 'ja' }); self.setState({ fag: a }); },
+        nei: function () { var a = st.fag.slice(); a[i] = Object.assign({}, f, { plan: 'nei' }); self.setState({ fag: a }); },
+        om: function () { var a = st.fag.slice(); a[i] = Object.assign({}, f, { plan: '' }); self.setState({ fag: a }); } }; });
+    o.harToast = !!st.toast; o.toast = st.toast; o.angre = function () { if (st.forrige) self.setState({ fag: st.forrige, forrige: null, toast: '' }); };
+    // klasselister
+    o.klasser = klasser.map(function (k) { var ant = st.lister[k] || 0;
+      var gr = k.indexOf('·') > 0, fagene = gr ? [] : st.fag.filter(function (f) { return !erProg(f) && f.kl.indexOf(k) >= 0; }).map(function (f) { return bank(f.id)[1]; });
+      var nyAnt = 22 + (k.charCodeAt(1) + k.charCodeAt(k.length - 1)) % 7, forh = st.forh === k;
+      var prov = [['Ada Berg', gr ? '3STA' : k, ''], ['Aksel Hovland', gr ? '3STB' : k, ''], ['Elias Lund', gr ? '3STA' : k, 'Du har Elias fra før i et annet fag. Samme elev, legges ikke inn to ganger.'], ['Navn', 'Klasse', 'Ser ut som en overskrift. Hoppes over.'], ['Ella Rønning', gr ? '3STB' : k, '']];
+      return { forh: forh, fant: ant || nyAnt, fler: 'og ' + ((ant || nyAnt) - 4) + ' til. 1 er kjent fra før, 1 linje hoppes over.', leggInn: ant ? 'Ser bra ut' : 'Legg inn ' + nyAnt + ' elever',
+        prov: prov.map(function (r) { return { n: r[0], k: r[1], m: r[2], kl: 'pr' + (r[0] === 'Navn' ? ' ut' : '') }; }),
+        bekreft: function () { var l = Object.assign({}, st.lister); l[k] = ant || nyAnt; self.setState({ lister: l, forh: '' }); }, avbryt: function () { self.setState({ forh: '' }); },
+        n: gr ? (function () { var ff = st.fag.filter(function (x) { return x.id === k.split('·')[0]; })[0]; return ff && ff.kl.length === 1 ? bank(ff.id)[1] : k.split('·')[0] + ' · ' + k.split('·')[1]; })() : k, fag: gr ? 'gruppe med elever fra flere klasser' : fagene.join(' og '), har: !!ant && !forh, tom: !ant && !forh, ant: '✓ ' + ant + ' elever', navn: NAVN.slice(0, 6), navnT: NAVN.slice(0, 6).join(', ') + ' og ' + Math.max(0, ant - 6) + ' til',
+        kjent: fagene.length > 1 ? 'Lista gjelder begge fagene.' : '',
+        lim: function () { self.setState({ forh: k }); },
+        tomL: function () { var l = Object.assign({}, st.lister); delete l[k]; self.setState({ lister: l }); } }; });
+    // timeplan
+    var rader = []; st.fag.forEach(function (f) { f.kl.forEach(function (k, ki) { rader.push({ f: f, k: k, ki: ki }); }); });
+    o.rader = rader.map(function (r, ri) { var nk = r.f.id + '·' + r.k, d = st.dager[nk] || [0, 0, 0, 0, 0], b = bank(r.f.id);
+      return { n: (b[0].length > 4 ? b[1] : b[0]) + (erProg(r.f) && r.f.kl.length === 1 ? '' : ' · ' + r.k), c: b[3], lengde: '90 min', ingen: !d.some(function (v) { return v; }), tider: DN.map(function (n, i) { return { d: n, t: TIDER[(i + ri) % TIDER.length], on: d[i] }; }).filter(function (x) { return x.on; }),
+        folger: r.f.plan === 'ja' && r.ki > 0 ? 'Følger planen til ' + r.f.kl[0] : '',
+        dager: DN.map(function (n, i) { return { n: n, on: !!d[i], tid: TIDER[(i + ri) % TIDER.length].split('–')[0], kl: 'dag' + (d[i] ? ' on' : ''), t: function () { var ny = d.slice(); ny[i] = ny[i] ? 0 : 1; var alle = Object.assign({}, st.dager); alle[nk] = ny; self.setState({ dager: alle }); } }; }) }; });
+    var alle = []; rader.forEach(function (r, ri) { var b = bank(r.f.id), d = st.dager[r.f.id + '·' + r.k] || [];
+      var navn = (b[0].length > 4 ? b[1] : b[0]) + (erProg(r.f) && r.f.kl.length === 1 ? '' : ' · ' + r.k), kort = b[0] + (erProg(r.f) ? (r.f.kl.length === 1 ? '' : ' G' + r.k.replace('Gruppe ', '')) : ' ' + r.k);
+      d.forEach(function (v, i) { if (v) alle.push({ dag: i, slot: (i + ri) % TIDER.length, navn: navn, kort: kort, c: b[3] }); }); });
+    o.ugDager = DN; o.ugRader = TIDER.map(function (t, si) { return { tid: t.split('–')[0], celler: DN.map(function (_, di) { return alle.filter(function (x) { return x.dag === di && x.slot === si; }).map(function (x) { return { n: x.kort, c: x.c }; }); }) }; });
+    var kr = []; alle.forEach(function (x, i) { alle.forEach(function (y, j) { if (j > i && x.dag === y.dag && x.slot === y.slot) kr.push(DN[x.dag] + ' ' + TIDER[x.slot].split('–')[0] + ' (' + x.kort + ' og ' + y.kort + ')'); }); });
+    o.krasj = kr.length ? 'To økter samtidig: ' + kr.join(', ') + '. Endre klokkeslettet på en av dem.' : '';
+    var start = new Date(2026, 7, 17), okter = [];
+    [0, 1].forEach(function (u) { alle.slice().sort(function (x, y) { return x.dag - y.dag || x.slot - y.slot; }).forEach(function (x) { var dt = new Date(start.getTime() + (u * 7 + x.dag) * 864e5);
+      okter.push({ uke: 34 + u, dag: DN[x.dag], dato: dt.getDate() + '.' + (dt.getMonth() + 1) + '.', tid: TIDER[x.slot].split('–')[0], fag: x.navn, c: x.c, kl: 'ot' }); }); });
+    var vis = okter.slice(0, 8); for (var j = vis.length - 1; j > 0; j--) if (vis[j].uke === vis[j - 1].uke) vis[j] = Object.assign({}, vis[j], { uke: '' });
+    if (alle.length) vis.push({ uke: 41, dag: '', dato: '', tid: '', fag: 'Høstferie, ingen økter', c: 'transparent', kl: 'ot fri' });
+    o.okter = vis; o.harOkter = !!alle.length; o.ingenOkter = !alle.length;
+    o.okterFot = 'Slik fortsetter det til fre 18.6. Du får ' + alle.length * 38 + ' økter i alt, og kan endre hver av dem etterpå.';
+    var antEl = 0; Object.keys(st.lister).forEach(function (k) { if (klasser.indexOf(k) >= 0) antEl += st.lister[k]; });
+    o.appSum = st.app === 'ferdig' ? st.fag.length + ' fag · ' + (antEl ? antEl + ' elever' : 'ingen elever ennå') + ' · ' + alle.length * 38 + ' økter lagt ut for hele året' : '';
+    o.fvSum = alle.length ? alle.length + ' økter i uka. Rutene fylles ut mens du velger dager.' : 'Tom ennå. Trykk på en dag til venstre.';
+    return o; } }
+</script>
+</body>
+</html>

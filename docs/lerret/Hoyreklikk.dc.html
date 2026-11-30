@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Høyreklikk</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;display=swap" rel="stylesheet"><style>body{margin:0;background:#d4cee2}
+:root{--pal:#4a3d7d;--pal-lys:#e3ddf0;--pal-mid:#b2a8d2;--pal-svak:#f4f2f9;--ease-sprett:cubic-bezier(.34,1.32,.5,1)}
+.pt{position:relative;z-index:1;display:flex;align-items:center;gap:9px;height:32px;padding:0 10px;border-radius:10px;color:#2e2840;font-size:14px}
+.pt.on{font-weight:500;color:#241f33}
+.under{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:28px;margin-left:22px;padding:3px 10px;border-radius:8px;color:#2e2840;font-size:13px}
+.under.on{font-weight:500}
+.under::before{content:"";position:absolute;left:-11px;top:-1px;bottom:-1px;width:1.5px;border-radius:1px;background:rgba(36,31,51,.16)}
+.kbd{margin-left:auto;font-size:11px;color:#6b6482;letter-spacing:.04em;font-weight:400}
+.navmark{position:absolute;left:8px;right:8px;border-radius:10px;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(36,31,51,.14),inset 0 1px 0 #fff;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;border:1px solid #d9d4e8;background:#fff;color:#241f33;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--pal);border-color:var(--pal);color:#fff;font-weight:500}
+.btn.stille{border-color:transparent;background:transparent;color:#645d7a}
+.seg{position:relative;display:inline-flex;padding:2px;border-radius:999px;background:rgba(36,31,51,.06)}
+.seg button{all:unset;position:relative;z-index:1;cursor:pointer;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;color:#645d7a;transition:color 200ms}
+.seg button.on{color:#241f33;font-weight:500}
+.tommel{position:absolute;top:2px;left:2px;height:26px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(36,31,51,.16);transition:transform 340ms var(--ease-sprett),width 340ms var(--ease-sprett)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:12px;background:var(--pal-svak);font-size:12px;white-space:nowrap}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.av{border-radius:50%;overflow:hidden;flex:none;display:inline-block;background:var(--pal-lys)}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.num{font-variant-numeric:tabular-nums}
+.h{font-size:13px;font-weight:600;margin:0}
+.kort{border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #ece9f3;padding:16px 18px}
+.hm{border-radius:2px;display:inline-block}
+.g{background:#3f9d49}.y{background:#d9a92f}.r{background:#c04a3d}.o{background:#d5d8dd}
+.glide{transition:transform 260ms var(--ease-sprett),height 260ms var(--ease-sprett)}
+@media (prefers-reduced-motion: reduce){.glide,.tommel{transition:none!important}}
+.cmp{position:relative;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(36,31,51,.08),0 0 0 1px rgba(36,31,51,.06);padding:16px 18px;overflow:visible;user-select:none;cursor:default}
+.cmp:hover{z-index:5}.cmmeny.flip .cmund{left:auto;right:calc(100% + 2px)}
+.cmp .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9a90b8;margin-bottom:12px;display:flex;gap:8px}
+.cmp .lab span{text-transform:none;letter-spacing:0;color:#b8b0cc}
+.cmrad{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:9px;font-size:13.5px;border-bottom:1px solid #f6f4f9}
+.cmrad.on{background:#f4f2f9;box-shadow:inset 0 0 0 1.5px #b2a8d2}
+.cmrad small{margin-left:auto;color:#9a90b8;font-size:11px}
+.cmlys{display:flex;gap:5px}.cmlys i{width:10px;height:10px;border-radius:50%}
+.cmav{width:24px;height:24px;border-radius:50%;background:#e3ddf0}
+.cmgrep{color:#c9c2dd;font-size:11px;letter-spacing:-2px}
+.cmkort{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #ece9f3;margin-bottom:8px;font-size:13.5px}
+.cmkort span{font-size:12px;color:#9a90b8}.cmkort.on{background:#f4f2f9;box-shadow:inset 0 0 0 1.5px #b2a8d2}
+.cmkart{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:10px}
+.cmbord{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:9px}
+.cmbord span{background:#fff;border-radius:6px;padding:9px 6px;font-size:11.5px;box-shadow:inset 0 0 0 1px #ece9f3}
+.cmbord span.on{box-shadow:inset 0 0 0 1.5px #4a3d7d;background:#f4f2f9}
+.cmtavle{margin:18px auto 0;width:60%;text-align:center;font-size:10px;letter-spacing:.1em;color:#9a90b8;background:#f4f2f9;border-radius:6px;padding:3px}
+.cmside{width:220px;padding:10px;border-radius:14px;background:linear-gradient(180deg,#ece8f5,#e4eeec)}
+.cmpt{height:30px;display:flex;align-items:center;padding:0 10px;font-size:13.5px;color:#2e2840}
+.cmun{height:28px;display:flex;align-items:center;gap:8px;margin-left:18px;padding:0 10px;border-radius:8px;font-size:13px}
+.cmun.on{background:#fff;box-shadow:inset 0 0 0 1.5px #b2a8d2}
+.cmtekst{font-size:14px;line-height:1.6;color:#241f33}.cmtekst p{margin:0 0 6px}
+.cmmerk{background:#d9d2f0;border-radius:3px}
+.cmmeny{position:absolute;z-index:10;min-width:236px;padding:5px;border-radius:12px;background:rgba(252,251,254,.97);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(36,31,51,.22),0 0 0 1px rgba(36,31,51,.09);font-size:13px;animation:cminn 140ms cubic-bezier(.22,1,.36,1);transform-origin:top left}
+@keyframes cminn{from{opacity:0;transform:scale(.97)}}
+.cmi{position:relative;display:flex;align-items:center;gap:9px;height:26px;padding:0 9px;border-radius:7px;color:#241f33;white-space:nowrap}
+.cmi:hover,.cmi.akt{background:#4a3d7d;color:#fff}.cmi:hover kbd,.cmi:hover small,.cmi.akt kbd{color:rgba(255,255,255,.75)}
+.cmi kbd{margin-left:auto;padding-left:18px;font:inherit;font-size:11.5px;color:#9a90b8;letter-spacing:.03em}
+.cmi small{color:#9a90b8;font-size:11px}
+.cmi.d{color:#c04a3d}.cmi.d:hover{background:#c04a3d;color:#fff}
+.cmi .pk{width:9px;height:9px;border-radius:50%;flex:none}
+.cmi .pil{margin-left:auto;color:#9a90b8}
+.cmsep{height:1px;background:#eeebf4;margin:4px 6px}
+.cmt{padding:5px 9px 4px;font-size:11.5px;font-weight:600;color:#645d7a}
+.cmund{position:absolute;left:calc(100% + 2px);top:-5px;min-width:160px;padding:5px;border-radius:12px;background:rgba(252,251,254,.98);box-shadow:0 14px 40px rgba(36,31,51,.22),0 0 0 1px rgba(36,31,51,.09);animation:cminn 120ms cubic-bezier(.22,1,.36,1)}
+.cmund .cmi{color:#241f33}.cmund .cmi:hover{color:#fff}
+.reg{font-size:12.5px;color:#4b4560;line-height:1.5}.reg b{font-weight:600;color:#241f33}
+.reg li{margin-bottom:6px}
+</style></helmet>
+<div style="height:1180px;box-sizing:border-box;padding:30px 34px;background:linear-gradient(160deg,#e9e5f3,#dde9e7);font-family:'Geist',-apple-system,sans-serif;color:#241f33">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:16px"><div style="font-size:28px;font-weight:300;letter-spacing:-.015em">Høyreklikk</div><div style="font-size:13px;color:#645d7a">Én meny-stil i hele appen. Prøv: høyreklikk i panelene, hold over › for undermeny.</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:392px 392px auto;gap:18px"><sc-for list="{{paneler}}" as="p" hint-placeholder-count="6"><div class="cmp" onContextMenu="{{p.hk}}" onClick="{{p.klikk}}">
+<div class="lab">{{p.tittel}}<span>høyreklikk</span></div><sc-if value="{{p.belev}}" hint-placeholder-val="{{ true }}"><div class="cmrad"><span class="cmlys"><i style="background:#c04a3d44"></i><i style="background:#d9a92f44"></i><i style="background:#3f9d49"></i></span><span class="cmav"></span>Henrik Aas<small>1STB</small></div><div class="cmrad"><span class="cmlys"><i style="background:#c04a3d44"></i><i style="background:#d9a92f"></i><i style="background:#3f9d4944"></i></span><span class="cmav"></span>Ida Moe<small>1STB</small></div><div class="cmrad"><span class="cmlys"><i style="background:#c04a3d44"></i><i style="background:#d9a92f44"></i><i style="background:#3f9d49"></i></span><span class="cmav"></span>Ingeborg Eide<small>1STB</small></div><div class="cmrad on"><span class="cmlys"><i style="background:#c04a3d44"></i><i style="background:#d9a92f44"></i><i style="background:#3f9d4944"></i></span><span class="cmav"></span>Ingrid Bakken<small>1STB</small></div><div class="cmrad"><span class="cmlys"><i style="background:#c04a3d44"></i><i style="background:#d9a92f44"></i><i style="background:#3f9d4944"></i></span><span class="cmav"></span>Jakob Næss<small>1STB</small></div><div class="cmrad"><span class="cmlys"><i style="background:#c04a3d44"></i><i style="background:#d9a92f44"></i><i style="background:#3f9d4944"></i></span><span class="cmav"></span>Jonas Lie<small>1STB</small></div></sc-if><sc-if value="{{p.bokt}}" hint-placeholder-val="{{ false }}"><div class="cmrad"><span class="cmgrep">⋮⋮</span><span style="width:74px;color:#9a90b8">ma 26.10</span>Pris og prisstrategi</div><div class="cmrad on"><span class="cmgrep">⋮⋮</span><span style="width:74px;color:#9a90b8">ons 28.10</span>Byene vokser: arbeid og bolig</div><div class="cmrad"><span class="cmgrep">⋮⋮</span><span style="width:74px;color:#9a90b8">fre 30.10</span>Kildekritikk</div><div class="cmrad"><span class="cmgrep">⋮⋮</span><span style="width:74px;color:#9a90b8">ma 2.11</span>Markedsmiks</div><div class="cmrad"><span class="cmgrep">⋮⋮</span><span style="width:74px;color:#9a90b8">ons 4.11</span>Repetisjon</div></sc-if><sc-if value="{{p.bvur}}" hint-placeholder-val="{{ false }}"><div class="cmkort on"><b>Muntlig: prisstrategi</b><span>MFL2 · pågår · 12 av 24 ført</span></div><div class="cmkort"><b>Kampanjeplan</b><span>MFL2 · innlevering · frist fre 13.11</span></div><div class="cmkort"><b>Skriftlig prøve kap. 4</b><span>ENG1 · kommende</span></div></sc-if><sc-if value="{{p.bkart}}" hint-placeholder-val="{{ false }}"><div class="cmkart"><div class="cmbord" style="background:#3f9d4922"><span class="">Alex T.</span><span class="">Ella F.</span></div><div class="cmbord" style="background:#3f9d4922"><span class="">Elias B.</span><span class="on">Emil S.</span></div><div class="cmbord" style="background:#2e6a8e22"><span class="">Henrik A.</span><span class="">Ida M.</span></div><div class="cmbord" style="background:#2e6a8e22"><span class="">Ingeborg E.</span><span class="">Ingrid B.</span></div><div class="cmbord" style="background:#7d6bb022"><span class="">Kim S.</span><span class="">Lukas B.</span></div><div class="cmbord" style="background:#7d6bb022"><span class="">Maja L.</span><span class="">Mats H.</span></div></div><div class="cmtavle">TAVLE</div></sc-if><sc-if value="{{p.bfag}}" hint-placeholder-val="{{ false }}"><div class="cmside"><div class="cmpt">I dag</div><div class="cmpt">Økter</div><div class="cmun"><span class="fk" style="background:#2e6a8e"></span>MFL1</div><div class="cmun on"><span class="fk" style="background:#9a5a2c"></span>MFL2</div><div class="cmun"><span class="fk" style="background:#3d7a5a"></span>ENG1</div><div class="cmpt">Elever</div><div class="cmpt">Vurderinger og samtaler</div></div></sc-if><sc-if value="{{p.btekst}}" hint-placeholder-val="{{ false }}"><div class="cmtekst"><p>Halve klassen ble ikke ferdig med kildene.</p><p><span class="cmmerk">Start med kildene på fredag</span>, og la Filip og Nora jobbe sammen.</p><p style="color:#b8b0cc">Skriv / for meny</p></div></sc-if>
+<sc-if value="{{p.apen}}" hint-placeholder-val="{{ true }}"><div class="{{p.mk}}" style="{{p.stil}}" onClick="{{p.stopp}}" onContextMenu="{{p.stopp}}">
+<sc-for list="{{p.meny}}" as="m" hint-placeholder-count="10">
+<sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div class="cmsep"></div></sc-if>
+<sc-if value="{{m.topp}}" hint-placeholder-val="{{ false }}"><div class="cmt">{{m.n}}</div></sc-if>
+<sc-if value="{{m.vanlig}}" hint-placeholder-val="{{ true }}"><div class="{{m.kl}}" onPointerEnter="{{m.inn}}" onClick="{{m.velg}}">
+<sc-if value="{{m.lys}}" hint-placeholder-val="{{ false }}"><span class="pk" style="background:{{m.farge}}"></span></sc-if>
+<span>{{m.n}}</span><sc-if value="{{m.hint}}" hint-placeholder-val="{{ false }}"><small>{{m.hint}}</small></sc-if>
+<sc-if value="{{m.erSub}}" hint-placeholder-val="{{ false }}"><span class="pil">›</span></sc-if><kbd>{{m.k}}</kbd>
+<sc-if value="{{m.subApen}}" hint-placeholder-val="{{ false }}"><div class="cmund"><sc-for list="{{m.under}}" as="u" hint-placeholder-count="4"><div class="cmi" onClick="{{u.velg}}"><sc-if value="{{u.harC}}" hint-placeholder-val="{{ true }}"><span class="pk" style="background:{{u.c}}"></span></sc-if>{{u.n}}</div></sc-for></div></sc-if>
+</div></sc-if>
+</sc-for></div></sc-if>
+</div></sc-for><div class="cmp" style="grid-column:span 3;padding:18px 24px;user-select:text"><div class="lab">Regler for høyreklikk</div>
+<ol class="reg" style="columns:2;column-gap:40px;margin:0;padding-left:18px">
+<li><b>Overalt der det finnes en ting:</b> elev, økt, vurdering, plass, gruppe, fag, aktivitet i planen, tekst. Tomt område gir «Ny …» for siden du står på.</li>
+<li><b>Samme handlinger som ⋯-knappen</b> og ⌘K. Høyreklikk er aldri eneste vei. ctrl-klikk og tofingertrykk på styreflaten gir det samme.</li>
+<li><b>Hurtigtasten står til høyre</b> på hver linje, så menyen lærer bort tastene.</li>
+<li><b>Øverst det du gjør oftest</b>, farlige valg nederst i rødt. Ingen bekreftelsesboks: slett gir en «Angre»-melding nederst i 8 sekunder.</li>
+<li><b>Bli der du er (§29):</b> «Åpne elevkort» legger kortet over. Menyen bytter aldri side.</li>
+<li><b>Flere valgt</b> (⇧/⌘-klikk): overskriften blir «3 elever», og bare handlinger som gir mening for alle vises (f.eks. Grønn, Borte, Lag gruppe).</li>
+<li><b>Åpnes ved pekeren</b>, snus ved kanten, lukkes med esc eller klikk utenfor. ↑↓ ↵ og → for undermeny. 140 ms inn, ingen sprett.</li>
+<li><b>Egen meny i appen</b>, ikke systemets: den kan vise lys-prikker, fargeprøver og hint. Nettleserens egen meny (Inspiser, Last inn på nytt) skal aldri vises i release.</li>
+</ol><div class="tips" style="margin-top:8px;font-size:12px;color:#9a90b8">{{sist}}</div></div></div></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>var P = [{"id": "elev", "tittel": "Elev i øktkortet", "mx": 150, "my": 118, "meny": [["Ingrid Bakken", "", "t"], ["Rød", "1", "l", "#c04a3d"], ["Gul", "2", "l", "#d9a92f"], ["Grønn", "3", "l", "#3f9d49"], ["Borte", "0", "l", "#3a344d"], ["-"], ["Notat …", "N", ""], ["Åpne elevkort", "↵", ""], ["Legg i Følg opp", "F", ""]]}, {"id": "okt", "tittel": "Økt i Økter-lista", "mx": 170, "my": 96, "meny": [["Åpne", "↵", ""], ["Planlegg", "P", ""], ["-"], ["Bytt med neste økt", "⌥↓", ""], ["Flytt innholdet til …", "", "s2"], ["Dupliser", "⌘D", ""], ["Avlys økta", "", "", "datoen står, innholdet skyves"], ["-"], ["Kopier «Til elevene»", "⌘⇧C", ""], ["-"], ["Slett innholdet", "⌫", "d"]]}, {"id": "vur", "tittel": "Vurdering", "flip": 1, "mx": 150, "my": 104, "meny": [["Før karakterer", "↵", ""], ["Endre frist …", "", ""], ["Dupliser til et annet fag", "", "s3"], ["-"], ["Kopier til Teams", "⌘⇧C", ""], ["Eksporter tidsplan", "", ""], ["-"], ["Arkiver", "", ""], ["Slett", "⌫", "d"]]}, {"id": "kart", "tittel": "Plass i klassekartet", "mx": 196, "my": 132, "meny": [["Emil Strand", "", "t"], ["Bytt plass med …", "", ""], ["Lås plassen", "L", "", "stokk hopper over"], ["Gjør plassen tom", "⌫", ""], ["-"], ["Farge på gruppa", "", "s"], ["Skal sitte med …", "", "", "gjelder neste gang"], ["-"], ["Åpne elevkort", "↵", ""]]}, {"id": "fag", "tittel": "Fag i sidemenyen", "mx": 110, "my": 130, "meny": [["MFL2", "", "t"], ["Ny økt", "⌘N", ""], ["Ny vurdering", "", ""], ["-"], ["Innstillinger for faget", "⚙", ""], ["Farge", "", "s"], ["-"], ["Skjul fra sidemenyen", "", ""], ["Arkiver faget", "", "d"]]}, {"id": "tekst", "tittel": "Markert tekst i notat", "flip": 1, "mx": 140, "my": 150, "meny": [["Klipp ut", "⌘X", ""], ["Kopier", "⌘C", ""], ["Lim inn", "⌘V", ""], ["Lim inn som ren tekst", "⌘⇧V", ""], ["-"], ["Gjør til", "", "s4"], ["Gjør til gjøremål på I dag", "⌘↵", ""], ["Nevn en elev", "@", ""]]}], U = {"s": [["Grønn", "#3f9d49"], ["Gul", "#d9a92f"], ["Blå", "#2e6a8e"], ["Lilla", "#7d6bb0"], ["Rosa", "#c0607a"], ["Ingen", ""]], "s2": [["Neste økt", ""], ["Neste uke", ""], ["Velg dato …", ""]], "s3": [["MFL1", "#2e6a8e"], ["ENG1", "#3d7a5a"]], "s4": [["Overskrift", ""], ["Punktliste", ""], ["Sjekkliste", ""], ["Sitat", ""]]};
+class Component extends DCLogic {
+  constructor(p) { super(p); var m = {}; P.forEach(function (x) { m[x.id] = { x: x.mx, y: x.my, apen: true, sub: '' }; }); this.state = { m: m, sist: '' }; }
+  componentDidMount() { var self = this; this._k = function (e) { if (e.key === 'Escape') { var m = {}; Object.keys(self.state.m).forEach(function (k) { m[k] = Object.assign({}, self.state.m[k], { apen: false }); }); self.setState({ m: m }); } }; window.addEventListener('keydown', this._k); }
+  componentWillUnmount() { window.removeEventListener('keydown', this._k); }
+  sett(id, v) { var m = Object.assign({}, this.state.m); m[id] = Object.assign({}, m[id], v); this.setState({ m: m }); }
+  renderVals() { var self = this, st = this.state, o = {};
+    o.paneler = P.map(function (p) { var s = st.m[p.id];
+      var r = { tittel: p.tittel, id: p.id, mk: 'cmmeny' + (p.flip ? ' flip' : ''), apen: s.apen, stil: 'left:' + s.x + 'px;top:' + s.y + 'px',
+        hk: function (e) { e.preventDefault(); var r = e.currentTarget.getBoundingClientRect(); var x = e.clientX - r.left, y = e.clientY - r.top;
+          x = Math.min(x, r.width - 250); y = Math.min(y, r.height - 30 - p.meny.length * 26); self.sett(p.id, { x: Math.max(8, x), y: Math.max(8, y), apen: true, sub: '' }); },
+        klikk: function () { self.sett(p.id, { apen: false, sub: '' }); },
+        stopp: function (e) { e.stopPropagation(); },
+        meny: p.meny.map(function (m) { var t = m[2] || '';
+          var erSub = t.charAt(0) === 's';
+          return { sep: m[0] === '-', topp: t === 't', vanlig: m[0] !== '-' && t !== 't', n: m[0], k: m[1] || '', hint: m[3] && t !== 'l' ? m[3] : '',
+            lys: t === 'l', farge: t === 'l' ? m[3] : '', erSub: erSub, subApen: erSub && s.sub === t,
+            kl: 'cmi' + (t === 'd' ? ' d' : '') + (erSub && s.sub === t ? ' akt' : ''),
+            inn: function () { self.sett(p.id, { sub: erSub ? t : '' }); },
+            velg: function (e) { e.stopPropagation(); if (erSub) { self.sett(p.id, { sub: t }); return; } self.sett(p.id, { apen: false, sub: '' }); self.setState({ sist: p.tittel + ' → ' + m[0] }); },
+            under: erSub ? U[t].map(function (u) { return { n: u[0], c: u[1], harC: !!u[1], velg: function (e) { e.stopPropagation(); self.sett(p.id, { apen: false, sub: '' }); self.setState({ sist: p.tittel + ' → ' + m[0] + ' → ' + u[0] }); } }; }) : [] }; }) }; r['b' + p.id] = true; return r; });
+    o.sist = st.sist ? 'Valgt: ' + st.sist : 'Høyreklikk hvor som helst i et panel. esc lukker alle.';
+    return o; } }</script></body></html>

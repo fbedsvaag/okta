@@ -1155,6 +1155,50 @@ Funnet ved å lese koden mot SPEC §4.5/§7.1, ARBEIDSLISTE 9.11 og lerretet Ele
 - [x] **35.6 «Ny møtelogg» (M) og «Nytt notat» (N)** gjør nøyaktig det samme. Enten én linje i menyen, eller M som åpner med «skal følges opp» klar. Bygget 15.11: M er «Nytt oppfølgingspunkt» (åpner med «Skal følges opp» krysset av).
 - [ ] **35.7 Flere elever samtidig:** bare Mentorelever og Slett er bygget. Fag og klasse for mange på en gang mangler (bestillingen i `docs/bestilling-masseredigering.md` er ikke tegnet).
 
+## 36. Oppsettet som sjekkliste (16.11) — tegnet
+
+Tegninger: `docs/lerret/OppsettSjekkliste.dc.html` og `docs/lerret/Klikkregler.dc.html`. Fra brukertesten 16.11: mindre datakyndige visste ikke hvor de skulle trykke i oppsettet. Forbilde: Vipps.
+
+- [ ] **36.1 Én side med fire steg:** Skoleåret · Fag og klasser · Klasselister · Timeplan. Ett steg åpent om gangen; ferdige steg blir én linje med hake og oppsummering og kan åpnes igjen. Framdriftslinje øverst («Steg 2 av 4»), stegene kan trykkes. «Ta meg til appen, jeg gjør dette senere» alltid øverst til høyre; «Hopp over» på hvert steg.
+- [ ] **36.2 Skoleåret:** «Jeg har en oppsettfil fra en kollega» (viser hva som ble hentet: skoleår, ferier, rom, fagliste; aldri elever) eller «Jeg setter opp selv» (første og siste skoledag, ferier med Fjern og «+ Legg til ferie eller fridag»).
+- [ ] **36.3 Fag og klasser:** søket og «Fagene dine» er to adskilte flater. Valgt fag står som «✓ Lagt til» i søket. Synlig «Fjern faget» med Angre. Hvert kort: «Du har faget i» Klasser / Grupper, med det vanlige forhåndsvalgt (programfag = grupper, fellesfag = klasser) og forklart. Programfag med én gruppe viser bare «Én gruppe» og «Jeg har faget i flere grupper». Samfunnskunnskap vg1/vg2 må kunne velges.
+- [ ] **36.4 Datamodell:** i dag kan et fag bare finnes én gang per skoleår og det finnes ikke grupper. Trengs: flere grupper/klasser per fag i samme år, hver med egne økter, elevliste og dager. `fagtype` fra Udir må med i `grep-fag.json` (skriptet leser den, men den skrives ikke ut). Spec-seksjon før kode.
+- [ ] **36.5 Felles årsplan:** når et fag får klasse/gruppe nr. 2, spør én gang «Skal Gruppe 2 følge samme årsplan som Gruppe 1?». Ja = planen legges inn på den andres egne dager; endringer kopieres over bare når læreren ber om det. Kan kobles fra.
+- [ ] **36.6 Klasselister:** én flate per klasse og gruppe, alle synlige. «Lim inn liste» viser først en forhåndsvisning («Vi fant 22 elever», kjent elev fra annet fag, overskriftslinje hoppes over), så «Legg inn 22 elever». En klasse i flere fellesfag limes inn én gang. Navn som vanlig tekst, ikke brikker.
+- [ ] **36.7 Timeplan:** dagknapper per fag/klasse; klokkeslettet står under hver valgt dag og kan endres per dag. Til høyre «Uka di» (fyller seg mens du velger) og «De første øktene» i årsplan-stil med uke, dag, dato, tid, fag og høstferien. Varsel når to økter havner samtidig.
+- [ ] **36.8 Slutt:** «Økta er klar!» med «3 fag · 26 elever · 228 økter lagt ut for hele året» og «Åpne I dag». Etter «senere»: rolig påminnelse øverst på I dag til oppsettet er ferdig, med «Fortsett oppsettet» rett til steget som mangler.
+- [ ] **36.9 Klikkregler for hele appen** (Klikkregler-tegningen): én hovedknapp per skjerm; knapper ser ut som knapper, minst 36 px; verb på knappene; ingenting viktig bare bak hover/høyreklikk/hurtigtast; du ser hva som skjedde; alt kan angres i stedet for «Er du sikker?»; tomme flater viser vei; lesbar tekst (14 px, kontrast 4,5:1); ramme i ramme bare når den indre kan trykkes.
+
+## 37. Mentorsamtaler: notatene samlet (30.11) — tegnet
+
+Tegning: `docs/lerret/Mentornotater.dc.html`. Lese alle notatene uten å klikke seg inn på hver elev.
+
+- [ ] **37.1 Fanen «Notater»** i mentorsamtalene, ved siden av Planlegg · Gjennomfør · Oppsummering.
+- [ ] **37.2 Én runde:** alle samtalene i runden under hverandre med hele notatet, dato, lengde, hvem som var med, «Mål til neste gang» og «Mål fra forrige samtale» (nådd / ikke nådd). Tall øverst (holdt, møtte ikke, igjen, mål satt, følges opp), søk som markerer treff, filter (Holdt, Møtte ikke, Ikke holdt ennå, Følges opp), «Lukk alle» / «Åpne alle», og hver samtale kan lukkes for seg.
+- [ ] **37.3 Ark per elev:** navnet i lista åpner et ark over siden (§29) med alle samtalene med eleven som tidslinje, «Trives med», «Følges opp», forrige/neste elev og «Åpne elevkort». «+ Ekstra samtale» legges til her.
+- [ ] **37.4 Hele året:** tabell med elev × runde; hver rute viser dato, starten av notatet og én fast mållinje nederst som kuttes med «…» (alle mål ved hover). «+ Ny runde» legger til en kolonne for hele klassen og sender deg til Planlegg.
+- [ ] **37.5 Notatene vises aldri** i fag, karakterer, eksport, kalender eller oppsettfil.
+
+## 38. Uten slop (30.11) — godkjent, bygges 30.11
+
+Tegninger: `docs/lerret/UnslopRetning.dc.html`, `UnslopIdag.dc.html`, `UnslopOktkort.dc.html`, `UnslopMentor.dc.html`, `Navnekort.dc.html`. Samme app og funksjoner, nytt uttrykk. Rolig ramme, farge bare der den betyr noe (trafikklys, fag, elevbilder).
+
+**Avklart 30.11:** IBM Plex Sans. Fagfarge som svakt farget flate på øktene i uka. Paletter beholdes (5.5), med Blekk som ny standard og mulighet for egne. Tast 4 = ikke i økta. Den store «timen som linjal»-ideen er droppet; resten står som tegnet.
+
+**Bygges i dag (38.1–38.7), resten senere:**
+
+- [ ] **38.1 Tokens.** Ett sett i `tema.ts`/CSS, som de eksisterende palettene bygger på: flate #ffffff, sidemeny #f3f3f1, hevet #f4f4f2, linje rgba(28,28,26,.08), tekst #1c1c1a / #55534e / #6f6c66, aksent (Blekk) #24468a, valgt #edf1f8, grønn #2f8a43, gul #b98a12, rød #c0392b. Radius 6 på kontroller, 8 på flater. Skygge bare på ark og menyer som ligger over.
+- [ ] **38.2 Paletter (5.5) på de nye tokens.** «Blekk» blir standard. De seks eksisterende palettene beholdes og oversettes til samme sett roller (flate, sidemeny, aksent, valgt). Ny: «Egen …» i Utseende, der man velger aksent og flatetone selv (fargevelger + forhåndsvisning), lagres lokalt og følger med i oppsettfila. Lys/mørk som før.
+- [ ] **38.3 Skall:** fjern de uskarpe fargeflekkene, frostet glass og vindusrammen. Sidemeny som flat kolonne med hårstrek, uten hurtigtaster ved menypunktene (de står i ⌘K og «?»). Logo i svart/hvitt.
+- [ ] **38.4 Skrift:** IBM Plex Sans (lokal fil, ingen nettverk), vekt 400/500, 600 bare for små overskrifter. Ingen mono: tall med `font-variant-numeric: tabular-nums`.
+- [ ] **38.5 Felleskomponentene:** segmentvelger blir understrekede faner med bredden til fet skrift reservert (ingen layout shift); piller for status blir farget ord; chips/filtre som understreket tekst der det går. Endres i komponentene, ikke side for side.
+- [ ] **38.6 I dag:** økta som pågår i blå boks øverst (tittel, rom og tid, «Fra forrige økt», «Neste i dag», «Skår økta» nede til venstre). Mini-uka som i dag (35 px/time), men øktene har svakt farget flate i fagfargen (`color-mix(in oklab, fag 15%, white)`), fagkode i fagfargen, pågående økt med blå ramme. Listene under i tre kolonner: «Rød, borte eller ikke sett sist», Gjøremål, Frister.
+- [ ] **38.7 Tast 4 = ikke i økta.** I skåringen: 1 rød, 2 gul, 3 grønn, **4 ikke i økta**. 0 gjør ingenting lenger. Oppdater tastestripa, «?»-hurtigtaster, ⌘K-hjelpen, høyreklikk-menyen (§33.4), guiden og tester. Data endres ikke, bare tasten. **SPEC §5.1 må oppdateres av Fredrik** (tabellen sier `0`).
+- [ ] **38.8 Øktkortet:** bare det valgte trafikklyset vises, med form; elevbilde (32 px) på hver rad, initialer når bilde mangler; valgt rad med blå tone, ikke venstrekant. Plan med tid i margen.
+- [ ] **38.9 Mentornotater:** elevbilde ved navnet, dato i margen, notat i midten, mål til høyre; luft i stedet for streker og kort.
+- [ ] **38.10 Fjern i resten av appen** når sidene likevel røres: kort i kort, farget venstrekant, pulserende prikker, prikker (·) mellom ord, piler på knapper, versaler med sperring, unødvendige skillelinjer.
+- [ ] **38.11 Lær navnene** (`Navnekort.dc.html`): kort med bilde foran og navn bak i en ekte bunke (neste kort ligger under og løfter seg, ingenting hentes inn). Mellomrom snur, → kan, ← ikke ennå, ⌘Z angre. Hvem: hele gruppa / bare de jeg ikke kan / nye. Ferdig: «11 av 16 sitter» og «Øv på de 5 igjen». Fra «Lær navnene» i øktkortet, Elever og klassen. Hvem man kan lagres lokalt, deles aldri. Mekanismen som Flipper (`kortsett/Kortsett/Views/Practice/CardPracticeView.swift`).
+
 ## Ikke nå
 
 Ting som er vurdert og lagt bort med vilje. Står her så de ikke dukker opp

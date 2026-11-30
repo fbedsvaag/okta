@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Klikkregler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#d4cee2}
+.kr{height:1180px;box-sizing:border-box;padding:30px 34px;background:linear-gradient(160deg,#e9e5f3,#dde9e7);font-family:'Geist',-apple-system,sans-serif;color:#241f33}
+.rutenett{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.regel{border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(36,31,51,.08),0 0 0 1px rgba(36,31,51,.06);padding:18px 20px;display:flex;flex-direction:column;min-height:392px;box-sizing:border-box}
+.regel h3{margin:0 0 6px;font-size:18px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.regel h3 i{font-style:normal;font-size:14px;color:#4a3d7d;font-weight:600}
+.regel p{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:#4b4560}
+.eks{border-radius:12px;padding:12px 14px;margin-top:8px;font-size:14px}
+.eks.slik{background:#f1f8f2;box-shadow:inset 0 0 0 1px #cfe5d2}
+.eks.ikke{background:#fbf3f2;box-shadow:inset 0 0 0 1px #edd3cf}
+.eks .m{font-size:12.5px;font-weight:600;margin-bottom:8px}
+.slik .m{color:#2f7a38}.ikke .m{color:#a8362b}
+.k{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:10px;font-size:14.5px;font-weight:500;white-space:nowrap}
+.k.pri{background:#4a3d7d;color:#fff}.k.sek{background:#fff;box-shadow:inset 0 0 0 1.5px #c9c2dd}.k.tekst{color:#5d5672;padding:0 8px}
+.k.fare{background:#fff;color:#a8362b;box-shadow:inset 0 0 0 1.5px #e7c4bf}
+.rad{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gra{color:#b3adc4}
+.fyll{flex:1}
+.pam{margin-top:16px;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(36,31,51,.08),0 0 0 1px rgba(36,31,51,.06);padding:18px 22px;display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:center}
+.kort{border-radius:14px;background:#faf9fc;box-shadow:inset 0 0 0 1.5px #b2a8d2;padding:14px 18px;display:flex;align-items:center;gap:16px}
+</style>
+</helmet>
+<div class="kr">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px"><div style="font-size:28px;font-weight:300;letter-spacing:-.015em">Klikkregler</div><div style="font-size:14.5px;color:#4b4560">Åtte regler for at du alltid skal vite hvor du skal trykke. Oppsettet følger dem først, resten av appen rettes etter dem.</div></div>
+<div class="rutenett">
+
+<div class="regel"><h3><i>1</i>Én hovedknapp</h3><p>Hver skjerm har én fylt knapp: det du mest sannsynlig skal gjøre nå. Den står nederst til venstre i det du jobber med. Alt annet er omriss eller tekst.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad"><span class="k pri">Videre til klasselister</span><span class="k tekst">Hopp over</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div class="rad"><span class="k pri">Lagre</span><span class="k pri">Neste</span><span class="k pri">Importer</span></div></div></div>
+
+<div class="regel"><h3><i>2</i>Knapper ser ut som knapper</h3><p>Alt som kan trykkes har fyll eller ramme, og er minst 36 px høyt. Hovedknappen er 46. Ren tekst er aldri eneste vei til noe viktig.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad"><span class="k sek">+ Legg til klasse</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div class="rad"><span style="font-size:12px;color:#9a90b8">legg til klasse</span><span style="font-size:12px;color:#9a90b8">· rediger</span></div></div></div>
+
+<div class="regel"><h3><i>3</i>Verb på knappene</h3><p>Knappen sier hva som skjer når du trykker, med vanlige ord. Ikke bare et tegn, og ikke «OK».</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad"><span class="k pri">Lim inn liste</span><span class="k fare">Fjern faget</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div class="rad"><span class="k sek">+</span><span class="k sek">×</span><span class="k sek">OK</span><span class="k sek">⋯</span></div></div></div>
+
+<div class="regel"><h3><i>4</i>Ingenting viktig er gjemt</h3><p>Hover, høyreklikk og hurtigtaster er snarveier for dem som vil. Det du må kunne gjøre, står synlig hele tida.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad"><b style="font-weight:600">Engelsk</b><span class="fyll"></span><span class="k fare" style="height:32px">Fjern faget</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div class="rad"><b style="font-weight:600">Engelsk</b><span class="fyll"></span><span class="gra" style="font-size:13px">(slett dukker opp når du holder over)</span></div></div></div>
+
+<div class="regel"><h3><i>5</i>Du ser hva som skjedde</h3><p>Det du la til dukker opp der du ser, med hake og telling. Søket og det du har valgt er to tydelig adskilte flater.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad"><b style="font-weight:600">3STA</b><span class="fyll"></span><span style="color:#2f7a38;font-weight:500">✓ 26 elever</span></div><div class="rad" style="margin-top:6px"><span>Samfunnskunnskap</span><span class="fyll"></span><span style="color:#2f7a38;font-weight:500">✓ Lagt til</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div>Valgte fag blandet inn i søkeresultatet, uten merke.</div></div></div>
+
+<div class="regel"><h3><i>6</i>Alt kan angres</h3><p>Ingen «Er du sikker?». Det du fjerner blir borte med en gang, og du får Angre i åtte sekunder. Da tør folk å trykke.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad" style="background:#241f33;color:#fff;border-radius:10px;padding:8px 8px 8px 14px"><span>Engelsk er fjernet</span><span class="fyll"></span><span class="k" style="height:30px;background:rgba(255,255,255,.16)">Angre</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div class="rad"><span>Er du sikker på at du vil slette?</span><span class="k sek" style="height:30px">Avbryt</span><span class="k sek" style="height:30px">OK</span></div></div></div>
+
+<div class="regel"><h3><i>7</i>Tomme flater viser vei</h3><p>Der det ikke er noe ennå, står det hva du skal gjøre, med knappen rett der.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div style="border:1.5px dashed #b2a8d2;border-radius:10px;padding:12px;text-align:center;background:#fff">Kopier navnene, én per linje.<div style="margin-top:8px"><span class="k pri" style="height:34px">Lim inn liste</span></div></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div class="gra">Ingen elever.</div></div></div>
+
+<div class="regel"><h3><i>8</i>Lesbar tekst, ett steg om gangen</h3><p>Alt du må lese er minst 14 px og mørkt nok (kontrast 4,5:1). Lys grå er bare pynt. Ett steg er åpent; ferdige steg blir én linje.</p><div class="fyll"></div>
+<div class="eks slik"><div class="m">Slik</div><div class="rad"><span style="width:22px;height:22px;border-radius:50%;background:#3f9d49;color:#fff;display:grid;place-items:center;font-size:12px">✓</span><b style="font-weight:600">Fag og klasser</b><span style="color:#5d5672">3 fag · 4 klasser</span></div></div>
+<div class="eks ikke"><div class="m">Ikke slik</div><div style="font-size:11.5px;color:#b8b0cc">Viktig forklaring i lys grå småskrift som ingen ser.</div></div></div>
+</div>
+
+<div class="pam"><div><div style="font-size:18px;font-weight:600;margin-bottom:6px">Etter «jeg gjør dette senere»</div><div style="font-size:14.5px;line-height:1.5;color:#4b4560">Øverst på I dag ligger én rolig påminnelse til oppsettet er ferdig. Den sier hva som mangler og tar deg rett til steget. «Ikke nå» skjuler den til neste dag.</div></div>
+<div class="kort"><span style="width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #b2a8d2;font-weight:600;color:#4a3d7d">2/3</span><div style="flex:1"><div style="font-size:16px;font-weight:600">Oppsettet er nesten ferdig</div><div style="font-size:14.5px;color:#4b4560;margin-top:2px">Det mangler klasselister for 3STA og 3STB, og timeplan for Samfunnskunnskap.</div></div><span class="k tekst">Ikke nå</span><span class="k pri" style="height:44px">Fortsett oppsettet</span></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Retning: uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.r{height:1060px;padding:48px 56px;background:var(--flate);font-family:'IBM Plex Sans',sans-serif;color:var(--t1);font-size:15px;line-height:23px;display:grid;grid-template-columns:420px 1fr;gap:64px}
+.r h1{margin:0 0 24px;font-size:28px;font-weight:500;letter-spacing:-.01em}
+.r dl{margin:0}.r dt{font-size:13px;font-weight:600;margin-top:16px}.r dd{margin:2px 0 0;color:var(--t2)}
+.r h2{font-size:13px;font-weight:600;margin:0 0 12px}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:32px}
+.sw div{font-size:12.5px;color:var(--t2)}.sw i{display:block;height:48px;border-radius:6px;margin-bottom:6px;box-shadow:inset 0 0 0 1px var(--linje)}
+.ut li,.inn li{margin-bottom:6px}.ut,.inn{margin:0 0 24px;padding-left:18px;color:var(--t2)}
+</style></helmet>
+<div class="r"><div><h1>Uten slop</h1><dl>
+<dt>Produkt</dt><dd>Arbeidsboka til en lærer gjennom skoleåret: planlegge, skåre og følge opp.</dd>
+<dt>Karakter</dt><dd>Rolig, nøyaktig, litt varm.</dd>
+<dt>Verden</dt><dd>Papir, timeplan, kalender og fyllepenn.</dd>
+<dt>Øyeblikket</dt><dd>Uka som timeplan, med i dag bredere: tida i margen, øktene på linja, og en blekkblå nå-strek som flytter seg.</dd>
+<dt>Signatur</dt><dd>Klokkeslett og datoer med tabellsifre, i en egen marg til venstre.</dd>
+<dt>Konsept</dt><dd>Økta leses som en timeplan i en arbeidsbok: tida i margen, innholdet på linja.</dd></dl></div>
+<div><h2>Farger</h2><div class="sw">
+<div><i style="background:#ffffff"></i>Flate #ffffff</div><div><i style="background:#f3f3f1"></i>Sidemeny #f3f3f1</div><div><i style="background:#f4f4f2"></i>Hevet #f4f4f2</div><div><i style="background:#24468a"></i>Blekk #24468a</div><div><i style="background:#edf1f8"></i>Valgt #edf1f8</div>
+<div><i style="background:#1c1c1a"></i>Tekst 1</div><div><i style="background:#55534e"></i>Tekst 2</div><div><i style="background:#6f6c66"></i>Tekst 3</div><div><i style="background:#2f8a43"></i>Grønn</div><div><i style="background:#c0392b"></i>Rød</div></div>
+<h2>Tatt bort</h2><ul class="ut"><li>Uskarpe fargeflekker og frostet glass bak vinduet</li><li>Fem lavendeltoner i tekst og flater</li><li>Kort rundt hver bolk, kort inni kort</li><li>Piller for status og filtre, prikker mellom ord</li><li>Farget venstrekant, pulserende prikk, tomme avatar-sirkler</li><li>Hurtigtaster i sidemenyen (de står i ⌘K og ?)</li><li>Innsats i prosent på I dag, tall uten mening</li><li>Skillelinjer der luft gjør jobben</li></ul>
+<h2>Regler</h2><ul class="inn"><li>Én aksent: blekkblå. Bare på hovedknapp, valgt rad, nå-strek og tid igjen</li><li>Farge betyr data: fagfarge som svakt farget flate på øktene i uka, trafikklys med form</li><li>Tast 4 = ikke i økta (0 brukes ikke lenger)</li><li>Fargepaletter i Innstillinger: noen ferdige, og egne for den som vil. Blekk er standard</li><li>Radius 6 på kontroller, 8 på flater. Ingen skygger i appen</li><li>Faner som understreket tekst, med bredden til fet skrift reservert</li><li>IBM Plex Sans, 400 og 500. Tall med tabellsifre, ingen mono</li><li>Status som farget ord («nådd», «følges opp»), ikke som pille</li></ul></div></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>class Component extends DCLogic { renderVals() { return {}; } }</script></body></html>

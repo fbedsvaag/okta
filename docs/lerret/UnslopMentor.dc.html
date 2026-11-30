@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Mentornotater, uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.mk2{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);}
+.nl{overflow:auto;padding:16px 12px 16px 24px;border-right:1px solid var(--linje)}
+.nr{display:flex;align-items:baseline;gap:8px;height:30px;padding:5px 8px;border-radius:6px;font-size:13.5px;cursor:pointer;color:var(--t1)}
+.nr:hover{background:var(--hevet)}.nr.on{background:var(--blekk-svak)}
+.nr .mono{margin-left:auto;color:var(--t3);font-size:12px}.nr.ikke{color:var(--t3)}
+.innh{overflow:auto;padding:20px 48px 48px 40px}
+.verk{display:flex;align-items:center;gap:24px;margin-bottom:24px}
+.sok{display:flex;align-items:center;gap:8px;height:34px;width:280px;padding:0 12px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);font-size:14px}
+.sok input{all:unset;flex:1}.sok input::placeholder{color:var(--t3)}
+.tall{display:flex;gap:24px;color:var(--t2);margin-bottom:32px;font-size:14px}
+.tall b{font-family:var(--mono);font-weight:500;color:var(--t1);margin-right:6px;font-size:14px}
+.sam{display:grid;grid-template-columns:120px minmax(0,1fr) 260px;gap:24px;margin-bottom:44px}
+.sam .marg .mono{display:block;color:var(--t2);line-height:20px}
+.sam .marg small{display:block;color:var(--t3);font-size:12.5px;margin-top:2px;line-height:17px}
+.sam h3{margin:0 0 10px;font-size:16px;font-weight:600;line-height:20px;cursor:pointer;display:flex;align-items:center;gap:12px}
+.sam h3 .foto{margin-right:-2px}
+.sam h3 em{font-style:normal;font-size:13px;font-weight:500;color:#8a5a00}
+.sam .not p{margin:0 0 6px;line-height:21px;max-width:62ch}
+.sam .not.kort p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--t2)}
+.mal .lab{margin-bottom:4px}
+.ml{display:flex;gap:12px;align-items:baseline;font-size:14px;line-height:20px;padding:2px 0}
+.ml span:first-child{flex:1}
+.ml .st{font-size:13px;flex:none}.st.ja{color:var(--gronn)}.st.nei{color:#8a5a00}.st.paa{color:var(--t3)}
+.sam.mott .not p{color:var(--t2)}
+</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv">Økter</div><div class="nv">Elever</div><div class="nv on">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp"><span class="tittel">Mentorsamtaler</span><span class="t2">2STA, 14 elever</span><span style="flex:1"></span>
+<div class="faner"><sc-for list="{{faner}}" as="f" hint-placeholder-count="4"><button class="{{f.kl}}" data-t="{{f.n}}"><span>{{f.n}}</span></button></sc-for></div></div>
+<div class="mk2"><div class="nl"><div class="lab" style="padding:0 8px">Høst</div>
+<sc-for list="{{navn}}" as="n" hint-placeholder-count="14"><div class="{{n.kl}}" onClick="{{n.ga}}"><span>{{n.n}}</span><span class="mono">{{n.d}}</span></div></sc-for></div>
+<div class="innh" id="un-innh"><div class="verk"><div class="faner"><sc-for list="{{runder}}" as="r" hint-placeholder-count="3"><button class="{{r.kl}}" data-t="{{r.n}}"><span>{{r.n}}</span></button></sc-for></div>
+<label class="sok"><input value="{{q}}" onInput="{{skriv}}" placeholder="Søk i notatene"></label><span style="flex:1"></span><button class="knapp tekst" onClick="{{tett}}">{{tettN}}</button></div>
+<div class="tall"><span><b>11</b>holdt</span><span><b>1</b>møtte ikke</span><span><b>2</b>igjen</span><span><b>2</b>følges opp</span></div>
+<sc-for list="{{sam}}" as="s" hint-placeholder-count="6"><div class="{{s.kl}}" id="{{s.id}}"><div class="marg"><span class="mono">{{s.d}}</span><span class="mono">{{s.t}}</span><small>{{s.med}}</small></div>
+<div><h3 onClick="{{s.veksle}}"><span class="foto" style="width:36px;height:36px;align-self:center"><svg width="36" height="36" viewBox="0 0 32 32"><rect width="32" height="32" fill="{{s.bg}}"/><circle cx="16" cy="13.5" r="6" fill="{{s.hud}}"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="{{s.har}}"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="{{s.klaer}}"/></svg></span>{{s.n}}<sc-if value="{{s.folg}}" hint-placeholder-val="{{ false }}"><em>følges opp</em></sc-if></h3><div class="{{s.notKl}}"><sc-for list="{{s.not}}" as="p" hint-placeholder-count="2"><p>{{p}}</p></sc-for></div></div>
+<div class="mal"><sc-if value="{{s.harMaal}}" hint-placeholder-val="{{ true }}"><div class="lab">Mål til neste gang</div><sc-for list="{{s.maal}}" as="m" hint-placeholder-count="2"><div class="ml"><span>{{m}}</span></div></sc-for></sc-if>
+<sc-if value="{{s.harFor}}" hint-placeholder-val="{{ true }}"><div class="lab" style="margin-top:16px">Fra forrige gang</div><sc-for list="{{s.for}}" as="m" hint-placeholder-count="1"><div class="ml"><span>{{m.t}}</span><span class="{{m.kl}}">{{m.st}}</span></div></sc-for></sc-if></div></div></sc-for>
+</div></div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+var M = [["Amalie Berg", "tir 10.11", "08:30", "20 min, med mor", "holdt", ["Trives godt i klassen, men synes MFL2 går fort.", "Sliter med å komme i gang med lekser etter trening. Vil prøve lesesal tirsdager.", "To dager borte i oktober, begge meldt."], [["Komme tidligere i gang med innleveringer", "Nådd"]], ["Lesesal tirsdager", "Snakke med mattelærer om tempo"], false], ["Bendik Aas", "tir 10.11", "08:50", "25 min, eleven alene", "holdt", ["Mye fravær siste måned. Sier det handler om søvn og jobb i helgene.", "Melding hjem om fraværet er sendt. Sjekker med rådgiver om timeplan.", "Virket lettet over å få snakke om det."], [["Holde fraværet under 5 %", "Ikke nådd"]], ["Kort prat hver fredag", "Jobbe bare én helgedag"], true], ["Celine Dahl", "tir 10.11", "09:10", "", "mott", ["Møtte ikke. Ny tid torsdag 3.12 kl. 10:15."], [], [], false], ["David Eide", "tir 10.11", "09:30", "20 min, med far", "holdt", ["Har spurt mer om hjelp, særlig i engelsk. Far fornøyd.", "Vil ha mer tid på prøver, og ønsker å bytte plass bort fra vinduet."], [["Spørre om hjelp når han står fast", "Nådd"]], ["Spørre om hjelp i matte også"], false], ["Emma Fjeld", "ons 11.11", "08:30", "20 min, eleven alene", "holdt", ["Leseplanen fungerer. Litt stresset før prøveuka; mye på én gang i uke 47.", "Spurte om å flytte en innlevering."], [["Lage en leseplan for høsten", "Nådd"]], ["Spørre MFL-lærer om ny frist"], false], ["Filip Gran", "ons 11.11", "08:50", "30 min, med mor", "holdt", ["Bedre trivsel nå, har fått venner i klassen.", "Rød i MFL2 tre ganger i oktober. Sier han ikke skjønner oppgavene."], [["Komme presis til første time", "Ikke nådd"]], ["Ukeplan med mentor", "Møte faglærer i MFL2"], true]], NAVN = ["Amalie Berg", "Bendik Aas", "Celine Dahl", "David Eide", "Emma Fjeld", "Filip Gran", "Hanna Holm", "Isak Jensen", "Julie Karlsen", "Kasper Lie", "Leah Moen", "Magnus Nilsen", "Nora Olsen", "Oskar Pettersen"], DAT = ["10.11", "10.11", "10.11", "10.11", "11.11", "11.11", "11.11", "12.11", "12.11", "12.11", "13.11", "13.11", "4.12", "4.12"];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', kort: false, apen: {} }; }
+  renderVals() { var self = this, st = this.state, o = {}, q = st.q.trim().toLowerCase();
+    o.faner = ['Planlegg', 'Gjennomfør', 'Notater', 'Oppsummering'].map(function (n) { return { n: n, kl: 'fane' + (n === 'Notater' ? ' on' : '') }; });
+    o.runder = ['Oppstart', 'Høst', 'Vår', 'Hele året'].map(function (n) { return { n: n, kl: 'fane' + (n === 'Høst' ? ' on' : '') }; });
+    o.q = st.q; o.skriv = function (e) { self.setState({ q: e.target.value }); };
+    o.tettN = st.kort ? 'Vis hele notatene' : 'Bare første linje'; o.tett = function () { self.setState({ kort: !st.kort, apen: {} }); };
+    o.navn = NAVN.map(function (n, i) { return { n: n, d: DAT[i], kl: 'nr' + (i > 11 ? ' ikke' : '') + (i === 0 ? ' on' : ''), ga: function () { var el = document.getElementById('un-' + i), bx = document.getElementById('un-innh'); if (el && bx) bx.scrollTo({ top: el.offsetTop - bx.offsetTop - 8, behavior: 'smooth' }); } }; });
+    o.sam = M.filter(function (m) { return !q || (m[0] + ' ' + m[5].join(' ')).toLowerCase().indexOf(q) >= 0; }).map(function (m) { var i = M.indexOf(m), kort = st.kort && !st.apen[i];
+      var h = i * 7 + 3;
+      return { bg: ['#e9e6e0', '#e3e6e8', '#e8e3e3', '#e4e7e1'][h % 4], hud: ['#e8c9ae', '#d9b08f', '#c69273', '#f0d6c0', '#a87556'][h % 5], har: ['#3b2a20', '#8a6a42', '#c9a46a', '#1f1a18', '#6b4a32'][(h * 3) % 5], klaer: ['#6b7a8c', '#8c6b5a', '#5a6b5e', '#7a7470', '#4f5a73'][(h * 2) % 5], id: 'un-' + i, n: m[0], d: m[1], t: m[2], med: m[3], folg: m[8], kl: 'sam' + (m[4] === 'mott' ? ' mott' : ''), not: m[5], notKl: 'not' + (kort ? ' kort' : ''),
+        veksle: function () { var a = Object.assign({}, st.apen); a[i] = !a[i]; self.setState({ apen: a }); },
+        harMaal: m[7].length > 0, maal: m[7], harFor: m[6].length > 0, for: m[6].map(function (f) { return { t: f[0], st: f[1].toLowerCase(), kl: 'st ' + (f[1] === 'Nådd' ? 'ja' : 'nei') }; }) }; });
+    return o; } }
+</script></body></html>
