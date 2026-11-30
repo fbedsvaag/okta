@@ -88,3 +88,33 @@ export function enLinje(tekst: string): string | null {
     .filter(Boolean);
   return linjer.length > 0 ? linjer.join(" · ") : null;
 }
+
+/**
+ * Økta som gjelder nå (ARBEIDSLISTE 38.6): den som pågår, ellers den neste
+ * i dag. Med linja fra `dagen` (forrige økt i faget) og økta etter den i
+ * dag. Null når dagens økter er over, eller det ikke er noen. En økt uten
+ * klokkeslett regnes som ikke begynt.
+ */
+export function nesteIDag<T extends Oktlik & { varighetMin: number }>(
+  okter: T[],
+  idag: string,
+  na: Date,
+): { okt: T; linje: Dagslinje; neste: T | null } | null {
+  const d = dagen(okter, idag);
+  const naMin = na.getHours() * 60 + na.getMinutes();
+  const finn = (id: string) => okter.find((x) => x.id === id);
+  const i = d.linjer.findIndex((l) => {
+    const o = finn(l.okt.id);
+    if (!o) return false;
+    if (!o.klokkeslett) return true;
+    const [t, m] = o.klokkeslett.split(":").map(Number);
+    return t * 60 + m + o.varighetMin > naMin;
+  });
+  if (i < 0) return null;
+  const etter = d.linjer[i + 1];
+  return {
+    okt: finn(d.linjer[i].okt.id)!,
+    linje: d.linjer[i],
+    neste: etter ? (finn(etter.okt.id) ?? null) : null,
+  };
+}

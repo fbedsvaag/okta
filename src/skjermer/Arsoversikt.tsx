@@ -582,24 +582,29 @@ export function Vurderingsfrister({
       {rader.length === 0 ? (
         <Tomtilstand tekst="Ingen vurderinger med frist." />
       ) : (
-        <ul className="divide-y divide-linje-svak">
+        <ul>
           {rader.map((v) => {
             const passert = v.frist < idag;
             const ferdig = v.elever > 0 && v.fort >= v.elever;
             return (
               <li key={v.vurderingId}>
+                {/* Tittel, og fag og «n av m» under (38.6): får plass smalt. */}
                 <button
                   onClick={() => onApne(v.vurderingId)}
-                  className="flex w-full items-baseline gap-2 py-1 text-left text-brod hover:text-aksent"
+                  className="group flex w-full items-baseline gap-3 py-1.5 text-left text-brod"
                 >
-                  <Fagmerke kode={v.kode} farge={v.farge} liten />
-                  <Kappet verdi={v.tittel} />
-                  <span className="ml-auto shrink-0 text-liten tabular-nums text-blekk-svak">
-                    {v.fort}/{v.elever}
+                  <span className="min-w-0 flex-1">
+                    <Kappet
+                      verdi={v.tittel}
+                      klasse="block group-hover:text-aksent"
+                    />
+                    <small className="block text-[calc(13px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
+                      {v.kode}, {v.fort} av {v.elever} ført
+                    </small>
                   </span>
                   <span
-                    className={`w-20 shrink-0 text-right text-liten tabular-nums ${
-                      passert && !ferdig ? "text-feil" : "text-blekk-dempet"
+                    className={`shrink-0 text-liten tabular-nums ${
+                      passert && !ferdig ? "text-feil" : "text-blekk-svak"
                     }`}
                   >
                     {norskDato(v.frist)}

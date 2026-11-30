@@ -2283,15 +2283,16 @@ textarea,
   column-gap: 32px;
   row-gap: 26px;
 }
-/* Delene på I dag (29.9): ingen bokser. Overskrift og en tynn strek, rett
-   på flaten som resten av appen. */
+/* Delene på I dag (29.9, 38.6): ingen bokser og ingen streker. En liten
+   overskrift, og luft mellom delene. */
 .idag-del {
   display: flex;
   flex-direction: column;
   min-width: 0;
   max-height: 440px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-linje-medium);
+}
+.idag-del-hoy {
+  max-height: none;
 }
 .idag-del-tittel {
   display: flex;
@@ -2310,17 +2311,13 @@ textarea,
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Følg opp på I dag (38.6): prikk, hvem og hvorfor, faget til høyre. */
 .idag-fg {
-  display: grid;
-  grid-template-columns: 14px 104px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  border-top: 1px solid var(--color-linje-svak);
-  font-size: calc(13px * var(--tekst-skala));
-}
-.idag-fg:first-child {
-  border-top: none;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: calc(14px * var(--tekst-skala));
 }
 
 /* Ny økt og ny serie i Økter: et kort over lista, ikke øverst i den. */

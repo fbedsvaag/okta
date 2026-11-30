@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Okt } from "../data/okter";
-import { Fagfirkant, Ikon } from "../ui/felles";
+import { Ikon } from "../ui/felles";
+import { fagfarge } from "../ui/farger";
 import { ukenummer } from "../data/kalender";
 
 /**
@@ -371,6 +372,7 @@ function Dag({
               baner={baner.length}
               time={time}
               valgt={valgt === o.id}
+              naa={erIdag ? naa : null}
               onApne={() => onApneOkt(o.id)}
             />
           )),
@@ -476,6 +478,7 @@ function Blokk({
   baner,
   time,
   valgt,
+  naa,
   onApne,
 }: {
   okt: Okt;
@@ -484,6 +487,8 @@ function Blokk({
   baner: number;
   time: number;
   valgt: boolean;
+  /** klokka nå i timer fra midnatt, bare i dag: økta som pågår får ramme */
+  naa: number | null;
   onApne: () => void;
 }) {
   // Uten klokkeslett vet vi ikke hvor på dagen den hører hjemme. Da legges
@@ -506,6 +511,8 @@ function Blokk({
     Math.min(2, Math.floor((hoyde - 9 - 14 * skala) / linje)),
   );
   const rom = hoyde - 9 - 14 * skala - titler * linje >= 13 * skala;
+  const pagar = naa !== null && !utenTid && naa >= start && naa < slutt;
+  const farge = okt.farge ?? "var(--color-linje-sterk)";
 
   return (
     <button
@@ -518,23 +525,30 @@ function Blokk({
       ]
         .filter(Boolean)
         .join(" · ")}
-      className={`absolute overflow-hidden rounded-[5px] bg-ark px-[7px] pb-[5px] pt-1 text-left hover:brightness-95 ${
+      className={`absolute overflow-hidden rounded-[5px] px-[7px] pb-[5px] pt-1 text-left hover:brightness-[.97] ${
         utenTid ? "border border-dashed border-linje-sterk" : ""
-      } ${valgt ? "z-10 ring-2 ring-aksent" : ""}`}
+      } ${
+        valgt
+          ? "z-10 ring-2 ring-aksent"
+          : pagar
+            ? "z-[6] shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+            : ""
+      }`}
       style={{
         top: topp + 1,
         height: hoyde,
         left: `calc(${(bane / baner) * 100}% + 2px)`,
         width: `calc(${100 / baner}% - 4px)`,
-        // Nøytral flate; faget vises som firkant (20.2).
-        backgroundImage:
-          "linear-gradient(var(--color-flate), var(--color-flate))",
+        // Svakt farget flate i fagfargen (38.6): farge betyr data.
+        background: `color-mix(in oklab, ${farge} 15%, var(--color-ark))`,
       }}
     >
       {/* Fag og klokkeslett, så tittelen i inntil to linjer (15.1). */}
       <span className="flex min-w-0 items-baseline gap-1.5 text-mikro leading-[1.2]">
-        <span className="flex min-w-0 items-center gap-1 truncate font-semibold text-blekk-dempet">
-          <Fagfirkant farge={okt.farge} klasse="self-center" />
+        <span
+          className="min-w-0 truncate font-semibold"
+          style={{ color: okt.farge ? fagfarge(okt.farge) : undefined }}
+        >
           {okt.fagKode}
         </span>
         {okt.klokkeslett && (

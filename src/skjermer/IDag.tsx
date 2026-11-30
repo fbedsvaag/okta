@@ -32,7 +32,7 @@ import { mandag } from "../data/kalender";
 import { dagenssetning, hentSamtalerPaDato } from "../data/samtale";
 import { Ukelinje } from "./Ukelinje";
 import { lytt, lyttOktvisning } from "../data/endringer";
-import { dagen, type Dagslinje } from "../data/dagen";
+import { dagen, nesteIDag, type Dagslinje } from "../data/dagen";
 import { harModifikator } from "../ui/taster";
 
 /**
@@ -114,8 +114,15 @@ export function IDag({
   const idag = isoDato(new Date());
   const full = oppsett === "full";
   const kompakt = ukevisning === "kompakt";
-  // Raden under Uka: rett etter den, som rykker opp når Uka er kompakt.
-  const nederst = kompakt ? 4 : 5;
+
+  // Klokka, så «50 min igjen» og hvilken økt som er nå stemmer.
+  const [na, setNa] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setNa(new Date()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  const aktuell = nesteIDag(okter, idag, na);
+  useEnterApner(aktuell?.okt.id ?? null, apne);
 
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-clip">
@@ -192,59 +199,40 @@ export function IDag({
         )}
 
         {/*
-          Rutenettet fra lerretet IDagOppsett: fire kolonner, faste rader,
-          ingen hull. Enkel er de tre øverst; Full legger til Uka og raden
-          under. Delene glir rolig når oppsettet endres.
+          Oppbygningen fra lerretet UnslopIdag (38.6): økta nå øverst, så
+          Uka (Full), så tre lister ved siden av hverandre. Delene glir rolig
+          når oppsettet endres.
         */}
-        <div ref={rutenett} className="idag-rutenett">
-          <Del
-            id="okter"
-            tittel="Dagens økter"
-            kol="1 / span 2"
-            rad="1 / span 2"
-          >
-            <Dagensokter
-              okter={okter}
-              idag={idag}
-              onApne={apne}
-              onSeUka={() => onGaTil("okter")}
-            />
-          </Del>
-          <Del
-            id="folgopp"
-            tittel="Følg opp i dag"
-            under="fra forrige økt"
-            handling={
-              <button
-                onClick={() => onGaTil("folgopp")}
-                className="text-liten font-normal text-aksent hover:underline"
-              >
-                Se alle ›
-              </button>
-            }
-            kol="3 / span 2"
-            rad="1"
-          >
-            <FolgOppIDag
-              rader={rader}
-              okter={okter}
-              idag={idag}
-              elever={elever}
-              fag={fag}
-              onApneElev={(id) => ark.apneElev(id)}
-            />
-          </Del>
-          <Del id="gjoremal" tittel="Gjøremål" kol="3 / span 2" rad="2">
-            <Gjoremalsliste skolearId={skolear.id} />
-          </Del>
+        <div ref={rutenett} className="flex flex-col gap-9 [&>*]:shrink-0">
+          {aktuell ? (
+            <section data-glid="na">
+              <Naboks
+                okt={aktuell.okt}
+                linje={aktuell.linje}
+                neste={aktuell.neste}
+                na={na}
+                onApne={apne}
+              />
+            </section>
+          ) : (
+            okter.length > 0 && (
+              <section data-glid="okter">
+                <Dagensokter
+                  okter={okter}
+                  idag={idag}
+                  onApne={apne}
+                  onSeUka={() => onGaTil("okter")}
+                />
+              </section>
+            )
+          )}
 
           {full && (
-            <>
+            <div data-glid="uka">
               <Del
                 id="uka"
                 tittel="Uka"
-                kol="1 / span 4"
-                rad={kompakt ? "3" : "3 / span 2"}
+                hoy
                 handling={
                   <Bryter
                     storrelse="liten"
@@ -265,42 +253,70 @@ export function IDag({
                     forste={skolear.start}
                     siste={skolear.slutt}
                     idag={idag}
+                    time={35}
                     onApneOkt={apne}
                   />
                 )}
               </Del>
-              <Del
-                id="frister"
-                tittel="Vurderingsfrister"
-                kol="1"
-                rad={String(nederst)}
-              >
-                <Vurderingsfrister
-                  rader={data?.kommende ?? []}
-                  onApne={(id) => ark.apneVurdering(id)}
-                />
-              </Del>
+            </div>
+          )}
+
+          <div
+            data-glid="lister"
+            className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-3"
+          >
+            <Del
+              id="folgopp"
+              tittel="Rød, borte eller ikke sett sist"
+              handling={
+                <button
+                  onClick={() => onGaTil("folgopp")}
+                  className="text-liten font-normal text-aksent hover:underline"
+                >
+                  Se alle
+                </button>
+              }
+            >
+              <FolgOppIDag
+                rader={rader}
+                okter={okter}
+                idag={idag}
+                elever={elever}
+                fag={fag}
+                onApneElev={(id) => ark.apneElev(id)}
+              />
+            </Del>
+            <Del id="gjoremal" tittel="Gjøremål">
+              <Gjoremalsliste skolearId={skolear.id} />
+            </Del>
+            <Del id="frister" tittel="Frister">
+              <Vurderingsfrister
+                rader={data?.kommende ?? []}
+                onApne={(id) => ark.apneVurdering(id)}
+              />
+            </Del>
+          </div>
+
+          {full && (
+            <div
+              data-glid="mer"
+              className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-3"
+            >
               <Del
                 id="glipper"
                 tittel="Elever som glipper"
                 under="siste 10 økter"
-                kol="2 / span 2"
-                rad={String(nederst)}
+                bred
               >
                 <Glipper
                   elever={data?.glipp ?? []}
                   onApne={(id) => ark.apneElev(id)}
                 />
               </Del>
-              <Del
-                id="innsats"
-                tittel="Innsats over tid"
-                kol="4"
-                rad={String(nederst)}
-              >
+              <Del id="innsats" tittel="Innsats over tid">
                 <Innsatsdel rader={rader} fag={fag} />
               </Del>
-            </>
+            </div>
           )}
         </div>
 
@@ -329,29 +345,30 @@ export function IDag({
   );
 }
 
-/** En del i rutenettet på I dag (20.5, 29.9): tittel, og innholdet som ruller. */
+/** En del på I dag (20.5, 29.9, 38.6): en overskrift, og innholdet som ruller. */
 function Del({
   id,
   tittel,
   under,
   handling,
-  kol,
-  rad,
+  hoy = false,
+  bred = false,
   children,
 }: {
   id: string;
   tittel: string;
   under?: string;
   handling?: React.ReactNode;
-  kol: string;
-  rad: string;
+  /** Uka: ingen høydegrense */
+  hoy?: boolean;
+  /** over to kolonner når det er plass */
+  bred?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <section
-      data-glid={id}
-      className="idag-del"
-      style={{ gridColumn: kol, gridRow: rad }}
+      data-del={id}
+      className={`idag-del ${hoy ? "idag-del-hoy" : ""} ${bred ? "lg:col-span-2" : ""}`}
     >
       <h3 className="idag-del-tittel">
         {tittel}
@@ -399,57 +416,70 @@ function FolgOppIDag({
       </p>
     );
   const kode = (id: string) => fag.find((f) => f.id === id)?.kode ?? "";
-  const linje = (
+  // Én rad per elev for rød og borte; de som ikke ble sett, står samlet.
+  const navn = (id: string) => (
+    <button
+      key={id}
+      onClick={() => onApneElev(id)}
+      className="hover:text-aksent hover:underline"
+    >
+      {fornavnOgBokstav(elever.get(id))}
+    </button>
+  );
+  const rad = (
+    nokkel: string,
     slag: "r" | "t" | "o",
-    navn: string,
-    ider: { id: string; tillegg?: string }[],
+    hvem: React.ReactNode,
+    hvorfor: string,
     fagId: string,
-  ) =>
-    ider.length > 0 && (
-      <div key={`${fagId}-${slag}`} className="idag-fg">
-        <Skarprikk slag={slag} storrelse={11} />
-        <b className="font-medium">{navn}</b>
-        <span className="min-w-0 truncate text-blekk-dempet">
-          {ider.map((x, i) => (
-            <span key={x.id}>
-              {i > 0 && " · "}
-              <button
-                onClick={() => onApneElev(x.id)}
-                className="hover:text-aksent hover:underline"
-              >
-                {fornavnOgBokstav(elever.get(x.id))}
-              </button>
-              {x.tillegg}
-            </span>
-          ))}
-        </span>
-        <span className="text-etikett text-blekk-svak">{kode(fagId)}</span>
-      </div>
-    );
+  ) => (
+    <div key={nokkel} className="idag-fg">
+      <Skarprikk slag={slag} storrelse={12} klasse="self-center" />
+      <span className="min-w-0 flex-1">
+        {hvem}
+        <small className="block text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
+          {hvorfor}
+        </small>
+      </span>
+      <span className="shrink-0 text-liten tabular-nums text-blekk-svak">
+        {kode(fagId)}
+      </span>
+    </div>
+  );
   return (
     <div>
       {liste.map((f) => [
-        linje(
-          "r",
-          "Rød sist",
-          f.rod.map((r) => ({
-            id: r.elevId,
-            tillegg: r.toPaRad ? " (to på rad)" : undefined,
-          })),
-          f.skolearFagId,
+        ...f.rod.map((r) =>
+          rad(
+            `${f.skolearFagId}-r-${r.elevId}`,
+            "r",
+            navn(r.elevId),
+            r.toPaRad ? "Rød to økter på rad" : "Rød sist",
+            f.skolearFagId,
+          ),
         ),
-        linje(
-          "t",
-          "Ikke sett sist",
-          f.ikkeSett.map((id) => ({ id })),
-          f.skolearFagId,
+        ...f.borte.map((id) =>
+          rad(
+            `${f.skolearFagId}-o-${id}`,
+            "o",
+            navn(id),
+            "Borte sist",
+            f.skolearFagId,
+          ),
         ),
-        linje(
-          "o",
-          "Borte sist",
-          f.borte.map((id) => ({ id })),
-          f.skolearFagId,
-        ),
+        f.ikkeSett.length > 0 &&
+          rad(
+            `${f.skolearFagId}-t`,
+            "t",
+            f.ikkeSett.map((id, i) => (
+              <span key={id}>
+                {i > 0 && ", "}
+                {navn(id)}
+              </span>
+            )),
+            "Ikke sett sist",
+            f.skolearFagId,
+          ),
       ])}
     </div>
   );
@@ -743,13 +773,132 @@ function Dagensokt({
   );
 }
 
+/** Minutter fra midnatt for «09:15». */
+function minutter(kl: string): number {
+  const [t, m] = kl.split(":").map(Number);
+  return t * 60 + m;
+}
+
+/** ↵ åpner økta (ARBEIDSLISTE 7.5), bare når ingenting annet har fokus. */
+function useEnterApner(id: string | null, apne: (id: string) => void) {
+  useEffect(() => {
+    if (!id) return;
+    const tast = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || harModifikator(e) || e.altKey) return;
+      if (document.activeElement && document.activeElement !== document.body)
+        return;
+      e.preventDefault();
+      apne(id);
+    };
+    window.addEventListener("keydown", tast);
+    return () => window.removeEventListener("keydown", tast);
+  }, [id, apne]);
+}
+
+/**
+ * Økta nå, øverst på I dag (38.6, lerretet UnslopIdag): en blå flate med
+ * tittel, fag, rom og tid, «Fra forrige økt» og «Neste i dag». Nede til
+ * venstre hovedknappen og tid igjen. Før økta har begynt står det når den
+ * begynner.
+ */
+function Naboks({
+  okt,
+  linje,
+  neste,
+  na,
+  onApne,
+}: {
+  okt: Okt;
+  linje: Dagslinje;
+  neste: Okt | null;
+  na: Date;
+  onApne: (id: string) => void;
+}) {
+  const slutt = okt.klokkeslett
+    ? leggTilMinutter(okt.klokkeslett, okt.varighetMin)
+    : null;
+  const naMin = na.getHours() * 60 + na.getMinutes();
+  const pagar =
+    !!okt.klokkeslett && minutter(okt.klokkeslett) <= naMin && !!slutt;
+  const igjen = slutt ? minutter(slutt) - naMin : null;
+  const nar = narTekst(okt.klokkeslett, slutt, na);
+  const rom = okt.sted && /^\d/.test(okt.sted) ? `rom ${okt.sted}` : okt.sted;
+
+  return (
+    <div className="grid max-w-[1100px] grid-cols-[minmax(0,1fr)_auto] gap-6 rounded-lg bg-valgt px-5 pb-4 pt-4">
+      <div className="min-w-0">
+        <button
+          onClick={() => onApne(okt.id)}
+          className="flex min-w-0 items-baseline gap-2 text-left text-[calc(18px*var(--tekst-skala))] font-medium leading-6 hover:text-aksent"
+        >
+          <Fagfirkant farge={okt.farge} klasse="shrink-0 self-center" />
+          <span className="min-w-0 truncate">{okt.tema || okt.fagNavn}</span>
+        </button>
+        <p className="mt-0.5 text-brod text-blekk-dempet">
+          {okt.fagKode}
+          {rom ? ` i ${rom}` : ""}
+          {okt.klokkeslett && (
+            <>
+              ,{" "}
+              <span className="tabular-nums">
+                {okt.klokkeslett}
+                {slutt ? `–${slutt}` : ""}
+              </span>
+            </>
+          )}
+        </p>
+        <div className="mt-3 max-w-[640px]">
+          <ForrigeNotat linje={linje} onApne={onApne} iBoks />
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            onClick={() => onApne(okt.id)}
+            className="inline-flex h-[34px] items-center gap-2 rounded-md bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
+          >
+            {pagar ? "Skår økta" : "Åpne økta"}
+            <kbd className="inline-grid h-[18px] min-w-[18px] place-items-center rounded px-1 font-sans text-[11px] shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]">
+              ↵
+            </kbd>
+          </button>
+          <span className="text-brod tabular-nums text-aksent">
+            {pagar && igjen !== null ? `${igjen} min igjen` : nar}
+          </span>
+        </div>
+      </div>
+      <div className="text-right text-[calc(13.5px*var(--tekst-skala))] leading-5 text-blekk-dempet">
+        {neste ? (
+          <>
+            Neste i dag
+            <button
+              onClick={() => onApne(neste.id)}
+              className="block w-full text-right font-medium text-blekk hover:text-aksent"
+            >
+              <span className="tabular-nums">{neste.klokkeslett}</span>{" "}
+              {neste.tema || neste.fagNavn}
+            </button>
+            {neste.fagKode}
+            {neste.sted
+              ? `, ${/^\d/.test(neste.sted) ? "rom " : ""}${neste.sted}`
+              : ""}
+          </>
+        ) : (
+          "Siste økt i dag"
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Notatet fra forrige økt i faget, som en boks som kan legges sammen. */
 function ForrigeNotat({
   linje,
   onApne,
+  iBoks = false,
 }: {
   linje: Dagslinje;
   onApne: (id: string) => void;
+  /** i boksen øverst (38.6): overskrift og tekst, uten egen ramme */
+  iBoks?: boolean;
 }) {
   const [apen, setApen] = useApen("forside-forrige-notat");
   const { forrige } = linje;
@@ -768,6 +917,23 @@ function ForrigeNotat({
       </p>
     );
   }
+
+  if (iBoks)
+    return (
+      <div className="text-brod leading-[21px]">
+        <b className="block text-liten font-medium text-blekk-dempet">
+          Fra forrige økt
+        </b>
+        <Markdown
+          tekst={logg}
+          onVekslBoks={(nr) => {
+            const ny = vekslBoks(logg, nr);
+            setLogg(ny);
+            void endreOkt(forrige.id, { logg: ny });
+          }}
+        />
+      </div>
+    );
 
   return (
     <div className="rounded-stor border border-linje-medium bg-flate-svak px-3 py-2">

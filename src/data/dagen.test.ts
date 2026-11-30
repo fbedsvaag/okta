@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dagen, enLinje, forrigeOkt } from "./dagen";
+import { dagen, enLinje, forrigeOkt, nesteIDag } from "./dagen";
 
 const o = (
   id: string,
@@ -80,5 +80,32 @@ describe("enLinje", () => {
 
   it("gir null for et notat med bare mellomrom", () => {
     expect(enLinje("  \n ")).toBeNull();
+  });
+});
+
+describe("nesteIDag (38.6)", () => {
+  const dag = "2026-11-30";
+  const alle = [
+    {
+      ...o("forrige", "2026-11-25", { logg: "Start med kildene" }),
+      varighetMin: 90,
+    },
+    { ...o("morgen", dag, { klokkeslett: "08:30" }), varighetMin: 90 },
+    { ...o("lunsj", dag, { klokkeslett: "12:30" }), varighetMin: 90 },
+  ];
+  const kl = (t: number, m: number) => new Date(2026, 10, 30, t, m);
+
+  it("er økta som pågår, med den neste i dag", () => {
+    const n = nesteIDag(alle, dag, kl(9, 0))!;
+    expect(n.okt.id).toBe("morgen");
+    expect(n.neste?.id).toBe("lunsj");
+    expect(n.linje.forrige?.id).toBe("forrige");
+  });
+
+  it("er den neste når ingenting pågår, og null når dagen er over", () => {
+    expect(nesteIDag(alle, dag, kl(10, 30))?.okt.id).toBe("lunsj");
+    expect(nesteIDag(alle, dag, kl(10, 30))?.neste).toBeNull();
+    expect(nesteIDag(alle, dag, kl(14, 0))).toBeNull();
+    expect(nesteIDag(alle, "2026-12-01", kl(9, 0))).toBeNull();
   });
 });
