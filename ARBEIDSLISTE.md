@@ -1199,6 +1199,18 @@ Tegninger: `docs/lerret/UnslopRetning.dc.html`, `UnslopIdag.dc.html`, `UnslopOkt
 - [ ] **38.10 Fjern i resten av appen** når sidene likevel røres: kort i kort, farget venstrekant, pulserende prikker, prikker (·) mellom ord, piler på knapper, versaler med sperring, unødvendige skillelinjer.
 - [ ] **38.11 Lær navnene** (`Navnekort.dc.html`): kort med bilde foran og navn bak i en ekte bunke (neste kort ligger under og løfter seg, ingenting hentes inn). Mellomrom snur, → kan, ← ikke ennå, ⌘Z angre. Hvem: hele gruppa / bare de jeg ikke kan / nye. Ferdig: «11 av 16 sitter» og «Øv på de 5 igjen». Fra «Lær navnene» i øktkortet, Elever og klassen. Hvem man kan lagres lokalt, deles aldri. Mekanismen som Flipper (`kortsett/Kortsett/Views/Practice/CardPracticeView.swift`).
 
+## 39. Samtaleoppsettet og dra og slipp overalt (30.11) — tegnet
+Tegning: docs/lerret/UnslopSamtaler.dc.html. Avklart 30.11: samtaleoppsettet er kritisk og skal se bra ut, og dra og slipp skal være smooth og likt i hele appen.
+
+- 39.1 Vurderingen er en vanlig side med sti («Vurderinger og samtaler / HIS3»), ikke et ark over lista med tom venstrekolonne.
+- 39.2 Toppen: tittel med fagfarge, «Muntlig · Karakter 1–6 · frist ons 16.9» som klikkbare deler, beskrivelsen rett under. «Om vurderingen»-skjemaet nederst og VERSAL-etikettene forsvinner. Faner Planlegg / Gjennomfør / Resultater under.
+- 39.3 Tidsplanen er hoveddelen (venstre). Innstillingene står i en smal kolonne til høyre, i den rekkefølgen du fyller dem: Når (dager, samtale, pause), Hvem (Én og én / I grupper, gruppestørrelse, rekkefølge Alfabetisk / Trukket), Oppgaver, Slik vurderer du, og til slutt «Slett vurderingen og tidsplanen».
+- 39.4 Ingen «Lag tidsplan»-knapp: planen regnes ut på nytt med en gang noe endres. «Trekk rekkefølge» blir fanen Trukket med «Trekk på nytt». «Trekk oppgaver» står i Oppgaver-delen og vises først når det finnes oppgaver. Ingen terning-emoji.
+- 39.5 Når planen ikke går opp: en rød strek i selve tidsplanen der økta slutter, med «10 grupper får ikke plass i økta, som slutter 10:00», «Legg til tor 17.9» (neste økt i faget) og «3 per gruppe». Tidene etter streken er røde. Den løse røde setningen over skjemaet forsvinner.
+- 39.6 Navn i tidsplanen er ikke piller: elevbilde 24 px (initialer som reserve) og «Fornavn E.». Tom oppgaveliste er én linje og «+ Ny oppgave», ikke en stiplet boks. Steppere (− 12 min +) i stedet for pille i pille.
+- 39.7 Dra i tidsplanen: hele raden dras (grep ved hover), tidene står stille og gruppene glir. Et navn dras over i en annen gruppe, som lyser svakt blått. Esc avbryter, ⌥↑/↓ flytter raden med fokus. Bygges på src/ui/dra.ts, ikke HTML5 dataTransfer som samtaler/Timeplan.tsx bruker i dag (det gir nettleserens spøkelsesbilde og ingen glidning).
+- [x] 39.8 Dra og slipp er én mekanikk i hele appen (src/ui/dra.ts, DESIGN.md §8): kortet følger pekeren med svak skygge, naboene glir unna når 30 % er dekket, 240 ms cubic-bezier(0.2, 0.8, 0.2, 1), kortet glir på plass ved slipp, 4 px terskel, klikket etter et drag teller ikke, Esc glir tilbake, ⌥↑/↓ som tastaturvei, autoscroll nær kanten. I dag bruker bare Okter.tsx og Oktplan.tsx dra.ts. Gå gjennom de andre som har onPointerDown, og flytt alt som er drag over: samtaler/Timeplan, tidsplan/Tidsplanliste, ArsTavle, Aret, Klassen, KlassekartGrupper, KlassekartRom, KlassekartKart, muntlig/GjennomforGruppe og innstillinger/Skalaer. Mangler dra.ts noe (fri plassering i klassekartet, flere lister), utvid dra.ts i stedet for å lage en egen variant. Nye regler får tester i dra.test.ts.
+
 ## Ikke nå
 
 Ting som er vurdert og lagt bort med vilje. Står her så de ikke dukker opp

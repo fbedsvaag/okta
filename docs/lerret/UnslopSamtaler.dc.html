@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Samtaler, uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.topp2{padding:16px 32px 0;border-bottom:1px solid var(--linje);flex:none}
+.sti{font-size:13px;color:var(--t3);display:flex;gap:6px;align-items:center}
+.sti a{color:var(--t2);text-decoration:none;cursor:pointer}.sti a:hover{color:var(--t1)}
+.tlinje{display:flex;align-items:center;gap:16px;margin-top:6px}
+.tlinje .tittel{display:flex;align-items:center;gap:10px}
+.meta{display:flex;gap:4px;align-items:center;color:var(--t2);font-size:13.5px;margin-top:4px}
+.meta .ed{cursor:pointer;border-radius:4px;padding:1px 4px;margin:0 -2px}.meta .ed:hover{background:var(--hevet);color:var(--t1)}
+.meta .sep{color:var(--t3)}
+.besk{color:var(--t3);font-size:13.5px;margin-top:2px;cursor:text}
+.topp2 .faner{margin-top:14px}
+.flate2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.plan{overflow:auto;padding:20px 32px 40px;position:relative}
+.planhode{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;max-width:720px}
+.planhode .sum{color:var(--t2)}
+.dagh{display:flex;align-items:baseline;gap:10px;padding:18px 0 6px;max-width:720px;font-weight:600}
+.dagh:first-of-type{padding-top:4px}
+.dagh span{font-weight:400;color:var(--t2);font-size:13.5px}
+.rk{display:grid;grid-template-columns:116px minmax(0,1fr);max-width:720px;border-top:1px solid var(--linje)}
+.rk .tid{height:44px;display:flex;align-items:center;color:var(--t2)}
+.rk.over .tid{color:var(--rod)}
+.gr{position:relative;height:44px;display:flex;align-items:center;gap:2px;padding-left:26px;border-radius:6px;cursor:grab;outline:none;user-select:none}
+.gr:hover{background:var(--papir)}
+.gr:focus-visible{box-shadow:inset 0 0 0 2px var(--blekk)}
+.grep{position:absolute;left:6px;top:50%;margin-top:-7px;opacity:0;color:var(--t3)}
+.gr:hover .grep,.gr:focus-visible .grep{opacity:1}
+.nv2{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 4px;border-radius:6px;cursor:grab;white-space:nowrap}
+.nv2:hover{background:var(--hevet)}
+.ini{width:24px;height:24px;border-radius:50%;background:#e6e4df;display:grid;place-items:center;font-size:10.5px;font-weight:500;color:var(--t2);flex:none}
+.gr.mal{background:var(--blekk-svak)}
+.gr.borte{visibility:hidden}
+.nv2.borte{visibility:hidden}
+.flytt{transition:transform 240ms cubic-bezier(.2,.8,.2,1)}
+.spokelse{font-family:'IBM Plex Sans',-apple-system,sans-serif;font-size:14px;color:var(--t1);position:fixed;z-index:50;pointer-events:none;background:var(--flate);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(28,28,26,.14);cursor:grabbing}
+.spokelse.gr{padding-left:26px}
+.spokelse .grep{opacity:1}
+.grense{max-width:720px;border-top:1.5px solid var(--rod);margin-top:-1px;padding:10px 0 12px 116px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grense b{font-weight:500;color:var(--rod)}
+.grense .knapp{height:30px}
+.hjelp{max-width:720px;margin-top:16px;color:var(--t3);font-size:13px}
+.hjelp kbd.k{margin:0 2px}
+.innst{border-left:1px solid var(--linje);overflow:auto;padding:20px 28px 40px}
+.del{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid var(--linje)}
+.del:last-child{border:0}
+.del h3{font-size:14px;font-weight:600;margin:0 0 12px;display:flex;align-items:baseline;gap:8px}
+.del h3 small{font-weight:400;color:var(--t3);font-size:13px}
+.drad{display:flex;align-items:center;gap:10px;height:36px}
+.drad .hv{flex:1}.drad .hv small{color:var(--t2);font-size:13px;margin-left:6px}
+.x{all:unset;cursor:pointer;color:var(--t3);width:24px;height:24px;display:grid;place-items:center;border-radius:4px}.x:hover{background:var(--hevet);color:var(--t1)}
+.lenke{all:unset;cursor:pointer;color:var(--blekk);font-size:14px}.lenke:hover{text-decoration:underline}
+.felt{display:grid;grid-template-columns:110px auto;align-items:center;row-gap:10px;margin-top:14px}
+.felt>span{color:var(--t2)}
+.steg{display:inline-flex;align-items:center;height:32px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);width:max-content}
+.steg button{all:unset;cursor:pointer;width:30px;height:32px;display:grid;place-items:center;color:var(--t2)}.steg button:hover{color:var(--t1);background:var(--hevet)}
+.steg button:first-child{border-radius:6px 0 0 6px}.steg button:last-child{border-radius:0 6px 6px 0}
+.steg .v{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{color:var(--t3);font-size:13px;margin-top:8px;line-height:19px}
+.del .faner{margin:0 0 4px}
+.tom2{color:var(--t2);margin:10px 0 8px}
+.avk{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer}
+.avk .boks{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2);flex:none}
+.avk .boks.ok{background:var(--blekk);box-shadow:none;display:grid;place-items:center}
+.krit{display:flex;align-items:center;gap:10px;height:38px;border-bottom:1px solid var(--linje)}
+.krit input{all:unset;flex:1;font-size:14px}.krit input::placeholder{color:var(--t3)}
+.lagre{display:flex;gap:4px;margin-top:12px;margin-left:-8px}
+.slett{all:unset;cursor:pointer;color:var(--t3);font-size:13.5px}.slett:hover{color:var(--rod)}
+</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv">Økter</div><div class="nv">Elever</div><div class="nv on">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp2">
+<div class="sti"><a>Vurderinger og samtaler</a><span>/</span><span>HIS3</span></div>
+<div class="tlinje"><span class="tittel"><span class="fk" style="background:#8a5f86"></span>Den kalde krigen</span><span style="flex:1"></span><span class="num t3">0 av 32 ferdig</span><button class="knapp sek">Kopier tidsplan til Teams</button><button class="knapp tekst" aria-label="Mer">&#8943;</button></div>
+<div class="meta"><span class="ed">Muntlig</span><span class="sep">·</span><span class="ed">Karakter 1–6</span><span class="sep">·</span><span class="ed">frist ons 16.9</span></div>
+<div class="besk">Legg til en beskrivelse</div>
+<div class="faner"><button class="fane on" data-t="Planlegg"><span>Planlegg</span></button><button class="fane" data-t="Gjennomfør"><span>Gjennomfør</span></button><button class="fane" data-t="Resultater"><span>Resultater</span></button></div>
+</div>
+<div class="flate2"><div class="plan" id="plan"></div><aside class="innst" id="innst"></aside></div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+
+var ELEVER = ["Amalie Berg", "Aron Dahl", "Ask Eide", "Benedikte Fjell", "Celine Gran", "Daniel Hauge", "Ebba Holm", "Emil Isaksen", "Frida Jensen", "Gabriel Karlsen", "Hedda Lie", "Henrik Lund", "Ida Moe", "Isak Myhre", "Johanne Nes", "Jonas Olsen", "Kaja Paulsen", "Kasper Rød", "Linnea Sand", "Lukas Solberg", "Maja Strand", "Markus Sæther", "Nora Tangen", "Oliver Tveit", "Pernille Ulvik", "Sander Vik", "Selma Wang", "Sigurd Aas", "Thea Bakke", "Tobias Brekke", "Vilde Dale", "William Ek"];
+var DRATID = 240, DEKK = 0.3, TERSKEL = 4;
+var GREP = '<svg class="grep" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.2"/><circle cx="9" cy="3" r="1.2"/><circle cx="5" cy="7" r="1.2"/><circle cx="9" cy="7" r="1.2"/><circle cx="5" cy="11" r="1.2"/><circle cx="9" cy="11" r="1.2"/></g></svg>';
+var S = { min: 12, pause: 3, form: 'g', str: 2, rekke: 'alfa', trekk: 'na', flere: true, krit: 'k',
+  dager: [{ d: 'Ons 16.9', o: 'HIS3-økta', s: 510, e: 600 }], grupper: [] };
+var EKSTRA = [{ d: 'Tor 17.9', o: 'HIS3-økta', s: 615, e: 705 }, { d: 'Fre 18.9', o: 'HIS3-økta', s: 510, e: 600 }];
+function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function ini(n) { var p = n.split(' '); return p[0][0] + p[p.length - 1][0]; }
+function kort(n) { var p = n.split(' '); return p[0] + ' ' + p[p.length - 1][0] + '.'; }
+function stokk(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function lagGrupper(rek) {
+  var n = S.form === 'e' ? 1 : S.str, g = [];
+  for (var i = 0; i < rek.length; i += n) g.push(rek.slice(i, i + n));
+  if (g.length > 1 && g[g.length - 1].length < n) { var r = g.pop(); for (var k = 0; k < r.length; k++) g[g.length - 1 - (k % g.length)].push(r[k]); }
+  S.grupper = g;
+}
+var REKKE = ELEVER.slice();
+lagGrupper(REKKE);
+
+function tider() {
+  var steg = S.min + S.pause, ut = [], gi = 0;
+  S.dager.forEach(function (d, di) {
+    for (var t = d.s; t + S.min <= d.e && gi < S.grupper.length; t += steg) ut.push({ dag: di, t: t, over: false, g: gi++ });
+  });
+  var sist = S.dager[S.dager.length - 1], t2 = ut.length ? ut[ut.length - 1].t + steg : sist.s;
+  while (gi < S.grupper.length) { ut.push({ dag: S.dager.length - 1, t: t2, over: true, g: gi++ }); t2 += steg; }
+  return ut;
+}
+
+function tegnPlan() {
+  var T = tider(), h = '', forrigeDag = -1, over = T.filter(function (x) { return x.over; }).length;
+  var slutt = T.length ? T[T.length - 1].t + S.min : 0;
+  h += '<div class="planhode"><span class="lab" style="margin:0">Tidsplan</span><span class="sum num">' + S.grupper.length + (S.form === 'e' ? ' samtaler' : ' grupper') + ' · 32 elever · ferdig ' + hm(slutt) + '</span></div>';
+  T.forEach(function (x, i) {
+    var d = S.dager[x.dag];
+    if (x.dag !== forrigeDag) { h += '<div class="dagh">' + d.d + '<span class="num">' + d.o + ' ' + hm(d.s) + '–' + hm(d.e) + '</span></div>'; forrigeDag = x.dag; }
+    if (x.over && (i === 0 || !T[i - 1].over))
+      h += '<div class="grense"><b>' + over + (over === 1 ? ' gruppe' : ' grupper') + ' får ikke plass i økta, som slutter ' + hm(d.e) + '.</b>' +
+        (EKSTRA.length ? '<button class="knapp sek" data-a="dag+">Legg til ' + EKSTRA[0].d.toLowerCase() + '</button>' : '') +
+        (S.form === 'g' && S.str < 4 ? '<button class="knapp tekst" data-a="str+">' + (S.str + 1) + ' per gruppe</button>' : '') + '</div>';
+    var g = S.grupper[x.g];
+    h += '<div class="rk' + (x.over ? ' over' : '') + '"><div class="tid num">' + hm(x.t) + '–' + hm(x.t + S.min) + '</div>' +
+      '<div class="gr" tabindex="0" data-g="' + x.g + '">' + GREP + g.map(function (n) { return '<span class="nv2" data-n="' + n + '"><span class="ini">' + ini(n) + '</span>' + kort(n) + '</span>'; }).join('') + '</div></div>';
+  });
+  h += '<div class="hjelp">Dra en rad for å bytte tid, eller et navn over i en annen gruppe. Tidene står stille. Med tastaturet: <kbd class="k">&#8997;</kbd><kbd class="k">&#8593;</kbd><kbd class="k">&#8595;</kbd> flytter raden. <kbd class="k">Esc</kbd> avbryter et drag.</div>';
+  PLAN.innerHTML = h;
+}
+
+function steg(a, v, b) { return '<span class="steg"><button data-a="' + a + '-" aria-label="Mindre">&#8722;</button><span class="v">' + v + '</span><button data-a="' + a + '+" aria-label="Mer">+</button></span>'; }
+function fane(a, val, cur, t) { return '<button class="fane' + (val === cur ? ' on' : '') + '" data-t="' + t + '" data-a="' + a + '" data-v="' + val + '"><span>' + t + '</span></button>'; }
+function tegnInnst() {
+  var h = '<div class="del"><h3>Når</h3>';
+  S.dager.forEach(function (d, i) { h += '<div class="drad"><span class="hv">' + d.d + '<small class="num">' + d.o + ' ' + hm(d.s) + '–' + hm(d.e) + '</small></span>' + (S.dager.length > 1 ? '<button class="x" data-a="dag-" data-v="' + i + '" aria-label="Fjern">&#215;</button>' : '') + '</div>'; });
+  h += (EKSTRA.length ? '<button class="lenke" data-a="dag+">+ Legg til dag</button>' : '');
+  h += '<div class="felt"><span>Samtale</span>' + steg('min', S.min + ' min') + '<span>Pause etter</span>' + steg('pau', S.pause + ' min') + '</div></div>';
+  h += '<div class="del"><h3>Hvem</h3><div class="faner">' + fane('form', 'e', S.form, 'Én og én') + fane('form', 'g', S.form, 'I grupper') + '</div>';
+  if (S.form === 'g') h += '<div class="felt"><span>Gruppe</span>' + steg('str', S.str + ' elever') + '</div><div class="hint">Går det ikke opp, blir de siste gruppene én større.</div>';
+  h += '<div class="felt"><span>Rekkefølge</span><span><span class="faner" style="display:inline-flex">' + fane('rek', 'alfa', S.rekke, 'Alfabetisk') + fane('rek', 'trukket', S.rekke, 'Trukket') + '</span>' + (S.rekke === 'trukket' ? ' <button class="lenke" data-a="trekk" style="margin-left:12px">Trekk på nytt</button>' : '') + '</span></div></div>';
+  h += '<div class="del"><h3>Oppgaver <small>0</small></h3><div class="faner">' + fane('trk', 'na', S.trekk, 'Trekkes nå') + fane('trk', 'under', S.trekk, 'Trekkes under samtalen') + '</div>' +
+    '<div class="tom2">Ingen oppgaver ennå. Hver elev trekker én, og spørsmålene står klare under samtalen.</div><button class="lenke">+ Ny oppgave</button>' +
+    '<label class="avk" data-a="flere"><span class="boks' + (S.flere ? ' ok' : '') + '">' + (S.flere ? '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</span>Samme oppgave kan trekkes flere ganger</label></div>';
+  h += '<div class="del"><h3>Slik vurderer du</h3><div class="faner">' + fane('krit', 'k', S.krit, 'Kriterier') + fane('krit', 'r', S.krit, 'Rubrikk') + '</div>' +
+    '<div class="krit"><span class="boks" style="width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2)"></span><input placeholder="Skriv et kriterium"></div>' +
+    '<div class="hint">Krysses av for hver elev under samtalen. Velg Rubrikk for å beskrive nivåer.</div>' +
+    '<div class="lagre"><button class="knapp tekst">Hent lagret</button><button class="knapp tekst">Lagre som mal</button></div></div>';
+  h += '<div class="del"><button class="slett">Slett vurderingen og tidsplanen</button></div>';
+  INNST.innerHTML = h;
+}
+function tegn() { tegnPlan(); tegnInnst(); }
+
+function handling(a, v) {
+  if (a === 'min+') S.min = Math.min(45, S.min + 1); else if (a === 'min-') S.min = Math.max(3, S.min - 1);
+  else if (a === 'pau+') S.pause = Math.min(15, S.pause + 1); else if (a === 'pau-') S.pause = Math.max(0, S.pause - 1);
+  else if (a === 'str+') { S.str = Math.min(6, S.str + 1); lagGrupper(REKKE); } else if (a === 'str-') { S.str = Math.max(2, S.str - 1); lagGrupper(REKKE); }
+  else if (a === 'form') { S.form = v; lagGrupper(REKKE); }
+  else if (a === 'rek') { S.rekke = v; REKKE = v === 'alfa' ? ELEVER.slice() : stokk(ELEVER); lagGrupper(REKKE); }
+  else if (a === 'trekk') { REKKE = stokk(ELEVER); lagGrupper(REKKE); }
+  else if (a === 'trk') S.trekk = v; else if (a === 'krit') S.krit = v; else if (a === 'flere') S.flere = !S.flere;
+  else if (a === 'dag+' && EKSTRA.length) S.dager.push(EKSTRA.shift());
+  else if (a === 'dag-') EKSTRA.unshift(S.dager.splice(+v, 1)[0]);
+  else return;
+  tegn();
+}
+
+/* ---------- dra og slipp: samme regler som src/ui/dra.ts ---------- */
+var D = null, draget = false;
+function rektangler(sel) { return Array.prototype.map.call(PLAN.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); return { el: e, top: r.top, left: r.left, w: r.width, h: r.height }; }); }
+function lagSpokelse(el, r) {
+  var s = el.cloneNode(true); s.classList.add('spokelse'); s.classList.remove('borte');
+  s.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.w + 'px;height:' + r.h + 'px;transition:transform 120ms ease-out;';
+  document.body.appendChild(s); requestAnimationFrame(function () { s.style.transform = 'scale(1.015)'; }); return s;
+}
+function start(e) {
+  var nv = e.target.closest('.nv2'), gr = e.target.closest('.gr');
+  if (!gr || e.button !== 0) return;
+  D = { type: nv ? 'navn' : 'rad', el: nv || gr, x0: e.clientX, y0: e.clientY, i: +gr.dataset.g, navn: nv ? nv.dataset.n : null, aktiv: false };
+}
+function begynn() {
+  D.aktiv = true; draget = true;
+  D.slots = rektangler('.gr');
+  var r = D.el.getBoundingClientRect(); D.r = { left: r.left, top: r.top, w: r.width, h: r.height };
+  D.sp = lagSpokelse(D.el, D.r); D.el.classList.add('borte'); D.mal = D.i;
+  document.body.style.cursor = 'grabbing';
+  if (D.type === 'rad') D.slots.forEach(function (s) { if (s.el !== D.el) s.el.classList.add('flytt'); });
+}
+function flytt(e) {
+  if (!D) return;
+  var dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+  if (!D.aktiv) { if (Math.abs(dx) + Math.abs(dy) < TERSKEL) return; begynn(); }
+  D.sp.style.left = (D.r.left + (D.type === 'navn' ? dx : 0)) + 'px';
+  D.sp.style.top = (D.r.top + dy) + 'px';
+  if (D.type === 'rad') {
+    var top = D.r.top + dy, bunn = top + D.r.h, t = D.i, n = D.slots.length;
+    if (dy > 0) { for (var j = D.i + 1; j < n; j++) if (bunn > D.slots[j].top + DEKK * D.slots[j].h) t = j; }
+    else { for (var k = D.i - 1; k >= 0; k--) if (top < D.slots[k].top + D.slots[k].h - DEKK * D.slots[k].h) t = k; }
+    if (t !== D.mal) { D.mal = t; skyv(); }
+  } else {
+    var cy = e.clientY, cx = e.clientX, funnet = -1;
+    D.slots.forEach(function (s, i) { if (cy >= s.top && cy <= s.top + s.h && cx >= s.left - 40) funnet = i; });
+    D.slots.forEach(function (s, i) { s.el.classList.toggle('mal', i === funnet && i !== D.i); });
+    D.mal = funnet;
+  }
+}
+function nyPos(i, f, t) { if (i === f) return t; if (f < t && i > f && i <= t) return i - 1; if (t < f && i >= t && i < f) return i + 1; return i; }
+function skyv() { D.slots.forEach(function (s, i) { if (i === D.i) return; var p = nyPos(i, D.i, D.mal); s.el.style.transform = p === i ? '' : 'translateY(' + (D.slots[p].top - s.top) + 'px)'; }); }
+function slipp(avbryt) {
+  if (!D) return; var d = D; D = null; document.body.style.cursor = '';
+  if (!d.aktiv) return;
+  setTimeout(function () { draget = false; }, 0);
+  if (d.type === 'rad') {
+    var t = avbryt ? d.i : d.mal;
+    if (avbryt) { d.mal = d.i; D = d; skyv(); D = null; }
+    var mal = d.slots[t];
+    glid(d.sp, mal.left, mal.top, function () {
+      if (t !== d.i) { var g = S.grupper.splice(d.i, 1)[0]; S.grupper.splice(t, 0, g); }
+      tegnPlan(); fokus(t);
+    });
+  } else {
+    var til = avbryt ? -1 : d.mal;
+    if (til < 0 || til === d.i) { glid(d.sp, d.r.left, d.r.top, function () { d.el.classList.remove('borte'); d.slots.forEach(function (s) { s.el.classList.remove('mal'); }); }); return; }
+    var for0 = rektangler('.nv2');
+    S.grupper[d.i] = S.grupper[d.i].filter(function (n) { return n !== d.navn; });
+    S.grupper[til].push(d.navn);
+    var tom = S.grupper[d.i].length === 0; if (tom) S.grupper.splice(d.i, 1);
+    tegnPlan();
+    var ny = PLAN.querySelector('.nv2[data-n="' + d.navn + '"]'); ny.classList.add('borte');
+    flip(for0, d.navn);
+    var r = ny.getBoundingClientRect();
+    glid(d.sp, r.left, r.top, function () { ny.classList.remove('borte'); });
+  }
+}
+function glid(sp, x, y, ferdig) {
+  sp.style.transition = 'left ' + DRATID + 'ms cubic-bezier(.2,.8,.2,1), top ' + DRATID + 'ms cubic-bezier(.2,.8,.2,1), transform ' + DRATID + 'ms, box-shadow ' + DRATID + 'ms';
+  sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.transform = ''; sp.style.boxShadow = 'none';
+  setTimeout(function () { ferdig(); sp.remove(); }, DRATID);
+}
+function flip(for0, unntak) {
+  var gml = {}; for0.forEach(function (r) { gml[r.el.dataset.n] = r; });
+  PLAN.querySelectorAll('.nv2').forEach(function (el) {
+    var n = el.dataset.n, a = gml[n]; if (!a || n === unntak) return;
+    var b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return;
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.style.transition = 'transform ' + DRATID + 'ms cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; }); });
+  });
+}
+function fokus(i) { var el = PLAN.querySelectorAll('.gr')[i]; if (el && document.activeElement && document.activeElement.closest && document.activeElement.closest('.gr')) el.focus(); }
+function tast(e) {
+  if (e.key === 'Escape' && D) { slipp(true); return; }
+  var gr = document.activeElement && document.activeElement.closest && document.activeElement.closest('.gr');
+  if (!gr || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  var i = +gr.dataset.g, t = e.key === 'ArrowUp' ? i - 1 : i + 1; if (t < 0 || t >= S.grupper.length) return;
+  var rows = PLAN.querySelectorAll('.gr'), a = rows[i], b = rows[t], dy = b.getBoundingClientRect().top - a.getBoundingClientRect().top;
+  a.classList.add('flytt'); b.classList.add('flytt'); a.style.transform = 'translateY(' + dy + 'px)'; b.style.transform = 'translateY(' + (-dy) + 'px)';
+  setTimeout(function () { var g = S.grupper[i]; S.grupper[i] = S.grupper[t]; S.grupper[t] = g; tegnPlan(); PLAN.querySelectorAll('.gr')[t].focus(); }, DRATID);
+}
+var PLAN, INNST;
+class Component extends DCLogic {
+  componentDidMount() {
+    var self = this;
+    function finn() {
+      PLAN = document.getElementById('plan'); INNST = document.getElementById('innst');
+      if (!PLAN) { setTimeout(finn, 30); return; }
+      tegn();
+      PLAN.addEventListener('pointerdown', start);
+      document.addEventListener('click', self._c = function (e) { var b = e.target.closest('[data-a]'); if (!b || draget) return; e.preventDefault(); handling(b.dataset.a, b.dataset.v); });
+      window.addEventListener('pointermove', self._m = flytt);
+      window.addEventListener('pointerup', self._u = function () { slipp(false); });
+      window.addEventListener('keydown', self._k = tast);
+    }
+    finn();
+  }
+  componentWillUnmount() { document.removeEventListener('click', this._c); window.removeEventListener('pointermove', this._m); window.removeEventListener('pointerup', this._u); window.removeEventListener('keydown', this._k); }
+}
+
+</script></body></html>

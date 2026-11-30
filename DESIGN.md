@@ -400,9 +400,23 @@ ble sluppet til plassen sin. Klokkeslettet på kortet ruller tegnvis
 14.10): det som dras er et hvitt kort med skygge som følger pekeren uten
 forsinkelse, naboer gjør plass når kortet dekker 30 % av dem (240 ms,
 `cubic-bezier(0.2, 0.8, 0.2, 1)`), kortet glir på plass ved slipp, ingen
-tekstmarkering, og ingen hopp eller blink. Én felles mekanikk i `src/ui/`,
-ikke en ny variant per skjerm: `ui/dra.ts`, brukt i samtaletimeplanen og
-øktplanen (tidslinjen og lista). Grupper og klassekart står igjen.
+tekstmarkering, og ingen hopp eller blink. Et trykk blir et drag etter
+4 px, og klikket etter et drag teller ikke. Esc avbryter og glir tilbake.
+Nær kanten av en rulleflate ruller den. ⌥↑/↓ flytter en rad med fokus.
+Én felles mekanikk, `ui/dra.ts`, ikke en ny variant per skjerm (39.8):
+
+- `useDra`, en rekkefølge der naboene glir unna: Økter, øktplanen
+  (tidslinjen og lista), samtaletimeplanen, tidsplanen i muntlig og
+  mentorsamtaler, og skalaverdiene i Innstillinger.
+- `useDraTil`, noe som slippes på et mål: kortet svever (`.dra-svev`) og
+  lander (`.dra-lander`, 240 ms). Navn mellom grupper i tidsplanene og i
+  Grupper, elever i klassekartet, kort på årstavla, periode fra lista inn
+  på året, ny del inn i rommet.
+- `folgPeker` alene, fri plassering: delene i rommet, punktene i
+  klassenettverket, periodene på året.
+
+Å dra et skille (tidslinjen, notatfeltet) eller male pulter bruker egne
+pekerløkker; det er ikke dra og slipp.
 Aldri på tekst som skrives, scrolling eller tall som endres.
 
 **Hover er én glassflate som glir** (`ui/Hovermarkor.tsx`), 220 ms med

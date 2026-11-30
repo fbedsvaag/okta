@@ -15,6 +15,7 @@ import {
   type Rotasjon,
 } from "../data/klassekart";
 import { nyId } from "../db";
+import { folgPeker, useDraTil } from "../ui/dra";
 import { IVerktoylinja } from "../ui/Verktoylinje";
 import { hovedtast, harModifikator, tast as visTast } from "../ui/taster";
 
@@ -89,18 +90,6 @@ export function KlassekartRom({
 
   // ------------------------------------------------------------- å dra
 
-  // En del som flyttes på flaten: hvor på delen musa tok tak.
-  const flytt = useRef<{ id: string; dx: number; dy: number } | null>(null);
-  // En ny del som dras inn fra lista til venstre.
-  const [ny, setNy] = useState<{
-    type: Deltype;
-    x: number;
-    y: number;
-    flyttet: boolean;
-  } | null>(null);
-  const nyRef = useRef(ny);
-  nyRef.current = ny;
-
   function iFlaten(klientX: number, klientY: number) {
     const r = flate.current!.getBoundingClientRect();
     return {
@@ -128,33 +117,47 @@ export function KlassekartRom({
     setValgt(del.id);
   }
 
-  useEffect(() => {
-    if (!ny) return;
-    const flytter = (e: PointerEvent) =>
-      setNy((n) => n && { ...n, x: e.clientX, y: e.clientY, flyttet: true });
-    const slipp = (e: PointerEvent) => {
-      const n = nyRef.current;
-      setNy(null);
-      if (!n) return;
-      const p = iFlaten(e.clientX, e.clientY);
-      if (p.inni) leggTil(n.type, p.x, p.y);
-      else if (!n.flyttet) {
-        // Et klikk uten å dra: midt i det synlige utsnittet.
-        const r = flate.current!.parentElement!;
-        leggTil(
-          n.type,
-          r.scrollLeft + r.clientWidth / 2,
-          r.scrollTop + r.clientHeight / 2,
-        );
-      }
-    };
-    window.addEventListener("pointermove", flytter);
-    window.addEventListener("pointerup", slipp);
-    return () => {
-      window.removeEventListener("pointermove", flytter);
-      window.removeEventListener("pointerup", slipp);
-    };
-  }, [ny !== null]);
+  // En ny del som dras inn fra lista til venstre (useDraTil): slippes den
+  // på flaten, legges den der. Et klikk uten å dra legger den midt i det
+  // synlige utsnittet. Esc glir tilbake til lista.
+  const { svev: ny, begynn: begynnNy } = useDraTil<{ x: number; y: number }>({
+    finn: (_under, p) => {
+      const f = iFlaten(p.x, p.y);
+      return f.inni ? { x: f.x, y: f.y } : null;
+    },
+    onSlipp: (type, p) => leggTil(type as Deltype, p.x, p.y),
+    onKlikk: (type) => {
+      const r = flate.current!.parentElement!;
+      leggTil(
+        type as Deltype,
+        r.scrollLeft + r.clientWidth / 2,
+        r.scrollTop + r.clientHeight / 2,
+      );
+    },
+  });
+
+  /**
+   * En del på flaten flyttes fritt (folgPeker) og fester seg til rutenettet.
+   * Esc setter den tilbake der den sto.
+   */
+  function flyttDel(e: React.PointerEvent, d: Del) {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    setValgt(d.id);
+    const p0 = iFlaten(e.clientX, e.clientY);
+    const dx = p0.x - d.x;
+    const dy = p0.y - d.y;
+    const sett = (x: number, y: number) =>
+      endre((ds) => ds.map((z) => (z.id === d.id ? { ...z, x, y } : z)));
+    folgPeker(e, {
+      flytt: (p) => {
+        const q = iFlaten(p.x, p.y);
+        sett(fest(q.x - dx), fest(q.y - dy));
+      },
+      slipp: () => {},
+      avbryt: () => sett(d.x, d.y),
+    });
+  }
 
   // ------------------------------------------------------------ handlinger
 
@@ -323,10 +326,7 @@ export function KlassekartRom({
           {(Object.keys(DELER) as Deltype[]).map((t) => (
             <button
               key={t}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                setNy({ type: t, x: e.clientX, y: e.clientY, flyttet: false });
-              }}
+              onPointerDown={(e) => begynnNy(e, t)}
               className="flex h-[34px] w-full cursor-grab items-center gap-2.5 rounded-[7px] px-2.5 text-left text-[calc(13px*var(--tekst-skala))] hover:bg-flate"
             >
               <span className="flex w-[26px] justify-center">
@@ -365,25 +365,7 @@ export function KlassekartRom({
               del={d}
               valgt={d.id === valgt}
               nummer={nummer.get(d.id) ?? []}
-              onPointerDown={(e) => {
-                e.stopPropagation();
-                setValgt(d.id);
-                const p = iFlaten(e.clientX, e.clientY);
-                flytt.current = { id: d.id, dx: p.x - d.x, dy: p.y - d.y };
-                (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-              }}
-              onPointerMove={(e) => {
-                const f = flytt.current;
-                if (!f || f.id !== d.id) return;
-                const p = iFlaten(e.clientX, e.clientY);
-                const x = fest(p.x - f.dx);
-                const y = fest(p.y - f.dy);
-                if (x !== d.x || y !== d.y)
-                  endre((ds) =>
-                    ds.map((z) => (z.id === d.id ? { ...z, x, y } : z)),
-                  );
-              }}
-              onPointerUp={() => (flytt.current = null)}
+              onPointerDown={(e) => flyttDel(e, d)}
             />
           ))}
 
@@ -409,16 +391,18 @@ export function KlassekartRom({
         </span>
       </div>
 
-      {ny && ny.flyttet && (
+      {ny && (
         <div
-          className="pointer-events-none fixed z-50 opacity-70"
+          className={`pointer-events-none fixed z-50 opacity-70 ${
+            ny.lander ? "dra-lander" : ""
+          }`}
           style={{
-            left: ny.x - DELER[ny.type].b / 2,
-            top: ny.y - DELER[ny.type].h / 2,
+            left: ny.x - DELER[ny.id as Deltype].b / 2,
+            top: ny.y - DELER[ny.id as Deltype].h / 2,
           }}
         >
           <Romdel
-            del={{ id: "", type: ny.type, x: 0, y: 0, rot: 0 }}
+            del={{ id: "", type: ny.id as Deltype, x: 0, y: 0, rot: 0 }}
             valgt={false}
             nummer={[]}
           />

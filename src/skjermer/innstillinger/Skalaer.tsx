@@ -12,6 +12,7 @@ import {
   type Redigerbar,
   type Skalautkast,
 } from "../../data/skalaer";
+import { nyPlass, useDra } from "../../ui/dra";
 import { Bryter, Knapp } from "../../ui/felles";
 import { skalafarge } from "../../ui/farger";
 import { visToast } from "../../ui/Toast";
@@ -64,7 +65,6 @@ export function Skalaer() {
   const [feil, setFeil] = useState<string | null>(null);
   const [nyApen, setNyApen] = useState(false);
   const [forh, setForh] = useState(-1);
-  const [loft, setLoft] = useState(-1);
 
   async function lastListe(velg?: string) {
     const s = await hentSkalaer();
@@ -131,43 +131,31 @@ export function Skalaer() {
     }
   }
 
-  // Dra ⋮⋮ for rekkefølge: rad for rad, slik som i tegningen.
-  function dra(e: React.PointerEvent, i: number) {
-    if (!egen) return;
-    e.preventDefault();
-    let naa = i;
-    const y0 = e.clientY;
-    let flyttet = false;
-    const flytt = (ev: PointerEvent) => {
-      if (!flyttet && Math.abs(ev.clientY - y0) < 4) return;
-      flyttet = true;
-      setLoft(naa);
-      let mal = -1;
-      document.querySelectorAll<HTMLElement>("[data-vr]").forEach((n) => {
-        const r = n.getBoundingClientRect();
-        if (ev.clientY >= r.top && ev.clientY <= r.bottom)
-          mal = Number(n.dataset.vr);
+  // Dra ⋮⋮ for rekkefølge, med den felles mekanikken (ui/dra.ts): raden
+  // følger pekeren og de andre glir unna. ⌥↑/↓ på raden gjør det samme.
+  const nokkelFor = (i: number) => {
+    const v = utkast?.verdier[i];
+    return v ? (v.id ?? `ny-${i}`) : undefined;
+  };
+  const {
+    begynn,
+    reg,
+    stil,
+    erDratt,
+    tast: flyttTast,
+  } = useDra({
+    nokkel: (p) => nokkelFor(p.nr),
+    onSlipp: (fra, mal) => {
+      const til = nyPlass(fra, mal).nr;
+      if (til === fra.nr) return;
+      sett((u) => {
+        const v = [...u.verdier];
+        const [x] = v.splice(fra.nr, 1);
+        v.splice(til, 0, x);
+        return { ...u, verdier: v };
       });
-      if (mal >= 0 && mal !== naa) {
-        const fra = naa;
-        sett((u) => {
-          const v = [...u.verdier];
-          const [x] = v.splice(fra, 1);
-          v.splice(mal, 0, x);
-          return { ...u, verdier: v };
-        });
-        naa = mal;
-        setLoft(mal);
-      }
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
-      setLoft(-1);
-    };
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
-  }
+    },
+  });
 
   const verdier = utkast?.verdier ?? [];
   const fylt = verdier.filter((v) => v.kode.trim());
@@ -306,13 +294,23 @@ export function Skalaer() {
                 return (
                   <div
                     key={v.id ?? `ny-${i}`}
-                    data-vr={i}
-                    className={`skala-rad h-10 border-b border-linje-svak ${loft === i ? "loft" : ""}`}
+                    ref={reg({ gruppe: 0, nr: i })}
+                    data-dra-innhold={v.id ?? `ny-${i}`}
+                    tabIndex={egen ? 0 : undefined}
+                    onKeyDown={
+                      egen
+                        ? (e) => flyttTast(e, { gruppe: 0, nr: i })
+                        : undefined
+                    }
+                    style={stil({ gruppe: 0, nr: i })}
+                    className={`skala-rad h-10 border-b border-linje-svak ${erDratt({ gruppe: 0, nr: i }) ? "loft" : ""}`}
                   >
                     <span
-                      onPointerDown={(e) => dra(e, i)}
+                      onPointerDown={(e) =>
+                        egen && begynn(e, { gruppe: 0, nr: i })
+                      }
                       className={`touch-none select-none tracking-[-1px] text-blekk-svakest ${egen ? "cursor-grab" : ""}`}
-                      title={egen ? "Dra for å flytte" : undefined}
+                      title={egen ? "Dra for å flytte, eller ⌥↑/↓" : undefined}
                     >
                       {egen ? "⋮⋮" : ""}
                     </span>

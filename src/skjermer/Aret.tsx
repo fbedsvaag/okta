@@ -42,6 +42,7 @@ import { Redigerbartnavn } from "../ui/Redigerbartnavn";
 import { ArsTavle } from "./ArsTavle";
 import { Bryter } from "../ui/felles";
 import { IVerktoylinja } from "../ui/Verktoylinje";
+import { folgPeker, useDraTil, type Peker } from "../ui/dra";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 
 /** Fargene en ny periode kan få (lerretet Arsplanlegger). */
@@ -97,11 +98,35 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
   const [nyNavn, setNyNavn] = useState("");
   const [nyFarge, setNyFarge] = useState(NYFARGER[0]);
   const [skjema, setSkjema] = useState(false);
-  const [spokelse, setSpokelse] = useState<{
-    x: number;
-    y: number;
-    p: Periode;
-  } | null>(null);
+  // En periode som ikke er lagt inn, dras fra lista og inn på året
+  // (useDraTil). Målet er plassen på stripa under pekeren.
+  const {
+    svev: spokelse,
+    begynn: begynnFraLista,
+    hjorne: spokelseHjorne,
+  } = useDraTil<number>({
+    finn: (_under, p) => {
+      const r = stripeRef.current?.getBoundingClientRect();
+      if (!r || p.y < r.top - 20 || p.y > r.bottom + 20) return null;
+      const a0 = plassVed(p.x);
+      return a0 >= 0 && a0 < N ? a0 : null;
+    },
+    onSlipp: (id, a0) => {
+      const p = perioder.find((x) => x.id === id);
+      if (!p) return;
+      const g = grenser(lagret, null, a0, N);
+      if (a0 < g.min || a0 > g.maks) {
+        visToast("Slipp perioden på en ledig del av året");
+        return;
+      }
+      const s = medOkter(tilOkt(stripe, a0, 1), g.maks, STANDARD);
+      setValgt(p.id);
+      void bruk(
+        nyFordeling(stripe, p.id, s.fra, s.til),
+        `«${p.navn}» lagt inn: ${spennTekst(s.fra, s.til)}`,
+      );
+    },
+  });
   const stripeRef = useRef<HTMLDivElement>(null);
   // Fjorårets fag, til «Hent fra i fjor …» (20.7).
   const [fjor, setFjor] = useState<Fjorar | null>(null);
@@ -235,7 +260,6 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
     const s0 = lagret.get(id);
     if (!s0) return;
     const bredde = stripeRef.current!.getBoundingClientRect().width / N;
-    const x0 = e.clientX;
     const lengde = s0.til - s0.fra;
     const g = grenser(lagret, id, s0.fra, N);
     // Naboene: en ende kan skyve grensen, men naboen beholder én økt.
@@ -246,12 +270,10 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
     const neste = naboer
       .filter(([, s]) => s.fra > s0.til)
       .sort((a, b) => a[1].fra - b[1].fra)[0]?.[1];
-    let flyttet = false;
     let siste: Utkast = { id, fra: s0.fra, til: s0.til };
 
-    const flytt = (ev: PointerEvent) => {
-      const d = Math.round((ev.clientX - x0) / bredde);
-      if (d !== 0) flyttet = true;
+    const flytt = (p: Peker) => {
+      const d = Math.round(p.dx / bredde);
       let fra = s0.fra;
       let til = s0.til;
       if (modus === "flytt") {
@@ -284,24 +306,30 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
       siste = { id, fra, til };
       setUtkast(siste);
     };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
-      setUtkast(null);
-      if (!flyttet) {
-        setValgt((v) => (v === id ? null : id));
-        return;
-      }
-      setValgt(id);
-      const p = perId.get(id);
-      void bruk(
-        nyFordeling(stripe, id, siste.fra, siste.til),
-        `«${p?.navn}»: ${spennTekst(siste.fra, siste.til)} · ${oktertall(stripe, siste.fra, siste.til)} økter`,
-      );
-    };
     setUtkast(siste);
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
+    // Felles pekerløkke (ui/dra.ts). Et trykk uten å dra velger perioden;
+    // Esc lar den stå som den sto.
+    folgPeker(e, {
+      rull: "ingen",
+      flytt,
+      slipp: () => {
+        setUtkast(null);
+        // Under én økt flyttet: som et klikk.
+        if (siste.fra === s0.fra && siste.til === s0.til)
+          return setValgt((v) => (v === id ? null : id));
+        setValgt(id);
+        const p = perId.get(id);
+        void bruk(
+          nyFordeling(stripe, id, siste.fra, siste.til),
+          `«${p?.navn}»: ${spennTekst(siste.fra, siste.til)} · ${oktertall(stripe, siste.fra, siste.til)} økter`,
+        );
+      },
+      avbryt: () => setUtkast(null),
+      klikk: () => {
+        setUtkast(null);
+        setValgt((v) => (v === id ? null : id));
+      },
+    });
   }
 
   /** Dra over en tom del av året: en ny periode. */
@@ -323,24 +351,28 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
     setValgt(null);
     setNy({ fra: a, til: a });
     let sist = { fra: a, til: a };
-    const flytt = (ev: PointerEvent) => {
-      const b = Math.max(g.min, Math.min(g.maks, plassVed(ev.clientX)));
-      sist = {
-        fra: tilOkt(stripe, Math.min(a, b), 1),
-        til: tilOkt(stripe, Math.max(a, b), -1),
-      };
-      setNy(sist);
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
+    const ferdig = () => {
       if (sist.til - sist.fra < 1) sist = medOkter(sist.fra, g.maks, STANDARD);
       setNy(sist);
       setNyNavn("");
       setSkjema(true);
     };
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
+    // Felles pekerløkke: spennet følger pekeren med en gang. Esc angrer.
+    folgPeker(e, {
+      terskel: 0,
+      rull: "ingen",
+      flytt: (p) => {
+        const b = Math.max(g.min, Math.min(g.maks, plassVed(p.x)));
+        sist = {
+          fra: tilOkt(stripe, Math.min(a, b), 1),
+          til: tilOkt(stripe, Math.max(a, b), -1),
+        };
+        setNy(sist);
+      },
+      slipp: ferdig,
+      klikk: ferdig,
+      avbryt: () => setNy(null),
+    });
   }
 
   /** Fra `fra`: så mange økter som er plass til før `maks`. */
@@ -374,37 +406,6 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
       `«${navn}» laget: ${spennTekst(spenn.fra, spenn.til)}`,
     );
     await last();
-  }
-
-  /** Dra en periode som ikke er lagt inn, fra lista og inn på året. */
-  function draFraLista(e: React.PointerEvent, p: Periode) {
-    e.preventDefault();
-    e.stopPropagation();
-    setSpokelse({ x: e.clientX, y: e.clientY, p });
-    const flytt = (ev: PointerEvent) =>
-      setSpokelse({ x: ev.clientX, y: ev.clientY, p });
-    const slipp = (ev: PointerEvent) => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
-      setSpokelse(null);
-      const r = stripeRef.current!.getBoundingClientRect();
-      if (ev.clientY < r.top - 20 || ev.clientY > r.bottom + 20) return;
-      const a0 = plassVed(ev.clientX);
-      if (a0 < 0 || a0 >= N) return;
-      const g = grenser(lagret, null, a0, N);
-      if (a0 < g.min || a0 > g.maks) {
-        visToast("Slipp perioden på en ledig del av året");
-        return;
-      }
-      const s = medOkter(tilOkt(stripe, a0, 1), g.maks, STANDARD);
-      setValgt(p.id);
-      void bruk(
-        nyFordeling(stripe, p.id, s.fra, s.til),
-        `«${p.navn}» lagt inn: ${spennTekst(s.fra, s.til)}`,
-      );
-    };
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
   }
 
   // -------------------------------------------------------------- tegning
@@ -789,7 +790,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                   return n;
                 })
               }
-              onDra={(e) => draFraLista(e, p)}
+              onDra={(e) => begynnFraLista(e, p.id)}
               onNavn={async (navn) => {
                 await endrePeriode(p.id, { navn });
                 await last();
@@ -962,14 +963,14 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
 
       {spokelse && (
         <div
-          className="aret-spokelse"
+          className={`aret-spokelse ${spokelse.lander ? "dra-lander" : ""}`}
           style={{
-            left: spokelse.x,
-            top: spokelse.y,
-            background: spokelse.p.farge ?? "var(--color-blekk-dempet)",
+            ...spokelseHjorne(spokelse),
+            background:
+              perId.get(spokelse.id)?.farge ?? "var(--color-blekk-dempet)",
           }}
         >
-          {spokelse.p.navn}
+          {perId.get(spokelse.id)?.navn}
         </div>
       )}
     </div>

@@ -28,6 +28,7 @@ import {
 import { kortnavn } from "../data/karttegning";
 import { IVerktoylinja } from "../ui/Verktoylinje";
 import { Bryter } from "../ui/felles";
+import { useDraTil } from "../ui/dra";
 import { Elevfoto } from "../ui/Elevfoto";
 import { Avkrysning, innsatsfarge } from "./KlassekartKart";
 import { hovedtast, tast as visTast } from "../ui/taster";
@@ -51,7 +52,6 @@ import { gruppeTeams, type Navnevalg } from "../data/gruppebilde";
  * som sist» regner på.
  */
 /** Hvor lenge navnet bruker på å lande når det slippes (ms). */
-const LANDING = 280;
 
 /** Et lagret gruppesett for en annen klasse eller et annet fag (25.7). */
 export type AnnetSett = {
@@ -368,80 +368,41 @@ export function KlassekartGrupper({
 
   // ------------------------------------------------------------- å dra
 
-  const [dra, setDra] = useState<{
-    elevId: string;
-    x: number;
-    y: number;
-    flyttet: boolean;
-    /** gruppa pekeren er over nå; null = ingen */
-    mal: number | null;
-    /** sluppet: navnet glir til plassen sin før gruppene oppdateres */
-    lander?: boolean;
-  } | null>(null);
-  const draRef = useRef(dra);
-  draRef.current = dra;
-
-  useEffect(() => {
-    if (!dra) return;
-    const flytter = (e: PointerEvent) => {
-      const over = document
-        .elementFromPoint(e.clientX, e.clientY)
-        ?.closest<HTMLElement>("[data-gruppe]");
-      const mal = over ? Number(over.dataset.gruppe) : null;
-      setDra(
-        (d) =>
-          d && {
-            ...d,
-            x: e.clientX,
-            y: e.clientY,
-            mal,
-            flyttet:
-              d.flyttet || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4,
-          },
-      );
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytter);
-      window.removeEventListener("pointerup", slipp);
-      const d = draRef.current;
-      if (!d?.flyttet) {
-        setDra(null);
-        return;
-      }
-      // Navnet glir rolig ned på plassen sin — den nye i gruppa, eller
-      // tilbake der det kom fra — og først da oppdateres gruppene.
+  // Et navn dras over i en annen gruppe (useDraTil). Ved slipp glir det
+  // rolig ned på plassen sin — den nye i gruppa, eller tilbake der det kom
+  // fra — og først da oppdateres gruppene. Esc glir tilbake.
+  const {
+    svev,
+    begynn: begynnNavn,
+    hjorne,
+  } = useDraTil<number>({
+    finn: (under) => {
+      const over = under?.closest<HTMLElement>("[data-gruppe]");
+      return over ? Number(over.dataset.gruppe) : null;
+    },
+    land: (elevId, mal) => {
       const plass =
-        document.querySelector<HTMLElement>("[data-gruppe-plass]") ??
-        document.querySelector<HTMLElement>(`[data-elev-rad="${d.elevId}"]`);
+        (mal !== null &&
+          document.querySelector<HTMLElement>("[data-gruppe-plass]")) ||
+        document.querySelector<HTMLElement>(
+          `[data-elev-rad="${CSS.escape(elevId)}"]`,
+        );
       const r = plass?.getBoundingClientRect();
-      const flytt =
-        d.mal !== null && !!document.querySelector("[data-gruppe-plass]");
-      setDra({
-        ...d,
-        lander: true,
-        x: r ? r.left + 64 : d.x,
-        y: r ? r.top + r.height / 2 : d.y,
+      return r ? { x: r.left, y: r.top } : undefined;
+    },
+    onSlipp: (elevId, til) => {
+      if (grupper[til]?.includes(elevId)) return;
+      setGrupper((gr) => {
+        const ny = gr.map((g) => g.filter((x) => x !== elevId));
+        ny[til].push(elevId);
+        return ny;
       });
-      window.setTimeout(() => {
-        if (flytt && d.mal !== null) {
-          const til = d.mal;
-          setGrupper((gr) => {
-            const ny = gr.map((g) => g.filter((x) => x !== d.elevId));
-            ny[til].push(d.elevId);
-            return ny;
-          });
-          setLagret(false);
-        }
-        setDra(null);
-      }, LANDING);
-    };
-    window.addEventListener("pointermove", flytter);
-    window.addEventListener("pointerup", slipp);
-    return () => {
-      window.removeEventListener("pointermove", flytter);
-      window.removeEventListener("pointerup", slipp);
-    };
-  }, [dra !== null]);
+      setLagret(false);
+    },
+  });
+  const dra = svev
+    ? { elevId: svev.id, flyttet: true, mal: svev.mal, lander: svev.lander }
+    : null;
 
   const navnPa = (id: string) => {
     const e = elevAv.get(id);
@@ -706,16 +667,7 @@ export function KlassekartGrupper({
                     <div
                       key={id}
                       data-elev-rad={id}
-                      onPointerDown={(ev) => {
-                        ev.preventDefault();
-                        setDra({
-                          elevId: id,
-                          x: ev.clientX,
-                          y: ev.clientY,
-                          flyttet: false,
-                          mal: null,
-                        });
-                      }}
+                      onPointerDown={(ev) => begynnNavn(ev, id)}
                       className={`flex h-9 cursor-grab items-center gap-[9px] rounded-lg bg-ark px-2 shadow-[0_0_0_1px_var(--color-linje-medium)] ${
                         dra?.flyttet && dra.elevId === id
                           ? mister
@@ -943,17 +895,17 @@ export function KlassekartGrupper({
           onLukk={() => setVisBilde(false)}
         />
       )}
-      {dra?.flyttet && (
+      {svev && (
         <div
-          className={`pointer-events-none fixed z-50 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-lg bg-ark px-3 py-1.5 text-brod ${
-            dra.lander
-              ? "gruppe-lander rotate-0 shadow-[0_1px_3px_rgba(28,28,26,.12)]"
-              : "rotate-[-1.5deg] shadow-[0_10px_24px_rgba(28,28,26,.22)]"
+          className={`dra-svev flex items-center gap-[9px] rounded-lg px-2 text-brod ${
+            svev.lander
+              ? "dra-lander gruppe-lander rotate-0 shadow-[0_1px_3px_rgba(28,28,26,.12)]"
+              : "rotate-[-1.5deg]"
           }`}
-          style={{ left: dra.x, top: dra.y }}
+          style={{ ...hjorne(svev), height: svev.h }}
         >
-          <Elevfoto elevId={dra.elevId} storrelse={22} />
-          {elevAv.get(dra.elevId)?.fornavn}
+          <Elevfoto elevId={svev.id} storrelse={24} />
+          {elevAv.get(svev.id)?.fornavn}
         </div>
       )}
     </div>

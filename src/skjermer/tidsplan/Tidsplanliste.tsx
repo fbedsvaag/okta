@@ -1,8 +1,8 @@
 import { flytt, type Utlagtdag } from "../../data/tidsplan";
 import { medlemmerAv } from "../../data/samtale";
-import { nyPlass, useDra, type Mal } from "../../ui/dra";
+import { nyPlass, useDra, useDraTil, type Mal } from "../../ui/dra";
 import { langDato } from "../samtaler/deler";
-import { useState, type PointerEvent as Trykk, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Ticker } from "../../ui/Ticker";
 
@@ -62,7 +62,7 @@ export function Tidsplanliste({
   const start = (dag: number) =>
     utlagt.slice(0, dag).reduce((n, d) => n + d.rader.length, 0);
 
-  const { dra, reg, begynn, draget, stil, erDratt, malPlass } = useDra({
+  const { dra, reg, begynn, tast, draget, stil, erDratt, malPlass } = useDra({
     nokkel: (p) => utlagt[p.gruppe]?.rader[p.nr]?.elevId,
     onSlipp: (fra, mal: Mal) => {
       const til = nyPlass(fra, mal);
@@ -81,58 +81,34 @@ export function Tidsplanliste({
       utlagt[malPlass.gruppe]?.rader[malPlass.nr - 1])
     : undefined;
 
-  // En pille som dras: den følger pekeren, og plassen den er over, lyser.
-  // `over`: plassen, null = egen plass, undefined = ingen steder.
-  const [pille, setPille] = useState<{
-    elevId: string;
-    fra: string;
-    x: number;
-    y: number;
-    over: string | null | undefined;
-  } | null>(null);
+  // Et navn som dras (useDraTil): det svever med pekeren, og plassen det
+  // er over, lyser. `til`: plassen, null = egen plass.
   const kanFlytteMedlem = kanDra && grupper && !!onFlyttMedlem;
-
-  function begynnPille(e: Trykk, elevId: string, fra: string) {
-    if (e.button !== 0 || !kanFlytteMedlem) return;
-    e.preventDefault();
-    const sx = e.clientX;
-    const sy = e.clientY;
-    let aktiv = false;
-    let over: string | null | undefined;
-    const flyttPille = (ev: PointerEvent) => {
-      if (!aktiv) {
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
-        aktiv = true;
-        draget.current = true;
-        document.documentElement.dataset.drar = "";
-        window.getSelection()?.removeAllRanges();
-      }
-      const under = document.elementFromPoint(
-        ev.clientX,
-        ev.clientY,
-      ) as HTMLElement | null;
+  const plassAv = (elevId: string) =>
+    flat.find((p) => medlemmerAv(p).includes(elevId));
+  const {
+    svev: pille,
+    begynn: begynnPille,
+    hjorne,
+  } = useDraTil<{ til: string | null }>({
+    finn: (under, _p, elevId) => {
+      if (under?.closest("[data-egen-plass]")) return { til: null };
       const plass = under?.closest<HTMLElement>("[data-plass]")?.dataset.plass;
-      over = under?.closest("[data-egen-plass]")
-        ? null
-        : plass && plass !== fra
-          ? plass
-          : undefined;
-      setPille({ elevId, fra, x: ev.clientX, y: ev.clientY, over });
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flyttPille);
-      window.removeEventListener("pointerup", slipp);
-      window.removeEventListener("pointercancel", slipp);
-      delete document.documentElement.dataset.drar;
-      setPille(null);
-      if (aktiv && over !== undefined) onFlyttMedlem?.(elevId, over);
-      // Klikket som kommer etter slippet, er ikke et klikk.
-      window.setTimeout(() => (draget.current = false), 0);
-    };
-    window.addEventListener("pointermove", flyttPille);
-    window.addEventListener("pointerup", slipp);
-    window.addEventListener("pointercancel", slipp);
-  }
+      return plass && plass !== plassAv(elevId) ? { til: plass } : null;
+    },
+    land: (elevId, mal) => {
+      const sel =
+        mal === null
+          ? `[data-pille="${CSS.escape(elevId)}"]`
+          : mal.til === null
+            ? "[data-egen-plass]"
+            : `[data-plass="${CSS.escape(mal.til)}"] [data-dra-innhold]`;
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? { x: r.left, y: r.top } : undefined;
+    },
+    onSlipp: (elevId, mal) => onFlyttMedlem?.(elevId, mal.til),
+  });
+  const over = pille?.mal === null ? undefined : pille?.mal.til;
 
   if (utlagt.length === 0)
     return (
@@ -163,7 +139,7 @@ export function Tidsplanliste({
             const info = rad(medlemmer[0]);
             const borte = info.borte;
             const erValgt = valgt === r.elevId;
-            const slippHer = pille?.over === r.elevId;
+            const slippHer = !!pille && over === r.elevId;
             // Lunsjen står foran den første samtalen etter den.
             const lunsjHer =
               d.lunsj &&
@@ -182,6 +158,10 @@ export function Tidsplanliste({
                       ? (e) => begynn(e, { gruppe: di, nr: ri })
                       : undefined
                   }
+                  tabIndex={kanDra ? 0 : undefined}
+                  onKeyDown={
+                    kanDra ? (e) => tast(e, { gruppe: di, nr: ri }) : undefined
+                  }
                   onClick={() => {
                     if (draget.current) return;
                     onVelg(r.elevId);
@@ -194,7 +174,7 @@ export function Tidsplanliste({
                       : "grid-cols-[96px_minmax(0,1fr)]"
                   } ${
                     slippHer
-                      ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+                      ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)] transition-[background-color,box-shadow] duration-200"
                       : erValgt
                         ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(36,70,138,.12)]"
                         : dra || pille
@@ -247,14 +227,15 @@ export function Tidsplanliste({
                             <span
                               key={id}
                               data-ikke-dra
+                              data-pille={id}
                               onPointerDown={(e) =>
-                                begynnPille(e, id, r.elevId)
+                                kanFlytteMedlem && begynnPille(e, id)
                               }
                               title={navn.get(id)}
                               className={`inline-flex h-[24px] max-w-full items-center gap-1.5 rounded-full px-2 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)] transition-opacity duration-200 ${
                                 kanFlytteMedlem ? "cursor-grab touch-none" : ""
                               } ${
-                                pille?.elevId === id
+                                pille?.id === id
                                   ? "opacity-30"
                                   : erValgt
                                     ? "bg-flate"
@@ -338,11 +319,11 @@ export function Tidsplanliste({
         </div>
       ))}
       {/* Mens en pille dras: slipp her, så får eleven en egen plass. */}
-      {pille && medlemmerAv(pille.fra).length > 1 && (
+      {pille && medlemmerAv(plassAv(pille.id) ?? "").length > 1 && (
         <div
           data-egen-plass
           className={`mx-1 mb-2 grid h-11 place-items-center rounded-[10px] border border-dashed text-liten transition-colors duration-200 ${
-            pille.over === null
+            over === null
               ? "border-aksent bg-valgt text-blekk"
               : "border-linje-sterk text-blekk-svak"
           }`}
@@ -361,10 +342,12 @@ export function Tidsplanliste({
         createPortal(
           <span
             aria-hidden
-            className="pointer-events-none fixed z-[80] inline-flex h-[26px] items-center rounded-full bg-ark px-3 text-[12.5px] shadow-[var(--shadow-ark)]"
-            style={{ left: pille.x + 10, top: pille.y - 13 }}
+            className={`dra-svev inline-flex items-center rounded-full px-2 text-[12.5px] ${
+              pille.lander ? "dra-lander" : ""
+            }`}
+            style={{ ...hjorne(pille), height: pille.h }}
           >
-            {visNavn(pille.elevId)}
+            {visNavn(pille.id)}
           </span>,
           document.body,
         )}

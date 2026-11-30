@@ -3,8 +3,6 @@ import { TEMATEKST, temafarge } from "../../ui/farger";
 
 export type Modus = "fag" | "mentor";
 
-/** Datatypen når et navn dras ut av en gruppe (ikke hele raden). */
-export const ELEVDRAG = "application/x-okta-elev";
 export type Visning = "timeplan" | "fordeling" | "alfabetisk";
 
 /** En dag slik den vises i timeplanen. */

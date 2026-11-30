@@ -1,5 +1,6 @@
 import { Fragment } from "react";
-import { nyPlass, useDra, type Mal } from "../../ui/dra";
+import { createPortal } from "react-dom";
+import { nyPlass, useDra, useDraTil, type Mal } from "../../ui/dra";
 import { useArk } from "../../ui/Arkstabel";
 import {
   merknad,
@@ -13,7 +14,7 @@ import { Ikon, Kappet } from "../../ui/felles";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { Ticker } from "../../ui/Ticker";
 import { Temarute, langDato } from "./deler";
-import { ELEVDRAG, type Dagplan } from "./deler";
+import { type Dagplan } from "./deler";
 
 /**
  * Timeplanen: én bolk per dag, én rad per samtale.
@@ -68,6 +69,7 @@ export function Timeplan({
     dra,
     reg,
     begynn,
+    tast,
     draget,
     erDratt: erDrattP,
     byttesMed: byttesMedP,
@@ -82,6 +84,33 @@ export function Timeplan({
   const erDratt = (dag: number, rad: number) => erDrattP(P(dag, rad));
   const byttesMed = (dag: number, rad: number) => byttesMedP(P(dag, rad));
   const stil = (dag: number, rad: number) => stilP(P(dag, rad));
+
+  // Et navn dratt ut av en gruppe (useDraTil): det svever med pekeren, og
+  // raden det er over, lyser. Ved slipp flyttes eleven dit.
+  const {
+    svev: navnSvev,
+    begynn: begynnNavn,
+    draget: navnDraget,
+    hjorne,
+  } = useDraTil<{ dag: number; rad: number }>({
+    finn: (under, _p, elevId) => {
+      const k = under?.closest<HTMLElement>("[data-tp-plass]")?.dataset.tpPlass;
+      if (!k) return null;
+      const [dag, rad] = k.split(":").map(Number);
+      const r = plan[dag]?.rader[rad];
+      if (!r || r.medlemmer.some((m) => m.id === elevId)) return null;
+      return { dag, rad };
+    },
+    land: (elevId, mal) => {
+      const sel = mal
+        ? `[data-tp-plass="${mal.dag}:${mal.rad}"] [data-dra-innhold]`
+        : `[data-tp-navn="${CSS.escape(elevId)}"]`;
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? { x: r.left, y: r.top } : undefined;
+    },
+    onSlipp: (elevId, mal) => onFlyttElev(elevId, mal.dag, mal.rad),
+  });
+  const navnOver = navnSvev?.mal ?? null;
 
   /** Slippet: innen dagen, eller til en annen dag. */
   function utfor(fra: { dag: number; rad: number }, mal: Mal) {
@@ -183,14 +212,10 @@ export function Timeplan({
               >
                 <div
                   ref={reg(P(dagIdx, radIdx))}
+                  data-tp-plass={`${dagIdx}:${radIdx}`}
                   onPointerDown={(e) => !erLast && begynn(e, P(dagIdx, radIdx))}
-                  // Et navn dratt ut av en gruppe: eleven flyttes hit.
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const elev = e.dataTransfer.getData(ELEVDRAG);
-                    if (elev) onFlyttElev(elev, dagIdx, radIdx);
-                  }}
+                  tabIndex={erLast ? undefined : 0}
+                  onKeyDown={(e) => !erLast && tast(e, P(dagIdx, radIdx))}
                   className={`relative flex touch-none select-none items-center gap-3 border-b border-linje-svak py-2 text-brod ${
                     r.motte ? "" : "opacity-55"
                   } ${
@@ -200,7 +225,10 @@ export function Timeplan({
                         ? "cursor-grabbing"
                         : "cursor-grab hover:bg-flate-svak"
                   } ${
-                    byttesMed(dagIdx, radIdx)
+                    byttesMed(dagIdx, radIdx) ||
+                    (navnSvev &&
+                      navnOver?.dag === dagIdx &&
+                      navnOver.rad === radIdx)
                       ? "bg-valgt ring-1 ring-inset ring-aksent"
                       : ""
                   }`}
@@ -257,16 +285,19 @@ export function Timeplan({
                           <span
                             key={m.id}
                             data-ikke-dra
-                            draggable={!erLast}
-                            onDragStart={(e) => {
-                              // Navnet, ikke hele raden: raden har sitt eget drag.
-                              e.stopPropagation();
-                              e.dataTransfer.setData(ELEVDRAG, m.id);
-                              e.dataTransfer.effectAllowed = "move";
+                            data-tp-navn={m.id}
+                            // Navnet, ikke hele raden: raden har sitt eget drag.
+                            onPointerDown={(e) =>
+                              !erLast && begynnNavn(e, m.id)
+                            }
+                            onClick={() => {
+                              if (navnDraget.current) return;
+                              ark.apneElev(m.id);
                             }}
-                            onClick={() => ark.apneElev(m.id)}
                             title="Klikk for elevkortet, dra til en annen gruppe"
-                            className={`cursor-pointer rounded-full bg-flate px-2 py-px hover:bg-linje-medium ${erLast ? "" : "active:cursor-grab"}`}
+                            className={`cursor-pointer touch-none rounded-full bg-flate px-2 py-px hover:bg-linje-medium ${erLast ? "" : "active:cursor-grab"} ${
+                              navnSvev?.id === m.id ? "opacity-30" : ""
+                            }`}
                           >
                             {m.navn}
                           </span>
@@ -379,6 +410,21 @@ export function Timeplan({
           })}
         </section>
       ))}
+      {navnSvev &&
+        createPortal(
+          <span
+            aria-hidden
+            className={`dra-svev inline-flex items-center rounded-full px-2 text-brod ${
+              navnSvev.lander ? "dra-lander" : ""
+            }`}
+            style={{ ...hjorne(navnSvev), height: navnSvev.h }}
+          >
+            {plan
+              .flatMap((d) => d.rader.flatMap((r) => r.medlemmer))
+              .find((m) => m.id === navnSvev.id)?.navn ?? ""}
+          </span>,
+          document.body,
+        )}
     </div>
   );
 }

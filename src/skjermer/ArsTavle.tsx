@@ -14,9 +14,7 @@ import { visToast } from "../ui/Toast";
 import { leggTilAngring } from "../ui/angre";
 import { Vurderingsikon } from "../ui/Vurderingsikon";
 import { Redigerbartnavn } from "../ui/Redigerbartnavn";
-
-/** Hvor lenge innholdet bruker på å lande når det slippes (ms). */
-const LANDING = 280;
+import { useDraTil } from "../ui/dra";
 
 /** En periode som legges inn fra tavla, får så mange økter. */
 const STANDARD = 8;
@@ -60,22 +58,70 @@ export function ArsTavle({
   );
   const fylt = rekke.filter((o) => o.tema).length;
 
+  const [nyNavn, setNyNavn] = useState("");
+  const tavle = useRef<HTMLDivElement>(null);
+
+  /*
+   * Dra et kort (useDraTil, som i Økter-lista, 16.4): innholdet svever med
+   * pekeren; det du står over, tones ned; plassen du kom fra viser det som
+   * havner der. Over et annet kort byttes de, over en nabokolonne utenom
+   * kortene legges økta der. Ved slipp glir innholdet ned på målet (eller
+   * tilbake), og så byttes de. Esc glir tilbake.
+   */
+  const {
+    svev,
+    begynn: begynnSvev,
+    hjorne: svevHjorne,
+  } = useDraTil<{ mal: number; kol: number | null }>({
+    finn: (under, _p, id) => {
+      const nr = Number(id);
+      const kortEl = under?.closest<HTMLElement>("[data-tavle-kort]");
+      if (kortEl) return { mal: Number(kortEl.dataset.tavleKort), kol: null };
+      const kolEl = under?.closest<HTMLElement>("[data-tavle-kol]");
+      if (!kolEl) return null;
+      const i = Number(kolEl.dataset.tavleKol);
+      const egen = kol.findIndex((k) => k.okter.includes(rekke[nr]));
+      return i === egen ? null : { mal: nr, kol: i };
+    },
+    land: (id, m) => {
+      const nr = Number(id);
+      if (m?.kol != null) return undefined;
+      const byttes = !!m && m.mal !== nr && rekke[m.mal].skaret === 0;
+      const r = hjorne(byttes ? m!.mal : nr);
+      return r ? { x: r.left, y: r.top } : undefined;
+    },
+    onSlipp: (id, m) => {
+      const nr = Number(id);
+      if (m.kol !== null) void plasserKort(nr, m.kol);
+      else if (m.mal !== nr && rekke[m.mal].skaret === 0) void bytt(nr, m.mal);
+      else if (m.mal !== nr)
+        visToast("Skårede økter ligger fast og kan ikke byttes.");
+    },
+  });
   /**
    * Kortet som dras, og målet: et annet kort (bytt) eller en nabokolonne.
    * `x`/`y` er der innholdet svever (øvre venstre hjørne), `b` bredden.
-   * `lander`: sluppet, og innholdet glir ned på plassen sin.
    */
-  const [dra, setDra] = useState<{
-    fra: number;
-    mal: number;
-    kol: number | null;
-    x: number;
-    y: number;
-    b: number;
-    lander?: boolean;
-  } | null>(null);
-  const [nyNavn, setNyNavn] = useState("");
-  const tavle = useRef<HTMLDivElement>(null);
+  const dra = svev
+    ? {
+        fra: Number(svev.id),
+        mal: svev.mal?.mal ?? Number(svev.id),
+        kol: svev.mal?.kol ?? null,
+        x: svevHjorne(svev).left,
+        y: svevHjorne(svev).top,
+        b: svev.b,
+        lander: svev.lander,
+      }
+    : null;
+
+  function begynnDra(e: React.PointerEvent, nr: number) {
+    if (rekke[nr].skaret > 0) return;
+    begynnSvev(
+      e,
+      String(nr),
+      (e.currentTarget as Element).closest("[data-tavle-kort]"),
+    );
+  }
 
   /** Kortet du står over, når et slipp der er et bytte. */
   const malNr = dra && dra.kol === null && dra.fra !== dra.mal ? dra.mal : null;
@@ -140,85 +186,6 @@ export function ArsTavle({
     tavle.current
       ?.querySelector<HTMLElement>(`[data-tavle-kort="${nr}"]`)
       ?.getBoundingClientRect();
-
-  /*
-   * Som i Økter-lista (16.4): innholdet du drar, svever med pekeren; det du
-   * står over, tones ned; plassen du kom fra viser det som havner der. Ved
-   * slipp glir innholdet ned på målet (eller tilbake), og så byttes de.
-   */
-  function begynnDra(e: React.PointerEvent, nr: number) {
-    if (rekke[nr].skaret > 0) return;
-    e.preventDefault();
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    const start = hjorne(nr);
-    const dx = x0 - (start?.left ?? x0);
-    const dy = y0 - (start?.top ?? y0);
-    const b = start?.width ?? 246;
-    let flyttet = false;
-    let mal = nr;
-    let kolMal: number | null = null;
-    const flytt_ = (ev: PointerEvent) => {
-      if (!flyttet && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 4)
-        return;
-      flyttet = true;
-      // Nær kanten ruller tavla sidelengs.
-      const t = tavle.current;
-      if (t) {
-        const r = t.getBoundingClientRect();
-        if (ev.clientX > r.right - 60) t.scrollLeft += 14;
-        else if (ev.clientX < r.left + 60) t.scrollLeft -= 14;
-      }
-      // Over et kort: bytt. Over en annen kolonne, utenom kortene: plasser.
-      const el = document.elementFromPoint(ev.clientX, ev.clientY);
-      const under = el?.closest<HTMLElement>("[data-tavle-kort]");
-      const kolEl = el?.closest<HTMLElement>("[data-tavle-kol]");
-      if (under) {
-        mal = Number(under.dataset.tavleKort);
-        kolMal = null;
-      } else if (kolEl) {
-        const i = Number(kolEl.dataset.tavleKol);
-        const egen = kol.findIndex((k) => k.okter.includes(rekke[nr]));
-        kolMal = i === egen ? null : i;
-        mal = nr;
-      }
-      setDra({
-        fra: nr,
-        mal,
-        kol: kolMal,
-        x: ev.clientX - dx,
-        y: ev.clientY - dy,
-        b,
-      });
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt_);
-      window.removeEventListener("pointerup", slipp);
-      if (!flyttet) {
-        setDra(null);
-        return;
-      }
-      if (kolMal !== null) {
-        setDra(null);
-        void plasserKort(nr, kolMal);
-        return;
-      }
-      // Glir ned på målet, eller tilbake når det ikke blir noe bytte.
-      const byttes = mal !== nr && rekke[mal].skaret === 0;
-      const land = hjorne(byttes ? mal : nr);
-      setDra((d) =>
-        d && land ? { ...d, x: land.left, y: land.top, lander: true } : d,
-      );
-      window.setTimeout(() => {
-        setDra(null);
-        if (byttes) void bytt(nr, mal);
-        else if (mal !== nr)
-          visToast("Skårede økter ligger fast og kan ikke byttes.");
-      }, LANDING);
-    };
-    window.addEventListener("pointermove", flytt_);
-    window.addEventListener("pointerup", slipp);
-  }
 
   async function grense(i: number, retning: "minus" | "pluss") {
     const a = kol[i];
@@ -490,7 +457,7 @@ export function ArsTavle({
           <div
             aria-hidden
             className={`pointer-events-none fixed z-50 grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 rounded-[10px] bg-ark px-2 py-[7px] text-[calc(12.5px*var(--tekst-skala))] ${
-              dra.lander ? "tavle-lander" : ""
+              dra.lander ? "dra-lander" : ""
             }`}
             style={{
               left: dra.x,

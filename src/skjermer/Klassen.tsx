@@ -18,6 +18,7 @@ import { Elevfoto } from "../ui/Elevfoto";
 import { useArk } from "../ui/Arkstabel";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 import { IVerktoylinja } from "../ui/Verktoylinje";
+import { folgPeker } from "../ui/dra";
 
 const LILLA = "#7d6bb0";
 const BLA = "#4f7ac0";
@@ -274,39 +275,41 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
   const gjensidig = (a: string, b: string) =>
     onskeSett.has(`${a}>${b}`) && onskeSett.has(`${b}>${a}`);
 
+  /** Et punkt dras fritt (folgPeker). Esc setter det tilbake der det sto. */
   function begynnDra(e: React.PointerEvent, i: number) {
     e.preventDefault();
     e.stopPropagation();
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    let flyttet = false;
-    const flytt = (ev: PointerEvent) => {
-      if (!flyttet && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 4)
-        return;
-      if (!flyttet) {
-        flyttet = true;
-        setDrar(i);
-        fast.current = i;
-      }
-      const w = tilVerden(ev.clientX, ev.clientY);
-      pos.current[i].x = w.x;
-      pos.current[i].y = w.y;
-      if (rolig()) setTikk((t) => t + 1);
-      else varm(0.3);
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
+    const start = { x: pos.current[i].x, y: pos.current[i].y };
+    const ferdig = () => {
       fast.current = -1;
       setDrar(null);
-      if (!flyttet) {
-        const id = data!.elever[i].id;
-        setValgt((v) => (v === id ? null : id));
-      } else if (rolig()) lagrePos();
+      if (rolig()) lagrePos();
       else varm(0.3);
     };
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
+    folgPeker(e, {
+      rull: "ingen",
+      start: () => {
+        setDrar(i);
+        fast.current = i;
+      },
+      flytt: (p) => {
+        const w = tilVerden(p.x, p.y);
+        pos.current[i].x = w.x;
+        pos.current[i].y = w.y;
+        if (rolig()) setTikk((t) => t + 1);
+        else varm(0.3);
+      },
+      slipp: ferdig,
+      avbryt: () => {
+        pos.current[i].x = start.x;
+        pos.current[i].y = start.y;
+        ferdig();
+      },
+      klikk: () => {
+        const id = data!.elever[i].id;
+        setValgt((v) => (v === id ? null : id));
+      },
+    });
   }
 
   function begynnPanorer(e: React.PointerEvent) {

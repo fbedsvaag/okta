@@ -670,10 +670,11 @@ export function useDraTil<T>({
       setSvev(s);
     };
 
-    // Glir til (x, y) og gjør `etter` når det er landet.
-    const landPa = (x: number, y: number, etter: () => void) => {
+    // Glir til (x, y) og gjør `etter` når det er landet. Målet blir stående
+    // markert mens det lander; ved Esc er det ingen mål.
+    const landPa = (x: number, y: number, m: T | null, etter: () => void) => {
       if (!siste) return etter();
-      sett({ ...siste, x, y, mal: null, lander: true });
+      sett({ ...siste, x, y, mal: m, lander: true });
       window.clearTimeout(tid.current);
       tid.current = window.setTimeout(() => {
         sett(null);
@@ -704,13 +705,13 @@ export function useDraTil<T>({
         const utfor = () => {
           if (m !== null) fersk.current.onSlipp(id, m);
         };
-        if (til) landPa(til.x + gx, til.y + gy, utfor);
+        if (til) landPa(til.x + gx, til.y + gy, m, utfor);
         else {
           sett(null);
           utfor();
         }
       },
-      avbryt: () => landPa(x0, y0, () => {}),
+      avbryt: () => landPa(x0, y0, null, () => {}),
       klikk: () => fersk.current.onKlikk?.(id),
     });
   }

@@ -2255,7 +2255,6 @@ textarea,
   font-size: 12px;
   font-weight: 500;
   pointer-events: none;
-  transform: translate(-20px, -15px);
   box-shadow: 0 12px 28px rgba(28, 28, 26, 0.3);
 }
 @media (prefers-reduced-motion: reduce) {

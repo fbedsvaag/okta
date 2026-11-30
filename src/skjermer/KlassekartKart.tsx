@@ -49,6 +49,7 @@ import {
   Menyvalg,
 } from "../ui/felles";
 import { Elevfoto } from "../ui/Elevfoto";
+import { useDraTil } from "../ui/dra";
 import { hovedtast, tast as visTast } from "../ui/taster";
 import { filnavnAv, lagreFil } from "../data/filer";
 import { Velger } from "../ui/Velger";
@@ -480,17 +481,6 @@ export function KlassekartKart({
 
   // ------------------------------------------------------------- å dra
 
-  const [dra, setDra] = useState<{
-    elevId: string;
-    x: number;
-    y: number;
-    flyttet: boolean;
-    /** plassen pekeren står over, til forhåndsvisningen */
-    mal?: number | null;
-  } | null>(null);
-  const draRef = useRef(dra);
-  draRef.current = dra;
-
   function flytt(elevId: string, til: number | "borte") {
     const fra = plass.get(elevId);
     const ny = new Map(plass);
@@ -522,57 +512,49 @@ export function KlassekartKart({
     setLagret(false);
   }
 
-  useEffect(() => {
-    if (!dra) return;
-    const flytter = (e: PointerEvent) =>
-      setDra(
-        (d) =>
-          d && {
-            ...d,
-            x: e.clientX,
-            y: e.clientY,
-            flyttet:
-              d.flyttet || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4,
-            mal: malVed(e.clientX, e.clientY),
-          },
-      );
-    const slipp = (e: PointerEvent) => {
-      const d = draRef.current;
-      setDra(null);
-      if (!d) return;
-      if (!d.flyttet) {
-        // Et klikk: lås eller lås opp — bare for den som har en plass.
-        if (plass.has(d.elevId)) {
-          const l = new Set(laste);
-          if (l.has(d.elevId)) l.delete(d.elevId);
-          else l.add(d.elevId);
-          setLaste(l);
-          setLagret(false);
-        }
-        return;
+  // En elev dras til en annen plass, eller til «ikke til stede»
+  // (useDraTil). Kortet følger pekeren, lander på plassen og byttes da.
+  // Et trykk uten å dra låser eller låser opp. Esc glir tilbake.
+  const {
+    svev,
+    begynn: begynnElev,
+    hjorne,
+  } = useDraTil<number | "borte">({
+    finn: (under) => {
+      const mal = under?.closest<HTMLElement>("[data-plass], [data-borte]");
+      if (!mal) return null;
+      return mal.dataset.borte !== undefined
+        ? "borte"
+        : Number(mal.dataset.plass);
+    },
+    land: (elevId, mal) => {
+      const sel =
+        mal === null
+          ? `[data-kart-elev="${CSS.escape(elevId)}"]`
+          : mal === "borte"
+            ? "[data-borte]"
+            : `[data-plass="${mal}"]`;
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? { x: r.left, y: r.top } : undefined;
+    },
+    onSlipp: (elevId, mal) => flytt(elevId, mal),
+    onKlikk: (elevId) => {
+      // Et klikk: lås eller lås opp — bare for den som har en plass.
+      if (!plass.has(elevId)) return;
+      const l = new Set(laste);
+      if (l.has(elevId)) l.delete(elevId);
+      else l.add(elevId);
+      setLaste(l);
+      setLagret(false);
+    },
+  });
+  const dra = svev
+    ? {
+        elevId: svev.id,
+        flyttet: true,
+        mal: typeof svev.mal === "number" ? svev.mal : null,
       }
-      const mal = document
-        .elementFromPoint(e.clientX, e.clientY)
-        ?.closest<HTMLElement>("[data-plass], [data-borte]");
-      if (!mal) return;
-      if (mal.dataset.borte !== undefined) flytt(d.elevId, "borte");
-      else flytt(d.elevId, Number(mal.dataset.plass));
-    };
-    window.addEventListener("pointermove", flytter);
-    window.addEventListener("pointerup", slipp);
-    return () => {
-      window.removeEventListener("pointermove", flytter);
-      window.removeEventListener("pointerup", slipp);
-    };
-  }, [dra !== null]);
-
-  /** Plassen under pekeren mens det dras, eller null. */
-  function malVed(x: number, y: number): number | null {
-    const el = document
-      .elementFromPoint(x, y)
-      ?.closest<HTMLElement>("[data-plass]");
-    return el ? Number(el.dataset.plass) : null;
-  }
+    : null;
 
   // Forhåndsvisning (som i Økter): eleven som sitter der du sikter, tones
   // ned, og på plassen du drar fra tones den eleven inn.
@@ -1024,13 +1006,9 @@ export function KlassekartKart({
                       if (malPa) return mal(nr, true);
                       // En gammel plassering er dokumentasjon: den står.
                       if (historisk) return;
-                      setDra({
-                        elevId: id,
-                        x: ev.clientX,
-                        y: ev.clientY,
-                        flyttet: false,
-                      });
+                      begynnElev(ev, id);
                     }}
+                    data-kart-elev={id}
                     onPointerEnter={malPa ? () => mal(nr, false) : undefined}
                     className={`kartelev absolute flex cursor-grab items-center gap-2 overflow-hidden rounded-[7px] px-2 text-left transition-opacity duration-150 hover:bg-ark/70 ${
                       dra?.flyttet && dra.elevId === id
@@ -1347,15 +1325,11 @@ export function KlassekartKart({
                   return (
                     <span
                       key={id}
+                      data-kart-elev={id}
                       onPointerDown={(ev) => {
                         ev.preventDefault();
                         if (historisk) return;
-                        setDra({
-                          elevId: id,
-                          x: ev.clientX,
-                          y: ev.clientY,
-                          flyttet: false,
-                        });
+                        begynnElev(ev, id);
                       }}
                       className="inline-flex h-[26px] cursor-grab items-center gap-1.5 rounded-full bg-flate pl-1 pr-2.5 text-[calc(12.5px*var(--tekst-skala))]"
                     >
@@ -1471,13 +1445,15 @@ export function KlassekartKart({
         )}
       </aside>
 
-      {dra?.flyttet && (
+      {svev && (
         <div
-          className="pointer-events-none fixed z-50 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-ark px-3 py-1.5 text-brod font-medium shadow-lg"
-          style={{ left: dra.x, top: dra.y }}
+          className={`dra-svev flex items-center gap-2 overflow-hidden rounded-[7px] px-2 text-brod font-medium ${
+            svev.lander ? "dra-lander" : ""
+          }`}
+          style={{ ...hjorne(svev), width: svev.b, height: svev.h }}
         >
-          <Elevfoto elevId={dra.elevId} storrelse={22} />
-          {elevAv.get(dra.elevId)?.fornavn}
+          <Elevfoto elevId={svev.id} storrelse={22} />
+          <span className="truncate">{elevAv.get(svev.id)?.fornavn}</span>
         </div>
       )}
     </div>
