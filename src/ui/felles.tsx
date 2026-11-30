@@ -886,3 +886,81 @@ export function Menylinje({
 export function Menyskille() {
   return <div className="mx-2 my-1 h-px bg-linje-medium" />;
 }
+
+/**
+ * Stien øverst på en side (39.1): «Vurderinger og samtaler / HIS3». Delene
+ * med `onKlikk` er lenker tilbake; den siste er der du står.
+ */
+export function Sti({
+  deler,
+}: {
+  deler: { tekst: string; onKlikk?: () => void }[];
+}) {
+  return (
+    <nav className="flex items-center gap-1.5 text-liten text-blekk-svak">
+      {deler.map((d, i) => (
+        <span key={i} className="flex items-center gap-1.5">
+          {i > 0 && <span aria-hidden>/</span>}
+          {d.onKlikk ? (
+            <button
+              onClick={d.onKlikk}
+              className="text-blekk-dempet hover:text-blekk"
+            >
+              {d.tekst}
+            </button>
+          ) : (
+            <span>{d.tekst}</span>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+/**
+ * − verdi + (39.6): én ramme med to knapper og verdien imellom, ikke en
+ * pille i en pille. Verdien har fast bredde, så den ikke hopper.
+ */
+export function Steg({
+  verdi,
+  onMinus,
+  onPluss,
+  minus = true,
+  pluss = true,
+  bredde = 72,
+}: {
+  verdi: ReactNode;
+  onMinus: () => void;
+  onPluss: () => void;
+  /** om knappene kan trykkes */
+  minus?: boolean;
+  pluss?: boolean;
+  /** bredden på verdien, px */
+  bredde?: number;
+}) {
+  const knapp =
+    "grid h-8 w-[30px] place-items-center text-blekk-dempet enabled:hover:bg-flate enabled:hover:text-blekk disabled:opacity-35";
+  return (
+    <span className="inline-flex h-8 w-max items-center rounded-vanlig shadow-[inset_0_0_0_1px_var(--color-linje)]">
+      <button
+        onClick={onMinus}
+        disabled={!minus}
+        aria-label="Mindre"
+        className={`${knapp} rounded-l-vanlig`}
+      >
+        −
+      </button>
+      <span className="text-center tabular-nums" style={{ minWidth: bredde }}>
+        {verdi}
+      </span>
+      <button
+        onClick={onPluss}
+        disabled={!pluss}
+        aria-label="Mer"
+        className={`${knapp} rounded-r-vanlig`}
+      >
+        +
+      </button>
+    </span>
+  );
+}

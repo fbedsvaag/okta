@@ -1202,7 +1202,7 @@ Tegninger: `docs/lerret/UnslopRetning.dc.html`, `UnslopIdag.dc.html`, `UnslopOkt
 ## 39. Samtaleoppsettet og dra og slipp overalt (30.11) — tegnet
 Tegning: docs/lerret/UnslopSamtaler.dc.html. Avklart 30.11: samtaleoppsettet er kritisk og skal se bra ut, og dra og slipp skal være smooth og likt i hele appen.
 
-- 39.1 Vurderingen er en vanlig side med sti («Vurderinger og samtaler / HIS3»), ikke et ark over lista med tom venstrekolonne.
+- [x] 39.1 Vurderingen er en vanlig side med sti («Vurderinger og samtaler / HIS3»), ikke et ark over lista med tom venstrekolonne.
 - 39.2 Toppen: tittel med fagfarge, «Muntlig · Karakter 1–6 · frist ons 16.9» som klikkbare deler, beskrivelsen rett under. «Om vurderingen»-skjemaet nederst og VERSAL-etikettene forsvinner. Faner Planlegg / Gjennomfør / Resultater under.
 - 39.3 Tidsplanen er hoveddelen (venstre). Innstillingene står i en smal kolonne til høyre, i den rekkefølgen du fyller dem: Når (dager, samtale, pause), Hvem (Én og én / I grupper, gruppestørrelse, rekkefølge Alfabetisk / Trukket), Oppgaver, Slik vurderer du, og til slutt «Slett vurderingen og tidsplanen».
 - 39.4 Ingen «Lag tidsplan»-knapp: planen regnes ut på nytt med en gang noe endres. «Trekk rekkefølge» blir fanen Trukket med «Trekk på nytt». «Trekk oppgaver» står i Oppgaver-delen og vises først når det finnes oppgaver. Ingen terning-emoji.

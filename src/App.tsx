@@ -589,15 +589,32 @@ export default function App() {
           aktiv={aktivtPunkt(visning)}
           fag={fag}
           valgtFag={oktFag}
-          onVelgFag={velgFag}
-          onGa={(p) => ga(p)}
+          // En vurdering er en side ved siden av menyen (39.1): et valg i
+          // menyen går dit, og vurderingen lukkes.
+          onVelgFag={(id) => {
+            ark.current?.lukkAlle();
+            velgFag(id);
+          }}
+          onGa={(p) => {
+            ark.current?.lukkAlle();
+            ga(p);
+          }}
           klassekart={kartene}
           apentKart={visning === "klassekart" ? (apneId ?? null) : undefined}
-          onApneKart={(id) => ga("klassekart", id)}
+          onApneKart={(id) => {
+            ark.current?.lukkAlle();
+            ga("klassekart", id);
+          }}
           onSok={() => setSokApent(true)}
-          onInnstillinger={() => ga("innstillinger")}
+          onInnstillinger={() => {
+            ark.current?.lukkAlle();
+            ga("innstillinger");
+          }}
           visning={visning}
-          onSkolear={() => ga("innstillinger", "skolear")}
+          onSkolear={() => {
+            ark.current?.lukkAlle();
+            ga("innstillinger", "skolear");
+          }}
         />
 
         {/*

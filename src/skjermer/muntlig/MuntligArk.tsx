@@ -69,12 +69,15 @@ export type Muntligdata = {
  * etterpå. Tidsplanen står til venstre hele tida.
  */
 export function MuntligArk({
+  sti,
   vurdering,
   skolearId,
   onApneElev,
   onLukk,
   onEndret,
 }: {
+  /** stien øverst: «Vurderinger og samtaler / HIS3» (39.1) */
+  sti?: React.ReactNode;
   vurdering: Vurdering;
   skolearId: string;
   onApneElev: (elevId: string) => void;
@@ -223,6 +226,7 @@ export function MuntligArk({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {sti && <div className="shrink-0 px-6 pt-4">{sti}</div>}
       <header className="flex shrink-0 flex-wrap items-center gap-2.5 px-6 pb-3 pt-1">
         <Fagfirkant farge={v.farge} storrelse={10} />
         <span className="text-[calc(15px*var(--tekst-skala))] font-semibold">

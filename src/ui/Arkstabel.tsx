@@ -18,7 +18,7 @@ import { FagInnstillinger } from "../skjermer/FagInnstillinger";
 import { hentVurderinger, type Vurdering } from "../data/vurderinger";
 import { FagPanel } from "../skjermer/FagPanel";
 import { hentFagIAr, type FagIAr } from "../data/fag";
-import { Ikon } from "./felles";
+import { Ikon, Sti } from "./felles";
 import { useInngang } from "./bevegelse";
 import type { Oktmodus } from "../data/oktplan";
 
@@ -58,6 +58,13 @@ type Ark =
       /** faget kortet skal stå filtrert på */
       startFag?: string;
     };
+
+/**
+ * En vurdering er en vanlig side (39.1), ikke et ark over lista: den fyller
+ * flaten ved siden av sidemenyen, uten glass og uten slør, og sidemenyen
+ * virker som før. Ark over den (et elevkort) legger seg som vanlig.
+ */
+const erSide = (a: { type: Ark["type"] }) => a.type === "vurdering";
 
 /** Arket uten løpenummer — fordelt over hver variant, så feltene beholdes. */
 type UtenN<T> = T extends unknown ? Omit<T, "n"> : never;
@@ -230,6 +237,7 @@ export function Arkstabel({
         <Teppe
           dempet={aktive.length > 0}
           okt={aktive.some((a) => a.type === "okt")}
+          side={aktive.length > 0 ? erSide(aktive[aktive.length - 1]) : false}
           onLukkAlle={lukkAlle}
         >
           {stabel.map((ark, i) => {
@@ -243,6 +251,8 @@ export function Arkstabel({
                 type={ark.type}
                 dybde={dybde}
                 paVeiUt={paVeiUt}
+                // En side over dekker det som ligger under (39.1).
+                skjult={aktive.slice(aktive.indexOf(ark) + 1).some(erSide)}
               >
                 {ark.type === "okt" ? (
                   <OktArk
@@ -257,7 +267,6 @@ export function Arkstabel({
                   <VurderingArk
                     vurderingId={ark.id}
                     skolearId={skolearId}
-                    underst={i === 0}
                     onLukk={lukk}
                     onApneElev={(id) => api.apneElev(id)}
                   />
@@ -318,6 +327,7 @@ export function Arkstabel({
 function Teppe({
   dempet,
   okt,
+  side,
   onLukkAlle,
   children,
 }: {
@@ -325,6 +335,8 @@ function Teppe({
   dempet: boolean;
   /** økta er åpen: litt tettere slør */
   okt: boolean;
+  /** øverst ligger en side (39.1): intet slør, og sidemenyen kan trykkes */
+  side: boolean;
   onLukkAlle: () => void;
   children: ReactNode;
 }) {
@@ -332,8 +344,10 @@ function Teppe({
   return (
     <div
       data-inngang="teppe"
-      data-inne={inne && dempet}
-      className={`fixed inset-0 z-40 ${okt ? "bg-teppe/20" : "bg-teppe/15"}`}
+      data-inne={inne && dempet && !side}
+      className={`fixed inset-0 z-40 ${
+        side ? "pointer-events-none" : okt ? "bg-teppe/20" : "bg-teppe/15"
+      }`}
       onMouseDown={(e) => e.target === e.currentTarget && onLukkAlle()}
     >
       {children}
@@ -351,11 +365,13 @@ function Arkramme({
   type,
   dybde,
   paVeiUt,
+  skjult,
   children,
 }: {
   type: Ark["type"];
   dybde: number;
   paVeiUt: boolean;
+  skjult: boolean;
   children: ReactNode;
 }) {
   const inne = useInngang();
@@ -364,27 +380,40 @@ function Arkramme({
       aria-hidden={dybde > 0}
       role={type === "okt" ? "dialog" : undefined}
       data-inngang={
-        type === "okt" ? "midt" : type === "elev" ? "hoyre" : "side"
+        erSide({ type })
+          ? "flat"
+          : type === "okt"
+            ? "midt"
+            : type === "elev"
+              ? "hoyre"
+              : "side"
       }
       data-inne={inne && !paVeiUt}
       className={`ark absolute flex flex-col ${
-        type === "okt"
-          ? "glass-matt inset-y-7 left-[clamp(16px,10vw,150px)] right-[clamp(16px,10vw,150px)] overflow-hidden rounded-[24px]"
-          : // Elevkortet er et ark i matt glass fra høyre, 880 px
-            // (lerretet «ElevArk»).
-            type === "elev"
-            ? "glass-matt inset-y-4 right-4 w-[min(880px,calc(100%-32px))] overflow-hidden rounded-[24px]"
-            : type === "faginnstillinger"
-              ? "glass-matt inset-y-4 right-4 w-[min(400px,calc(100%-32px))] overflow-hidden rounded-[22px]"
-              : type === "vurdering" || type === "runde"
-                ? // Vurderingen er et arbeidsark med tidsplan til venstre
-                  // (28.1): bredt, fra høyre.
-                  "glass-matt inset-y-4 right-4 w-[min(1180px,calc(100%-32px))] overflow-hidden rounded-[24px]"
-                : // Fag: samme glassark fra høyre (10.4).
-                  "glass-matt inset-y-4 right-4 w-[min(672px,calc(100%-32px))] overflow-hidden rounded-[24px]"
-      } ${paVeiUt || dybde > 0 ? "pointer-events-none" : ""}`}
+        erSide({ type })
+          ? // Flaten ved siden av sidemenyen (232 px), helt ut til kanten.
+            `inset-y-0 left-[232px] right-0 bg-ark ${
+              paVeiUt || dybde > 0 ? "" : "pointer-events-auto"
+            }`
+          : type === "okt"
+            ? "glass-matt inset-y-7 left-[clamp(16px,10vw,150px)] right-[clamp(16px,10vw,150px)] overflow-hidden rounded-[24px]"
+            : // Elevkortet er et ark i matt glass fra høyre, 880 px
+              // (lerretet «ElevArk»).
+              type === "elev"
+              ? "glass-matt inset-y-4 right-4 w-[min(880px,calc(100%-32px))] overflow-hidden rounded-[24px]"
+              : type === "faginnstillinger"
+                ? "glass-matt inset-y-4 right-4 w-[min(400px,calc(100%-32px))] overflow-hidden rounded-[22px]"
+                : type === "runde"
+                  ? // Mentorsamtalene er et arbeidsark med tidsplan til
+                    // venstre (28.1): bredt, fra høyre.
+                    "glass-matt inset-y-4 right-4 w-[min(1180px,calc(100%-32px))] overflow-hidden rounded-[24px]"
+                  : // Fag: samme glassark fra høyre (10.4).
+                    "glass-matt inset-y-4 right-4 w-[min(672px,calc(100%-32px))] overflow-hidden rounded-[24px]"
+      } ${paVeiUt || dybde > 0 ? "pointer-events-none" : ""} ${
+        skjult ? "invisible" : ""
+      }`}
       style={
-        dybde > 0
+        dybde > 0 && !erSide({ type })
           ? {
               // Arket under skyves litt mot venstre, krymper og dempes —
               // kanten stikker fram, så lagene kan leses. Økta blir
@@ -512,13 +541,11 @@ function OktArk({
 function VurderingArk({
   vurderingId,
   skolearId,
-  underst,
   onLukk,
   onApneElev,
 }: {
   vurderingId: string;
   skolearId: string;
-  underst: boolean;
   onLukk: () => void;
   onApneElev: (id: string) => void;
 }) {
@@ -532,14 +559,32 @@ function VurderingArk({
     [vurderingId, skolearId],
   );
   useEffect(last, [last]);
+  const api = useArk();
+
+  // En vanlig side med sti (39.1). Første del går til lista; Esc går ett
+  // nivå tilbake, som før.
+  const sti = vurdering && (
+    <Sti
+      deler={[
+        {
+          tekst: "Vurderinger og samtaler",
+          onKlikk: () => api.gaTil("vurderinger"),
+        },
+        { tekst: vurdering.fagKode },
+      ]}
+    />
+  );
 
   return (
     <>
-      <Arkhode underst={underst} onLukk={onLukk} />
+      {vurdering && vurdering.type !== "muntlig" && (
+        <div className="shrink-0 px-8 pt-4">{sti}</div>
+      )}
       <div className="flex min-h-0 flex-1 flex-col overflow-auto">
         {vurdering?.type === "muntlig" && (
           <MuntligArk
             key={vurdering.id}
+            sti={sti}
             vurdering={vurdering}
             skolearId={skolearId}
             onApneElev={onApneElev}

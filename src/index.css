@@ -860,6 +860,11 @@ html {
   transform: translateX(calc(100% + 40px));
 }
 
+/* En vurdering er en vanlig side (39.1): den tones inn på plassen sin. */
+[data-inngang="flat"][data-inne="false"] > * {
+  opacity: 0;
+}
+
 [data-inngang="meny"] {
   transform-origin: top left;
   transition-duration: 170ms;
