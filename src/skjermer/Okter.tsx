@@ -7,15 +7,15 @@ import {
   type CSSProperties,
 } from "react";
 import { flushSync } from "react-dom";
-import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import {
   hentOkter,
   endreOkt,
   hentOktVurderinger,
   opprettOkt,
-  slettetekst,
   byttOkter,
+  gjenopprettOkter,
   slettOkter,
+  teamstekst,
   type Okt,
   type OktVurdering,
 } from "../data/okter";
@@ -40,6 +40,7 @@ import {
   Knapp,
   Kolonnevelger,
   Kontekstmeny,
+  Menyskille,
   Menyvalg,
   Tomtilstand,
 } from "../ui/felles";
@@ -67,7 +68,7 @@ import { Glideflate } from "../ui/Glideflate";
 import { Vurderingsikon, vurderingstype } from "../ui/Vurderingsikon";
 import { Tastestripe, Tasthint } from "../ui/Tastestripe";
 import { enLinje, forrigeOkt } from "../data/dagen";
-import { hovedtast, harModifikator } from "../ui/taster";
+import { hovedtast, harModifikator, tast as visTast } from "../ui/taster";
 import { useIdag } from "../ui/useIdag";
 import { Avkrysning, nyttValg } from "../ui/Flervalg";
 import { Oktvalg, settPeriodeMedAngre } from "./Oktvalg";
@@ -654,36 +655,79 @@ export function Okter({
               />
             )}
 
-            {meny && (
-              <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
-                <Menyvalg
-                  onKlikk={() => {
-                    apne(meny.okt.id);
-                    setMeny(null);
-                  }}
-                >
-                  Rediger
-                </Menyvalg>
-                <Menyvalg
-                  farlig
-                  onKlikk={async () => {
-                    const okt = meny.okt;
-                    setMeny(null);
-                    if (!(await bekreft(slettetekst([okt])))) return;
-                    await slettOkter([okt.id]);
-                    if (valgt === okt.id) setValgt(null);
-                    setMerket((f) => {
-                      const ny = new Set(f);
-                      ny.delete(okt.id);
-                      return ny;
-                    });
-                    await last();
-                  }}
-                >
-                  Slett
-                </Menyvalg>
-              </Kontekstmeny>
-            )}
+            {meny &&
+              (() => {
+                const okt = meny.okt;
+                // Neste økt i faget, slik lista står (33.5).
+                const iFaget = synlige.filter(
+                  (o) => o.skolearFagId === okt.skolearFagId,
+                );
+                const neste = iFaget[iFaget.indexOf(okt) + 1];
+                return (
+                  <Kontekstmeny
+                    x={meny.x}
+                    y={meny.y}
+                    tittel={okt.tema || `${okt.fagKode} ${okt.dato}`}
+                    onLukk={() => setMeny(null)}
+                  >
+                    <Menyvalg tast="↵" onKlikk={() => apne(okt.id)}>
+                      Åpne
+                    </Menyvalg>
+                    <Menyvalg
+                      onKlikk={() => {
+                        setValgt(okt.id);
+                        arkstabel.apneOkt(okt.id, "plan");
+                      }}
+                    >
+                      Planlegg
+                    </Menyvalg>
+                    <Menyskille />
+                    {neste && (
+                      <Menyvalg
+                        tast={visTast("⌥↓")}
+                        onKlikk={() => void bytt(okt, neste)}
+                      >
+                        Bytt med neste økt
+                      </Menyvalg>
+                    )}
+                    <Menyvalg
+                      onKlikk={async () => {
+                        await navigator.clipboard.writeText(teamstekst(okt));
+                        visToast("«Til elevene» er kopiert");
+                      }}
+                    >
+                      Kopier «Til elevene»
+                    </Menyvalg>
+                    <Menyskille />
+                    {/* Ingen «Er du sikker?»: Angre i toasten (33.1). */}
+                    <Menyvalg
+                      farlig
+                      tast="⌫"
+                      onKlikk={async () => {
+                        await slettOkter([okt.id]);
+                        if (valgt === okt.id) setValgt(null);
+                        setMerket((f) => {
+                          const ny = new Set(f);
+                          ny.delete(okt.id);
+                          return ny;
+                        });
+                        await last();
+                        const angring = {
+                          tekst: `${okt.tema || "Økta"} er slettet`,
+                          angre: async () => {
+                            await gjenopprettOkter([okt.id]);
+                            await last();
+                          },
+                        };
+                        leggTilAngring(angring);
+                        visToast(angring.tekst, { angring });
+                      }}
+                    >
+                      Slett økta
+                    </Menyvalg>
+                  </Kontekstmeny>
+                );
+              })()}
 
             {/*
               Flere økter samtidig (16.3): den mørke linja nederst, med
