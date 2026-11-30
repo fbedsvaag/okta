@@ -634,35 +634,37 @@ første» er riktig; et blankt panel er ikke.
 
 ### 4.1 I dag (startskjerm)
 
-**Enkel og Full** (ARBEIDSLISTE 20.5, lerretet IDagOppsett). Bryteren øverst
-til høyre, valget huskes; Enkel er standard. Innholdet står som deler i et
-rutenett med fire kolonner: en overskrift og en tynn strek, rett på flaten,
-uten bokser rundt (29.9).
+**Enkel og Full** (ARBEIDSLISTE 20.5 og 38.6, lerretet UnslopIdag). Bryteren
+øverst til høyre, valget huskes; Enkel er standard. Delene står rett på
+flaten med en liten overskrift, uten bokser og streker.
 
-- **Enkel:** Dagens økter (stor), Følg opp i dag og Gjøremål.
-- **Full:** i tillegg Uka over hele bredden, og under den Vurderingsfrister,
-  Elever som glipper og Innsats over tid. Uka har bryteren Timer · Kompakt;
-  Kompakt er én rad, og delene under glir rolig opp.
-- **Følg opp i dag:** per fag du har i dag, gruppert i Rød sist (med «to på
-  rad»), Ikke sett sist og Borte sist, fra den siste avholdte økta. Bare
-  fornavn og forbokstav.
+- **Økta nå** øverst i en blå boks: økta som pågår, ellers den neste i dag.
+  Tittel, fag, rom og tid, «Fra forrige økt» (notatet, med avkrysning),
+  «Neste i dag» til høyre, og nede til venstre «Skår økta ↵» (eller «Åpne
+  økta» før den begynner) med tid igjen. Er dagens økter over, står lista
+  over dagens økter i stedet, hver med notatet fra forrige økt.
+- **Enkel:** økta nå, og under den tre lister ved siden av hverandre: «Rød,
+  borte eller ikke sett sist», Gjøremål og Frister.
+- **Full:** i tillegg Uka mellom økta nå og listene, og under listene Elever
+  som glipper og Innsats over tid. Uka har bryteren Timer · Kompakt.
+- **Rød, borte eller ikke sett sist:** per fag du har i dag, fra den siste
+  avholdte økta. Én rad per elev for rød (med «to økter på rad») og borte,
+  de som ikke ble sett, samlet på én rad. Bare fornavn og forbokstav.
 - **Innsats over tid**: per fag, andelen grønn, gul, rød og grått
   (til stede, ikke sett), regnet av dem som var til stede.
 - Timeregnskapet og innsatsen uke for uke står under rutenettet i Full.
 - Delene glir rolig til ny plass (360 ms, myk ut-kurve, ingen sprett).
   Ingen tilpasning av størrelser: Enkel og Full er valget (29.9).
 
-Øverst datoen, og under den **Dagens økter**. Under hver økt står notatet fra
-forrige økt i faget, og det kan foldes ut. Et klikk åpner økta notatet ble
-skrevet i.
+**Uka** er en kalender, fem dager med øktene på klokkeslettet sitt (35 px
+per time), blabar uke for uke. Øktene har en svakt farget flate i
+fagfargen og fagkoden i fagfargen; økta som pågår har blå ramme. En strek
+viser klokka nå — tydelig i dagens kolonne, svak bak øktene resten av uka.
+En økt åpnes med et klikk, som et kort over forsiden.
 
-Under: **uka** som kalender, fem dager med øktene på klokkeslettet sitt, blabar
-uke for uke. En strek viser klokka nå — tydelig i dagens kolonne, svak bak
-øktene resten av uka. En økt åpnes med et klikk, som et kort over forsiden.
-
-Under igjen: **årsoversikten** — timeregnskap, **gjøremål**, vurderingsfrister og
-elever som glipper (minst to røde blant de fem siste øktene, som i Elever;
-lavest snitt først, på tvers av skalaer).
+**Frister** er vurderingsfristene: tittel, og fag og «n av m ført» under.
+**Elever som glipper:** minst to røde blant de fem siste øktene, som i
+Elever; lavest snitt først, på tvers av skalaer.
 
 **Gjøremål** samler alt som venter: notater merket «skal følges opp» som ikke
 er lukket, og ukryssede avkrysningsbokser (`- [ ]`) i elevnotater og
@@ -948,7 +950,7 @@ Tastene i skåringen:
 | `1` | Rød — og hopp til neste elev |
 | `2` | Gul — og hopp til neste elev |
 | `3` | Grønn — og hopp til neste elev |
-| `0` | Ikke i økta — og hopp til neste elev |
+| `4` | Ikke i økta — og hopp til neste elev |
 | `↓` `↑` | Flytt uten å skåre |
 | `⇥` `⇧⇥` | Flytt uten å skåre — samme som pil ned/opp |
 | `N` | Åpne notatfelt for markert elev |
@@ -1583,12 +1585,15 @@ slik at nye verdier kan settes inn uten å renummerere.
 Tastebindinger utledes av `rang` for skalaer med inntil ti verdier, etter én
 regel som gjelder overalt i appen:
 
-> **`rang = 0` gir tast `0`.** Det er alltid verdien som betyr «ingenting her» —
-> ikke i økta, ikke levert, ikke vurderingsgrunnlag. De øvrige verdiene får
-> `1` og oppover, stigende etter rang.
+> **De vanlige verdiene får `1` og oppover, stigende etter rang.** Verdien
+> med `rang = 0` er alltid den som betyr «ingenting her» — ikke i økta, ikke
+> levert, ikke vurderingsgrunnlag. I **skåringen** får den tasten etter de
+> andre (trafikklyset: `4`), og `0` gjør ingenting. I **vurderinger** får den
+> `0` (ARBEIDSLISTE 38.7).
 
-En kollega som lager en 1–6-skala for øktskåring får da tastene `1`–`6` uten at
-noe bygges om.
+En kollega som lager en 1–6-skala for øktskåring får da tastene `1`–`6`, og
+«ikke i økta» på `7`, uten at noe bygges om. Får «ikke i økta» ikke plass
+innenfor `1`–`9`, har den ingen tast og velges med musa.
 
 `rang = 0` og `teller_ikke` er to forskjellige ting og skal ikke slås sammen.
 Den første styrer hvilken tast verdien får, den andre om verdien inngår i
@@ -1604,7 +1609,7 @@ en nedtrekksliste.
 
 | Kode | Tast | Rang | Farge | teller_ikke |
 |------|------|------|-------|-------------|
-| Ikke i økta | `0` | 0 | — | 1 |
+| Ikke i økta | `4` | 0 | — | 1 |
 | Rød | `1` | 10 | rod | 0 |
 | Gul | `2` | 20 | gul | 0 |
 | Grønn | `3` | 30 | gronn | 0 |
@@ -2119,6 +2124,7 @@ noen gang leses under eksport.
 | Fag | `kode`, `navn`, `alias`, `grep_kode` | `fag` |
 | | `arstimetall`, `standard_varighet_min` | `skolear_fag` for samme år |
 | Innstillinger | `standard_varighet_min` | `innstilling` |
+| | `palett_egen` (`aksent`, `flate`), bare når den egne paletten er i bruk | `innstilling` |
 | Skalaer (valgfritt) | `navn`, `bruksomrade`, `verdier[]` | `skala` + `skalaverdi`, bare ikke-innebygde |
 
 Fargen på fagene er med vilje **ikke** med: den velges automatisk hos
@@ -2185,6 +2191,8 @@ Regler for det som finnes fra før:
 - **Fag** med samme `kode` (uten hensyn til store/små bokstaver) eller samme
   `grep_kode`: hoppes over, og nevnes i trinn 3.
 - **Global øktlengde**: settes bare hvis den ikke er satt.
+- **Egen palett**: legges under Utseende → Egen bare når mottakeren ikke
+  har laget en selv. Paletten mottakeren bruker, byttes ikke.
 - **Skalaer** med samme `navn`: hoppes over.
 
 Fagene havner i **fagbanken**, ikke automatisk i «fag i år». I oppsettet
