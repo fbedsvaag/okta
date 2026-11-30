@@ -37,24 +37,14 @@ import {
 } from "../tidsplan/Generator";
 
 /**
- * Innstillingene til tidsplanen i Planlegg (39.3, tegningen UnslopSamtaler):
- * en smal kolonne til høyre, i den rekkefølgen de fylles ut. Når (dager,
- * samtale, pause), Hvem (én og én eller i grupper, rekkefølge), Oppgaver,
- * Slik vurderer du, og til slutt sletting. Tidsplanen selv står til venstre.
+ * Handlingene i tidsplanen for en muntlig vurdering (usePlanoppsett), med
+ * øktene i faget. Brukes av kolonnen og av streken i tidsplanen (39.5).
  */
-export function Planlegg({
-  data,
-  lagrePlan,
-  last,
-  onLukk,
-  onEndret,
-}: {
-  data: Muntligdata;
-  lagrePlan: LagrePlan;
-  last: () => Promise<void>;
-  onLukk: () => void;
-  onEndret: () => void;
-}) {
+export function useMuntligOppsett(
+  data: Muntligdata,
+  lagrePlan: LagrePlan,
+  last: () => Promise<void>,
+) {
   // Øktene i faget: samtalene kan legges i dem (én plass å velge økt).
   const [okter, setOkter] = useState<Oktvalg[]>([]);
   useEffect(() => {
@@ -118,6 +108,40 @@ export function Planlegg({
       settNa: (na) => settMuntlig(data.vurdering.id, { trekkNa: na }),
     },
   });
+  // Neste økt i faget etter den siste dagen, som ikke alt er brukt.
+  const sisteDato = data.dager[data.dager.length - 1]?.dato ?? "";
+  const nesteOkt =
+    okter
+      .filter(
+        (o) =>
+          o.klokkeslett &&
+          o.dato > sisteDato &&
+          !data.dager.some((d) => d.oktId === o.id),
+      )
+      .sort((x, y) => x.dato.localeCompare(y.dato))[0] ?? null;
+  return { ...h, okterValg, nesteOkt };
+}
+
+export type MuntligOppsett = ReturnType<typeof useMuntligOppsett>;
+
+/**
+ * Innstillingene til tidsplanen i Planlegg (39.3, tegningen UnslopSamtaler):
+ * en smal kolonne til høyre, i den rekkefølgen de fylles ut. Når (dager,
+ * samtale, pause), Hvem (én og én eller i grupper, rekkefølge), Oppgaver,
+ * Slik vurderer du, og til slutt sletting. Tidsplanen selv står til venstre.
+ */
+export function Planlegg({
+  data,
+  h,
+  onLukk,
+  onEndret,
+}: {
+  data: Muntligdata;
+  h: MuntligOppsett;
+  onLukk: () => void;
+  onEndret: () => void;
+}) {
+  const okterValg = h.okterValg;
   const min = data.oppsett.samtaleMin;
   const pause = data.oppsett.pauseMin;
   const egneDager = data.dager.some((d) => !d.oktId);

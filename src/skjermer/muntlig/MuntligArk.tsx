@@ -25,8 +25,8 @@ import {
   iGrupper,
   lesTidsplan,
   leggUtTidsplan,
-  oppsummering,
   type Tidsplandag,
+  type Utlagtdag,
 } from "../../data/tidsplan";
 import { lyttVurderinger, varsleVurderinger } from "../../data/endringer";
 import type { Skalaverdi } from "../../skala";
@@ -35,7 +35,7 @@ import { Vurderingstopp } from "./Topp";
 import { Tidsplanliste } from "../tidsplan/Tidsplanliste";
 import { useLagrePlan } from "../tidsplan/bruk";
 import { Ferdigkort, ferdiglinje } from "../tidsplan/Ferdigkort";
-import { Planlegg } from "./Planlegg";
+import { PlanleggSide } from "./PlanleggSide";
 import { Gjennomfor } from "./Gjennomfor";
 import { GjennomforGruppe } from "./GjennomforGruppe";
 import { Resultater } from "./Resultater";
@@ -230,6 +230,60 @@ export function MuntligArk({
   const v = vurdering;
   const fortsatt = data.elever.length - ferdige;
 
+  // Tidsplanen til venstre, lik i alle fanene. I Planlegg får den streken
+  // der økta slutter (39.5).
+  const tidsplan = (grense?: (d: Utlagtdag) => React.ReactNode) => (
+    <Tidsplanliste
+      utlagt={utlagt}
+      grense={grense}
+      navn={
+        new Map(
+          data.elever.map((e) => [e.elevId, `${e.fornavn} ${e.etternavn}`]),
+        )
+      }
+      min={data.oppsett.samtaleMin}
+      pause={data.oppsett.pauseMin}
+      kortnavn={
+        new Map(
+          data.elever.map((e) => [
+            e.elevId,
+            `${e.fornavn} ${e.etternavn.slice(0, 1)}.`,
+          ]),
+        )
+      }
+      grupper={
+        data.oppsett.gruppe > 1 ||
+        data.rekke.some((p) => medlemmerAv(p).length > 1)
+      }
+      onFlyttMedlem={(elevId, til) =>
+        void lagrePlan(flyttMedlem(data.rekke, elevId, til), temaFor)
+      }
+      // Planen finnes så snart det er dager (39.4).
+      kanDra={modus === "plan" && data.dager.length > 0}
+      rad={(id) => {
+        const s = data.samtale.get(id);
+        const r = data.resultater.get(id);
+        const kar = r?.skalaverdiId
+          ? data.verdier.find((x) => x.id === r.skalaverdiId)
+          : undefined;
+        const borte = s?.motte === false;
+        return {
+          under: borte ? "møtte ikke" : (s?.tema ?? ""),
+          merke: kar?.kode ?? (borte ? "–" : null),
+          fylt: !!kar,
+          borte,
+        };
+      }}
+      valgt={modus === "gj" ? valgtElev : null}
+      onVelg={(id) => {
+        setFerdig(false);
+        setValgt(id);
+        if (modus === "res") setModus("gj");
+      }}
+      onFlytt={(rekke) => void lagrePlan(rekke, temaFor)}
+    />
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Vurderingstopp
@@ -273,187 +327,114 @@ export function MuntligArk({
         }
       />
 
-      <div
-        className={`grid min-h-0 flex-1 ${
-          modus === "plan"
-            ? // Planlegg (39.3): tidsplanen er hoveddelen, innstillingene
-              // står i en smal kolonne til høyre.
-              "grid-cols-[minmax(0,1fr)_380px]"
-            : // Gruppene trenger plass til navnene ved siden av hverandre.
-              `gap-[26px] px-8 pt-4 ${
-                data.rekke.some((p) => medlemmerAv(p).length > 1)
-                  ? "grid-cols-[400px_minmax(0,1fr)]"
-                  : "grid-cols-[340px_minmax(0,1fr)]"
-              }`
-        }`}
-      >
+      {modus === "plan" && (
+        <PlanleggSide
+          data={data}
+          utlagt={utlagt}
+          lagrePlan={lagrePlan}
+          last={last}
+          tidsplan={tidsplan}
+          onLukk={onLukk}
+          onEndret={onEndret}
+        />
+      )}
+      {modus !== "plan" && (
         <div
-          className={`min-h-0 overflow-auto ${
-            modus === "plan" ? "px-8 pb-10 pt-5" : "pb-5"
+          className={`grid min-h-0 flex-1 gap-[26px] px-8 pt-4 ${
+            // Gruppene trenger plass til navnene ved siden av hverandre.
+            data.rekke.some((p) => medlemmerAv(p).length > 1)
+              ? "grid-cols-[400px_minmax(0,1fr)]"
+              : "grid-cols-[340px_minmax(0,1fr)]"
           }`}
         >
-          {modus === "plan" && (
-            <div className="mb-3 flex max-w-[720px] items-baseline gap-3">
-              <h2 className="text-[13px] font-semibold">Tidsplan</h2>
-              {data.dager.length > 0 && (
-                <span className="text-[13px] tabular-nums text-blekk-dempet">
-                  {oppsummering(utlagt)}
-                </span>
-              )}
-            </div>
-          )}
-          <Tidsplanliste
-            utlagt={utlagt}
-            navn={
-              new Map(
-                data.elever.map((e) => [
-                  e.elevId,
-                  `${e.fornavn} ${e.etternavn}`,
-                ]),
-              )
-            }
-            min={data.oppsett.samtaleMin}
-            pause={data.oppsett.pauseMin}
-            kortnavn={
-              new Map(
-                data.elever.map((e) => [
-                  e.elevId,
-                  `${e.fornavn} ${e.etternavn.slice(0, 1)}.`,
-                ]),
-              )
-            }
-            grupper={
-              data.oppsett.gruppe > 1 ||
-              data.rekke.some((p) => medlemmerAv(p).length > 1)
-            }
-            onFlyttMedlem={(elevId, til) =>
-              void lagrePlan(flyttMedlem(data.rekke, elevId, til), temaFor)
-            }
-            // Planen finnes så snart det er dager (39.4).
-            kanDra={modus === "plan" && data.dager.length > 0}
-            rad={(id) => {
-              const s = data.samtale.get(id);
-              const r = data.resultater.get(id);
-              const kar = r?.skalaverdiId
-                ? data.verdier.find((x) => x.id === r.skalaverdiId)
-                : undefined;
-              const borte = s?.motte === false;
-              return {
-                under: borte ? "møtte ikke" : (s?.tema ?? ""),
-                merke: kar?.kode ?? (borte ? "–" : null),
-                fylt: !!kar,
-                borte,
-              };
-            }}
-            valgt={modus === "gj" ? valgtElev : null}
-            onVelg={(id) => {
-              setFerdig(false);
-              setValgt(id);
-              if (modus === "res") setModus("gj");
-            }}
-            onFlytt={(rekke) => void lagrePlan(rekke, temaFor)}
-          />
-        </div>
-        <div
-          className={`min-h-0 overflow-auto ${
-            modus === "plan"
-              ? "border-l border-linje-svak px-7 pb-10 pt-5"
-              : "pb-5"
-          }`}
-        >
-          {modus === "plan" && (
-            <Planlegg
-              data={data}
-              lagrePlan={lagrePlan}
-              last={last}
-              onLukk={onLukk}
-              onEndret={onEndret}
-            />
-          )}
-          {modus === "gj" && ferdig && (
-            <Ferdigkort
-              {...(() => {
-                const fort = data.elever.filter(
-                  (e) => data.resultater.get(e.elevId)?.skalaverdiId,
-                ).length;
-                const ikke = data.elever.filter(
-                  (e) => data.samtale.get(e.elevId)?.motte === false,
-                ).length;
-                const n = data.elever.length;
-                // Alle har karakter eller møtte ikke: da er runden ferdig.
-                return fort + ikke >= n
-                  ? {
-                      tittel: "Alle samtalene er holdt",
-                      linje: ferdiglinje({
-                        holdt: fort,
-                        motteIkke: ikke,
-                        karakterer: data.elever
-                          .map(
-                            (e) => data.resultater.get(e.elevId)?.skalaverdiId,
-                          )
-                          .map((id) => data.verdier.find((v) => v.id === id))
-                          .filter((v): v is NonNullable<typeof v> => !!v),
-                      }),
-                    }
-                  : {
-                      tittel: "Du er gjennom tidsplanen",
-                      linje: `${fort} av ${n} ført · ${n - fort - ikke} mangler karakter`,
-                    };
+          <div className="min-h-0 overflow-auto pb-5">{tidsplan()}</div>
+          <div className="min-h-0 overflow-auto pb-5">
+            {modus === "gj" && ferdig && (
+              <Ferdigkort
+                {...(() => {
+                  const fort = data.elever.filter(
+                    (e) => data.resultater.get(e.elevId)?.skalaverdiId,
+                  ).length;
+                  const ikke = data.elever.filter(
+                    (e) => data.samtale.get(e.elevId)?.motte === false,
+                  ).length;
+                  const n = data.elever.length;
+                  // Alle har karakter eller møtte ikke: da er runden ferdig.
+                  return fort + ikke >= n
+                    ? {
+                        tittel: "Alle samtalene er holdt",
+                        linje: ferdiglinje({
+                          holdt: fort,
+                          motteIkke: ikke,
+                          karakterer: data.elever
+                            .map(
+                              (e) =>
+                                data.resultater.get(e.elevId)?.skalaverdiId,
+                            )
+                            .map((id) => data.verdier.find((v) => v.id === id))
+                            .filter((v): v is NonNullable<typeof v> => !!v),
+                        }),
+                      }
+                    : {
+                        tittel: "Du er gjennom tidsplanen",
+                        linje: `${fort} av ${n} ført · ${n - fort - ikke} mangler karakter`,
+                      };
+                })()}
+                hoved="Se resultatene"
+                onHoved={() => {
+                  setFerdig(false);
+                  setModus("res");
+                }}
+                onTilbake={() => setFerdig(false)}
+              />
+            )}
+            {modus === "gj" &&
+              !ferdig &&
+              valgtElev &&
+              (() => {
+                const neste = () => {
+                  const rekke = utlagt.flatMap((d) =>
+                    d.rader.map((r) => r.elevId),
+                  );
+                  const i = rekke.indexOf(valgtElev);
+                  const n = [...rekke.slice(i + 1), ...rekke.slice(0, i)].find(
+                    venter,
+                  );
+                  // Siste samtale: gratulerer før resultatene (31.4).
+                  if (n) setValgt(n);
+                  else setFerdig(true);
+                };
+                return medlemmerAv(valgtElev).length > 1 ? (
+                  <GjennomforGruppe
+                    key={valgtElev}
+                    data={data}
+                    utlagt={utlagt}
+                    plass={valgtElev}
+                    onNeste={neste}
+                    onApneElev={onApneElev}
+                    last={last}
+                  />
+                ) : (
+                  <Gjennomfor
+                    key={valgtElev}
+                    data={data}
+                    utlagt={utlagt}
+                    elevId={valgtElev}
+                    onNeste={neste}
+                    onApneElev={onApneElev}
+                    last={last}
+                  />
+                );
               })()}
-              hoved="Se resultatene"
-              onHoved={() => {
-                setFerdig(false);
-                setModus("res");
-              }}
-              onTilbake={() => setFerdig(false)}
-            />
-          )}
-          {modus === "gj" &&
-            !ferdig &&
-            valgtElev &&
-            (() => {
-              const neste = () => {
-                const rekke = utlagt.flatMap((d) =>
-                  d.rader.map((r) => r.elevId),
-                );
-                const i = rekke.indexOf(valgtElev);
-                const n = [...rekke.slice(i + 1), ...rekke.slice(0, i)].find(
-                  venter,
-                );
-                // Siste samtale: gratulerer før resultatene (31.4).
-                if (n) setValgt(n);
-                else setFerdig(true);
-              };
-              return medlemmerAv(valgtElev).length > 1 ? (
-                <GjennomforGruppe
-                  key={valgtElev}
-                  data={data}
-                  utlagt={utlagt}
-                  plass={valgtElev}
-                  onNeste={neste}
-                  onApneElev={onApneElev}
-                  last={last}
-                />
-              ) : (
-                <Gjennomfor
-                  key={valgtElev}
-                  data={data}
-                  utlagt={utlagt}
-                  elevId={valgtElev}
-                  onNeste={neste}
-                  onApneElev={onApneElev}
-                  last={last}
-                />
-              );
-            })()}
-          {modus === "gj" && !ferdig && !valgtElev && (
-            <p className="mt-10 text-center text-brod text-blekk-dempet">
-              Ingen tidsplan ennå. Sett den opp under Planlegg.
-            </p>
-          )}
-          {modus === "res" && <Resultater data={data} />}
+            {modus === "gj" && !ferdig && !valgtElev && (
+              <p className="mt-10 text-center text-brod text-blekk-dempet">
+                Ingen tidsplan ennå. Sett den opp under Planlegg.
+              </p>
+            )}
+            {modus === "res" && <Resultater data={data} />}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

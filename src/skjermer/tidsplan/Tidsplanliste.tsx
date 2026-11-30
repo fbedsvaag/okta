@@ -1,5 +1,5 @@
 import { flytt, type Utlagtdag } from "../../data/tidsplan";
-import { medlemmerAv } from "../../data/samtale";
+import { medlemmerAv, tilMin } from "../../data/samtale";
 import { nyPlass, useDra, useDraTil, type Mal } from "../../ui/dra";
 import { langDato } from "../samtaler/deler";
 import { type ReactNode } from "react";
@@ -41,7 +41,10 @@ export function Tidsplanliste({
   onFlytt,
   grupper = false,
   onFlyttMedlem,
+  grense,
 }: {
+  /** streken der økta slutter, når noen ikke får plass (39.5) */
+  grense?: (d: Utlagtdag) => ReactNode;
   utlagt: Utlagtdag[];
   navn: Map<string, string>;
   /** «Tony S.», til pillene */
@@ -145,11 +148,18 @@ export function Tidsplanliste({
               d.lunsj &&
               r.fra >= d.lunsj.til &&
               (ri === 0 || d.rader[ri - 1].fra < d.lunsj.fra);
+            // Går over øktas slutt: streken før den første, tida i rødt.
+            const etterSlutt =
+              !!d.dag.oktId && !!d.dag.til && tilMin(r.til) > tilMin(d.dag.til);
+            const forsteOver =
+              etterSlutt &&
+              (ri === 0 || tilMin(d.rader[ri - 1].til) <= tilMin(d.dag.til!));
             return (
               <div key={r.elevId}>
                 {lunsjHer && d.lunsj && (
                   <Lunsj fra={d.lunsj.fra} til={d.lunsj.til} />
                 )}
+                {forsteOver && grense?.(d)}
                 <div
                   ref={reg({ gruppe: di, nr: ri })}
                   data-plass={r.elevId}
@@ -191,7 +201,11 @@ export function Tidsplanliste({
                     </span>
                   )}
                   {/* Tida står på plassen, ikke på eleven. */}
-                  <span className="relative text-[12.5px] tabular-nums text-blekk-dempet">
+                  <span
+                    className={`relative text-[12.5px] tabular-nums ${
+                      etterSlutt ? "text-feil" : "text-blekk-dempet"
+                    }`}
+                  >
                     <span
                       className={
                         dra && malPlass?.gruppe === di && malPlass.nr === ri
