@@ -75,7 +75,8 @@ export const BILDE_H = 1080;
 export function tegnGruppebilde(x: Tegneflate, sett: Gruppesett): void {
   const W = BILDE_B;
   const H = BILDE_H;
-  const F = '"Geist", -apple-system, "Helvetica Neue", Arial, sans-serif';
+  const F =
+    '"IBM Plex Sans", -apple-system, "Helvetica Neue", Arial, sans-serif';
   const gr = sett.grupper;
   const n = gr.length;
   x.fillStyle = "#ffffff";

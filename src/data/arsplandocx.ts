@@ -31,7 +31,7 @@ import {
  * hele veien, blekkfarge på tekst, aksentfargen på streken under tittelen
  * og tynne linjer mellom radene. Lesbart i svart-hvitt.
  *
- * Alt står i Calibri og ikke i appens Geist. Word har ingen
+ * Alt står i Calibri og ikke i appens IBM Plex Sans. Word har ingen
  * reserveskrift — mangler fonten på maskinen som åpner fila, bytter Word
  * den ut på egen hånd, og da er det bedre å ha valgt selv.
  */
