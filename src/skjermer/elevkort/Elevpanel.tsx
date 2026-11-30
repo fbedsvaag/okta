@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   hentElevAr,
   hentElevGrunnlag,
+  hentElevVurderinger,
   hentHeatmap,
   type ElevAr,
+  type ElevVurdering,
   type ElevGrunnlag,
   type HeatmapRute,
 } from "../../data/elevportal";
@@ -15,8 +17,9 @@ import {
   type Tidslinjepunkt,
 } from "../../data/elevnotat";
 import { Skarprikk } from "../../ui/Skarprikk";
-import { lytt, lyttElever } from "../../data/endringer";
+import { lytt, lyttElever, lyttVurderinger } from "../../data/endringer";
 import { Knapp } from "../../ui/felles";
+import { useArk } from "../../ui/Arkstabel";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { hovedtast, tast as visTast } from "../../ui/taster";
 import { useSisteSvar } from "../../ui/sisteSvar";
@@ -78,6 +81,8 @@ export function Elevpanel({
   const [ar, setAr] = useState<ElevAr | null>(null);
   const [ruter, setRuter] = useState<HeatmapRute[]>([]);
   const [notater, setNotater] = useState<Tidslinjepunkt[]>([]);
+  const [vurderinger, setVurderinger] = useState<ElevVurdering[]>([]);
+  const ark = useArk();
   const vakt = useSisteSvar();
   useEffect(() => {
     const les = () => {
@@ -88,8 +93,10 @@ export function Elevpanel({
         hentHeatmap(elevId, skolearId),
         hentElevnotater(elevId),
         hentOktnotater(elevId),
-      ]).then(([g, a, h, n, o]) => {
+        hentElevVurderinger(elevId, skolearId),
+      ]).then(([g, a, h, n, o, v]) => {
         if (!gjeldende()) return;
+        setVurderinger(v.filter((x) => x.skolearFagId === skolearFagId));
         // De siste først, uansett om det er møtelogg eller økt (40.7).
         setNotater(
           flettTidslinje(n, o).sort((x, y) => y.dato.localeCompare(x.dato)),
@@ -103,9 +110,11 @@ export function Elevpanel({
     // Notatet fra økta og skåringene skal stå her så snart de er lagret.
     const a = lyttElever(les);
     const b = lytt(les);
+    const c = lyttVurderinger(les);
     return () => {
       a();
       b();
+      c();
     };
   }, [elevId, skolearId, skolearFagId]);
   const forrige = sist(ruter, oktDato);
@@ -268,7 +277,19 @@ export function Elevpanel({
       </Seksjon>
 
       {/* Notater (40.6): 14 px, dato i margen, hvor det kom fra under. */}
-      <Seksjon tittel="Notater">
+      <Seksjon
+        tittel="Notater"
+        hoyre={
+          notater.length > 3 && (
+            <button
+              onClick={onHeleKortet}
+              className="text-aksent hover:underline"
+            >
+              Alle {notater.length}
+            </button>
+          )
+        }
+      >
         {notater.length === 0 ? (
           <p className="text-blekk-svak">Ingen notater ennå.</p>
         ) : (
@@ -292,6 +313,39 @@ export function Elevpanel({
               </span>
             </div>
           ))
+        )}
+      </Seksjon>
+
+      {/* Vurderinger (40.7): tittel, dato og resultat. Ingen beregning. */}
+      <Seksjon tittel="Vurderinger">
+        {vurderinger.length === 0 ? (
+          <p className="text-blekk-svak">Ingen vurderinger i {fagKode} ennå.</p>
+        ) : (
+          vurderinger.map((v, i) => {
+            const kommer = !v.resultat && !!v.frist && v.frist >= iDag();
+            return (
+              <button
+                key={v.vurderingId}
+                onClick={() => ark.apneVurdering(v.vurderingId)}
+                className={`grid w-full grid-cols-[minmax(0,1fr)_56px_64px] items-baseline gap-3 py-[7px] text-left hover:text-aksent ${
+                  i > 0 ? "border-t border-linje-svak" : ""
+                } ${v.utkast ? "opacity-60" : ""}`}
+              >
+                <span className="truncate">{v.tittel}</span>
+                <span className="tabular-nums text-blekk-svak">
+                  {v.frist ? kortDato(v.frist) : ""}
+                </span>
+                <span
+                  className={`text-right tabular-nums ${
+                    v.resultat ? "font-medium" : "text-blekk-svak"
+                  }`}
+                >
+                  {v.resultat ??
+                    (kommer ? "planlagt" : v.levert === 1 ? "levert" : "–")}
+                </span>
+              </button>
+            );
+          })
         )}
       </Seksjon>
     </aside>
