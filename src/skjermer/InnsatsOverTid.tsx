@@ -266,12 +266,12 @@ export function InnsatsOverTid({
 
       {tips && hov && !meny && (
         <div
-          className="pointer-events-none absolute z-20 whitespace-nowrap rounded-[10px] px-3 py-[9px] text-[12px] leading-[1.5] text-white shadow-[0_8px_24px_rgba(36,31,51,0.25)]"
+          className="pointer-events-none absolute z-20 whitespace-nowrap rounded-[10px] px-3 py-[9px] text-[12px] leading-[1.5] text-white shadow-[0_8px_24px_rgba(28,28,26,0.25)]"
           style={{
             left: hov.x,
             top: hov.y,
             transform: "translate(-50%, -100%)",
-            background: "rgba(36,31,51,.92)",
+            background: "rgba(28,28,26,.92)",
           }}
         >
           <div className="font-semibold">

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TRAFIKKLYS_ALLE } from "../ui/tema";
 import {
   gruppeTeams,
   navnelister,
@@ -81,7 +82,7 @@ describe("bilde til elevene (25.9)", () => {
   it("tegner gruppene og navnene, uten en eneste trafikklysfarge", () => {
     const { x, farger, tekst } = opptak();
     tegnGruppebilde(x, sett("fe"));
-    for (const t of ["#3f9d49", "#d9a92f", "#c04a3d"])
+    for (const t of TRAFIKKLYS_ALLE)
       expect(farger.some((f) => f.startsWith(t))).toBe(false);
     expect(tekst).toContain("Veggavis");
     expect(tekst).toContain("Gruppe 2");
@@ -106,7 +107,9 @@ describe("Teams som tabell (25.10)", () => {
     expect(html).toContain("■</span> Gruppe 1");
     expect(tekst).toContain("Gruppe 1: Tony S., Paulie G.");
     for (const ut of [html, tekst]) {
-      expect(ut).not.toMatch(/innsats|borte|fravær|#3f9d49|#d9a92f|#c04a3d/i);
+      expect(ut).not.toMatch(
+        /innsats|borte|fravær|#3f9d49|#d9a92f|#c04a3d|#2f8a43|#b98a12|#c0392b/i,
+      );
       expect(ut).not.toContain("Soprano");
     }
   });

@@ -219,7 +219,7 @@ export function Skalaer() {
                 aria-current={valgt === s.id ? "true" : undefined}
                 className={`flex h-[38px] w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[calc(13.5px*var(--tekst-skala))] ${
                   valgt === s.id
-                    ? "bg-ark font-medium shadow-[inset_0_0_0_1px_var(--color-linje),0_1px_3px_rgba(36,31,51,0.06)]"
+                    ? "bg-ark font-medium shadow-[inset_0_0_0_1px_var(--color-linje),0_1px_3px_rgba(28,28,26,0.06)]"
                     : "hover:bg-flate-svak"
                 }`}
               >

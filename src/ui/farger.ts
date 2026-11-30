@@ -1,3 +1,5 @@
+import { TRAFIKKLYS_ALLE } from "./tema";
+
 /**
  * Fargene i appen, samlet ett sted.
  *
@@ -79,8 +81,8 @@ export function ledigFagfarge(
   );
 }
 
-/** Trafikklysfargene: fagfarger skal aldri ligne dem. */
-const TRAFIKKLYSHEX = ["#3f9d49", "#d9a92f", "#c04a3d"];
+/** Trafikklysfargene (nye og gamle): fagfarger skal aldri ligne dem. */
+const TRAFIKKLYSHEX: readonly string[] = TRAFIKKLYS_ALLE;
 
 /**
  * Om en egen farge er for lik et trafikklys (avstand i RGB), og ville

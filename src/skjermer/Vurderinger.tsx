@@ -619,7 +619,7 @@ function Rad({
           mentor ? "bg-flate-svak" : "bg-ark"
         } ${
           r.pagar
-            ? "shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_6px_18px_rgba(74,61,125,.1)]"
+            ? "shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_6px_18px_rgba(36,70,138,.1)]"
             : valgt
               ? "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
               : "shadow-[inset_0_0_0_1px_var(--color-linje-svak)] hover:shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
@@ -657,7 +657,7 @@ function Rad({
           </div>
           <div className="mt-[3px] flex items-center gap-[7px] text-liten text-blekk-svak">
             {r.pagar && (
-              <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#3f9d49] shadow-[0_0_0_3px_#3f9d4926]" />
+              <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-lys-gronn" />
             )}
             <span className="truncate">{r.info}</span>
           </div>

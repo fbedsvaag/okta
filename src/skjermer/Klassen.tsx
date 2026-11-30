@@ -449,7 +449,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                     className="fixed inset-0 z-30"
                     onClick={() => setKApen(false)}
                   />
-                  <div className="absolute right-0 top-[38px] z-40 w-[280px] rounded-2xl bg-ark p-3.5 shadow-[0_18px_50px_rgba(36,31,51,.22),0_0_0_1px_rgba(36,31,51,.08)]">
+                  <div className="absolute right-0 top-[38px] z-40 w-[280px] rounded-2xl bg-ark p-3.5 shadow-[0_18px_50px_rgba(28,28,26,.22),0_0_0_1px_rgba(28,28,26,.08)]">
                     <div className="mb-2.5 flex items-center">
                       <b className="text-[13px] font-semibold">Krefter</b>
                       <button
@@ -684,7 +684,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                       opacity: h ? 1 : 0,
                       transform: h || rolig() ? "scale(1)" : "scale(.6)",
                       boxShadow:
-                        "0 0 0 2.5px #fff, 0 4px 14px rgba(36,31,51,.22)",
+                        "0 0 0 2.5px #fff, 0 4px 14px rgba(28,28,26,.22)",
                     }}
                   >
                     <Elevfoto elevId={e.id} storrelse={44} />

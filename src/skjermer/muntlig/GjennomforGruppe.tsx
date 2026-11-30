@@ -248,7 +248,7 @@ export function GjennomforGruppe({
               onPointerDown={() => setAktiv(id)}
               className={`min-w-0 rounded-[14px] p-3.5 transition-shadow duration-200 ${
                 erAktiv
-                  ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(74,61,125,.1)]"
+                  ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(36,70,138,.1)]"
                   : "bg-flate-svak shadow-[inset_0_0_0_1px_var(--color-linje-svak)]"
               }`}
             >

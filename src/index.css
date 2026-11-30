@@ -57,62 +57,68 @@
   --tracking-overskrift: -0.015em;
 
   /* =====================================================================
-   * NY PALETT — hentet fra merkevareguiden (docs/arkiv/merkevareguide.html). Definert her, men ennå ikke
-   * tatt i bruk noe sted. Skjermene flyttes over én om gangen, med Elever
-   * først, slik at det er mulig å se hva hvert steg gjør.
+   * TOKENS (ARBEIDSLISTE 38.1, lerretet UnslopRetning). Ett sett roller som
+   * hele appen og palettene bygger på; de samme fargekodene står i
+   * ui/tema.ts (TOKENS) for koden som trenger dem i JavaScript.
+   *
+   * Rolig ramme, farge bare der den betyr noe: trafikklys, fag og
+   * elevbilder. Én aksent (Blekk), på hovedknapp, valgt rad, nå-strek og
+   * tid igjen. Navnene er de gamle, så komponentene ikke må røres:
+   *   flate #ffffff = ark · sidemeny #f3f3f1 = bord · hevet #f4f4f2 = flate
+   *   papir #fafaf8 = flate-svak · tekst 1/2/3 = blekk / -dempet / -svak
    * ===================================================================== */
 
-  /* Blekk. Nøytralene har et kjølig fiolett stikk framfor å være rent grå. */
-  --color-blekk: #241f33;
-  --color-blekk-dempet: #645d7a;
-  --color-blekk-svak: #9a90b8;
-  --color-blekk-svakest: #b4abd0;
+  /* Tekst. Varm grå, ikke lavendel. */
+  --color-blekk: #1c1c1a;
+  --color-blekk-dempet: #55534e;
+  --color-blekk-svak: #6f6c66;
+  --color-blekk-svakest: #9b988f;
 
   /* Flater */
-  --color-bord: #eceaf1;
+  --color-bord: #f3f3f1;
   --color-ark: #ffffff;
-  --color-flate: #f4f2f9;
-  --color-flate-svak: #f0eef6;
-  --color-valgt: #e3ddf0;
+  --color-flate: #f4f4f2;
+  --color-flate-svak: #fafaf8;
+  --color-valgt: #edf1f8;
   /* Vurderinger i lister og kort (DESIGN.md §6): ikon, strek og grunn. */
-  --color-vurdering: #c9922e;
-  --color-vurdering-flate: #fdf8ee;
-  --color-vurdering-tekst: #8a5a00;
+  --color-vurdering: #b98a12;
+  --color-vurdering-flate: #fbf7ec;
+  --color-vurdering-tekst: #7a5a08;
   /* Tastestripa nederst på flater med egne taster (DESIGN.md §6). */
-  --color-stripe: #ece9f3;
+  --color-stripe: #f4f4f2;
 
-  /* Linjer. Referansen er linjert papir, så disse bærer mye av uttrykket. */
-  --color-linje-svak: #f0eef6;
-  --color-linje: #d9d4e8;
-  --color-linje-medium: #e5e2ee;
-  --color-linje-sterk: #c9c2dd;
+  /* Linjer: hårstreker. Luft gjør mye av jobben linjene gjorde før. */
+  --color-linje-svak: rgba(28, 28, 26, 0.05);
+  --color-linje: rgba(28, 28, 26, 0.14);
+  --color-linje-medium: rgba(28, 28, 26, 0.08);
+  --color-linje-sterk: rgba(28, 28, 26, 0.22);
 
-  /* Aksent */
-  --color-aksent: #4a3d7d;
+  /* Aksent: Blekk. Palettene (5.5, 38.2) bytter denne. */
+  --color-aksent: #24468a;
   /* Kladden i økta (16.7): en varm, lys flate. */
   --color-kladd: #fffcf0;
   --color-kladd-kant: #efe6c4;
   /* Borte i økta (16.8): mørk prikk med kryss. */
-  --color-borte: #5f5a70;
-  --color-aksent-mork: #3b3066;
-  --color-aksent-dyp: #332b52;
-  --color-aksent-dypere: #3f3563;
+  --color-borte: #3a3833;
+  --color-aksent-mork: #1c3a74;
+  --color-aksent-dyp: #172f5f;
+  --color-aksent-dypere: #1a3569;
 
   /*
    * Trafikklyset, varianten guiden kaller «roligere» — dempet mot dagens
    * #2dc937/#cc3232. Fortsatt det eneste stedet i appen med mettet farge (§13).
    * Alle symbolene er helfylte (DESIGN.md §9); «ikke i økta» er lys grå.
    */
-  --color-lys-gronn: #3f9d49;
-  --color-lys-gronngul: #8ba33e;
-  --color-lys-gul: #d9a92f;
-  --color-lys-oransje: #cf7a35;
-  --color-lys-rod: #c04a3d;
-  --color-lys-borte: #d5d8dd;
+  --color-lys-gronn: #2f8a43;
+  --color-lys-gronngul: #7d9a2e;
+  --color-lys-gul: #b98a12;
+  --color-lys-oransje: #c26a24;
+  --color-lys-rod: #c0392b;
+  --color-lys-borte: #d9d8d3;
 
   --color-varsel: #8a5a00;
   /* «Går godt», «I rute», «Dekket» (fagsiden): grønt som tekst, ikke trafikklys. */
-  --color-god: #2f7a4a;
+  --color-god: #2a7a3b;
   --color-feil-flate: #fdf0ef;
   /* Kalendertonene (DESIGN.md §4). */
   --color-helligdag-flate: #f6e4df;
@@ -124,7 +130,7 @@
   --color-feil: #b3261e;
   --color-feil-mork: #7a1a14;
   /* Teppet bak ark og søkevinduet. Mørkner det under — i begge moduser. */
-  --color-teppe: #241f33;
+  --color-teppe: #1c1c1a;
 
   /*
    * Typeskala.
@@ -150,11 +156,15 @@
    * små flater, 10 px på hovedflaten (arket), 22 px på glassflater.
    * Fagfirkanten og heatmaprutene har sine egne 2 px.
    */
-  --radius-liten: 4px;
-  --radius-vanlig: 4px;
-  --radius-stor: 6px;
-  --radius-ark: 10px;
-  --radius-glass: 22px;
+  --radius-liten: 6px;
+  --radius-vanlig: 6px;
+  --radius-stor: 8px;
+  --radius-ark: 8px;
+  --radius-glass: 8px;
+  /* Tailwinds egne navn følger: rounded-md/lg/xl blir 6/8/8. */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
 
   /*
    * Bevegelse. Guiden bruker to kurver: én inn, én ut, og en egen for
@@ -179,13 +189,13 @@
   --hoyde-rad: 34px;
   --hoyde-rad-tett: 28px;
 
-  --shadow-lav: 0 1px 2px rgba(36, 31, 51, 0.12);
-  --shadow-panel:
-    0 1px 3px rgba(36, 31, 51, 0.14), 0 4px 14px rgba(36, 31, 51, 0.07);
+  /* Skygge bare på ark og menyer som ligger over. Ellers en hårstrek. */
+  --shadow-lav: 0 0 0 1px rgba(28, 28, 26, 0.08);
+  --shadow-panel: 0 0 0 1px rgba(28, 28, 26, 0.08);
   --shadow-ark:
-    0 4px 10px rgba(36, 31, 51, 0.16), 0 12px 32px rgba(36, 31, 51, 0.12);
+    0 0 0 1px rgba(28, 28, 26, 0.08), 0 12px 32px rgba(28, 28, 26, 0.12);
   --shadow-dyp:
-    0 8px 20px rgba(36, 31, 51, 0.22), 0 24px 60px rgba(36, 31, 51, 0.18);
+    0 0 0 1px rgba(28, 28, 26, 0.08), 0 24px 60px rgba(28, 28, 26, 0.18);
 }
 
 /*
@@ -205,7 +215,7 @@
  * System, Lys eller Mørk. Bare på skjerm: utskriften av årsplanen er alltid
  * lys, svart på hvitt (§4.9).
  *
- * Nøytralene beholder det fiolette stikket. Aksenten er lysere enn i lys
+ * Nøytralene er varme grå, som i lys modus. Aksenten er lysere enn i lys
  * modus, så den leses som tekst på mørk grunn; tekst på aksent-flater bruker
  * `text-ark`, som snur med.
  */
@@ -213,59 +223,58 @@
   :root[data-tema="mork"] {
     color-scheme: dark;
 
-    --color-blekk: #ebe8f3;
-    --color-blekk-dempet: #aaa2c4;
-    --color-blekk-svak: #7f779c;
-    --color-blekk-svakest: #605979;
+    --color-blekk: #ecebe7;
+    --color-blekk-dempet: #b2afa8;
+    --color-blekk-svak: #8c8982;
+    --color-blekk-svakest: #67645e;
 
-    --color-bord: #15121d;
-    --color-ark: #1e1a29;
-    --color-flate: #262133;
-    --color-flate-svak: #221e2e;
-    --color-valgt: #352c50;
-    --color-stripe: #2a2539;
-    --color-vurdering: #d6a648;
-    --color-vurdering-flate: #2b2418;
-    --color-vurdering-tekst: #e3b55c;
+    --color-bord: #191917;
+    --color-ark: #1f1f1d;
+    --color-flate: #292927;
+    --color-flate-svak: #232321;
+    --color-valgt: #22304a;
+    --color-stripe: #292927;
+    --color-vurdering: #d4a52a;
+    --color-vurdering-flate: #2b2618;
+    --color-vurdering-tekst: #e3b955;
 
-    --color-linje-svak: #252030;
-    --color-linje: #3a3450;
-    --color-linje-medium: #2e2940;
-    --color-linje-sterk: #4b4466;
+    --color-linje-svak: rgba(255, 255, 255, 0.05);
+    --color-linje: rgba(255, 255, 255, 0.14);
+    --color-linje-medium: rgba(255, 255, 255, 0.09);
+    --color-linje-sterk: rgba(255, 255, 255, 0.22);
 
-    --color-aksent: #b3a6ec;
-    --color-borte: #a29cb6;
-    --color-kladd: #2c2819;
+    --color-aksent: #8fb0ec;
+    --color-borte: #b5b2aa;
+    --color-kladd: #2a2719;
     --color-kladd-kant: #4a4126;
-    --color-aksent-mork: #c4b9f2;
-    --color-aksent-dyp: #d3cbf6;
-    --color-aksent-dypere: #c4b9f2;
+    --color-aksent-mork: #a6c0f0;
+    --color-aksent-dyp: #bccff4;
+    --color-aksent-dypere: #a6c0f0;
 
-    --color-lys-gronn: #4fb15a;
+    --color-lys-gronn: #4caf5e;
     --color-lys-gronngul: #9db84e;
-    --color-lys-gul: #e2b53f;
+    --color-lys-gul: #d4a52a;
     --color-lys-oransje: #dd8a45;
-    --color-lys-rod: #d65b4d;
-    --color-lys-borte: #6f6a80;
+    --color-lys-rod: #e0604f;
+    --color-lys-borte: #4a4945;
 
-    --color-varsel: #e3b55c;
+    --color-varsel: #e3b955;
     --color-god: #7cc285;
-    --color-feil-flate: #3a2024;
-    --color-helligdag-flate: #2d1f27;
+    --color-feil-flate: #3a2220;
+    --color-helligdag-flate: #2d2220;
     --color-helligdag-kant: #7a4a40;
-    --color-fri-flate: #24221f;
-    --color-hendelse-flate: #1d2232;
+    --color-fri-flate: #25231f;
+    --color-hendelse-flate: #1e2330;
     --color-feil: #f08378;
     --color-feil-mork: #ffb3aa;
     --color-teppe: #000000;
 
-    --shadow-lav: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-panel:
-      0 1px 3px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.3);
+    --shadow-lav: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-panel: 0 0 0 1px rgba(255, 255, 255, 0.08);
     --shadow-ark:
-      0 4px 10px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
+      0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.45);
     --shadow-dyp:
-      0 8px 20px rgba(0, 0, 0, 0.55), 0 24px 60px rgba(0, 0, 0, 0.5);
+      0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.5);
 
     --fag-lys: 45%;
   }
@@ -293,13 +302,13 @@
   --glass-valgt: rgba(255, 255, 255, 0.88);
   --glass-kant: rgba(255, 255, 255, 0.75);
   --glass-innerlys: rgba(255, 255, 255, 0.95);
-  --glass-skygge: rgba(36, 31, 51, 0.14);
+  --glass-skygge: rgba(28, 28, 26, 0.14);
   --glass-dempet: #4b4560;
   --glass-uskarp: blur(28px) saturate(170%);
   --glass-uskarp-sok: blur(40px) saturate(180%);
   --glass-meny: rgba(255, 255, 255, 0.94);
   --glass-meny-kant: rgba(255, 255, 255, 0.9);
-  --glass-meny-skygge: rgba(36, 31, 51, 0.2);
+  --glass-meny-skygge: rgba(28, 28, 26, 0.2);
   --glass-uskarp-meny: blur(22px) saturate(140%);
   --teppe-styrke: 1;
 }
@@ -442,7 +451,7 @@
 :root {
   --hover-glass: rgba(255, 255, 255, 0.55);
   --hover-kant: rgba(255, 255, 255, 0.9);
-  --hover-skygge: rgba(36, 31, 51, 0.1);
+  --hover-skygge: rgba(28, 28, 26, 0.1);
 }
 
 @media screen {
@@ -1584,7 +1593,7 @@ html {
   background: var(--color-ark);
   box-shadow:
     inset 0 0 0 1.5px var(--color-aksent),
-    0 8px 20px rgba(36, 31, 51, 0.22);
+    0 8px 20px rgba(28, 28, 26, 0.22);
 }
 .tl-felt.ute {
   opacity: 0.55;
@@ -1657,7 +1666,7 @@ html {
   z-index: 20;
   background: var(--color-ark);
   box-shadow:
-    0 8px 20px rgba(36, 31, 51, 0.18),
+    0 8px 20px rgba(28, 28, 26, 0.18),
     inset 0 0 0 1.5px var(--color-aksent);
 }
 .planknapp {
@@ -1695,7 +1704,7 @@ html {
   background: var(--color-ark);
   box-shadow:
     inset 0 0 0 1px var(--color-valgt),
-    0 4px 14px rgba(36, 31, 51, 0.06);
+    0 4px 14px rgba(28, 28, 26, 0.06);
 }
 .planvalg-knapp {
   height: 26px;
@@ -1748,11 +1757,11 @@ html {
 }
 .flervalgslinje,
 .toast {
-  background: rgba(36, 31, 51, 0.92);
+  background: rgba(28, 28, 26, 0.92);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   color: #fff;
-  box-shadow: 0 14px 40px rgba(36, 31, 51, 0.35);
+  box-shadow: 0 14px 40px rgba(28, 28, 26, 0.35);
 }
 .linjeknapp {
   display: inline-flex;
@@ -1945,7 +1954,7 @@ html {
   height: 16px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(36, 31, 51, 0.25);
+  box-shadow: 0 1px 3px rgba(28, 28, 26, 0.25);
   transition: transform 260ms cubic-bezier(0.34, 1.32, 0.5, 1);
 }
 .nyelev-bryt[aria-checked="true"] {
@@ -2152,7 +2161,7 @@ textarea,
   font-weight: 500;
   white-space: nowrap;
   cursor: grab;
-  box-shadow: 0 1px 2px rgba(36, 31, 51, 0.15);
+  box-shadow: 0 1px 2px rgba(28, 28, 26, 0.15);
   transition:
     left 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
     width 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -2174,7 +2183,7 @@ textarea,
 .aret-bar.drar {
   z-index: 5;
   cursor: grabbing;
-  box-shadow: 0 10px 24px rgba(36, 31, 51, 0.28);
+  box-shadow: 0 10px 24px rgba(28, 28, 26, 0.28);
   transition: none;
 }
 .aret-bar.valgt {
@@ -2182,7 +2191,7 @@ textarea,
   box-shadow:
     0 0 0 2px var(--color-ark),
     0 0 0 3.5px var(--color-blekk),
-    0 6px 16px rgba(36, 31, 51, 0.2);
+    0 6px 16px rgba(28, 28, 26, 0.2);
 }
 .aret-bar.dempet {
   opacity: 0.4;
@@ -2229,7 +2238,7 @@ textarea,
   font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 8px 20px rgba(36, 31, 51, 0.3);
+  box-shadow: 0 8px 20px rgba(28, 28, 26, 0.3);
 }
 .aret-nybar {
   position: absolute;
@@ -2410,7 +2419,7 @@ textarea,
   font-weight: 500;
   pointer-events: none;
   transform: translate(-20px, -15px);
-  box-shadow: 0 12px 28px rgba(36, 31, 51, 0.3);
+  box-shadow: 0 12px 28px rgba(28, 28, 26, 0.3);
 }
 @media (prefers-reduced-motion: reduce) {
   .aret-glid,
@@ -2491,7 +2500,7 @@ textarea,
   border-radius: 16px;
   border-color: var(--color-linje);
   background: var(--color-ark);
-  box-shadow: 0 18px 48px rgba(36, 31, 51, 0.22);
+  box-shadow: 0 18px 48px rgba(28, 28, 26, 0.22);
 }
 
 /* Forhåndsvisningen når noe dras og byttes: tones rolig inn. */
@@ -2613,7 +2622,7 @@ textarea,
   background: var(--color-ark);
   box-shadow:
     inset 0 0 0 1px var(--color-linje-medium),
-    0 1px 2px rgba(36, 31, 51, 0.04);
+    0 1px 2px rgba(28, 28, 26, 0.04);
 }
 .inn-rad {
   display: flex;
@@ -2666,7 +2675,7 @@ textarea,
   height: 18px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(36, 31, 51, 0.25);
+  box-shadow: 0 1px 3px rgba(28, 28, 26, 0.25);
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vippebryter[aria-checked="true"] {
@@ -2717,7 +2726,7 @@ textarea,
   z-index: 3;
   border-radius: 8px;
   box-shadow:
-    0 10px 24px rgba(36, 31, 51, 0.18),
+    0 10px 24px rgba(28, 28, 26, 0.18),
     inset 0 0 0 1.5px var(--color-aksent);
 }
 .skala-felt {

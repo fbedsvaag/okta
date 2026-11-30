@@ -109,7 +109,7 @@ export function OktVurderingKort({
       <div className="fixed inset-0 z-30" onMouseDown={onLukk} />
       <div
         data-esc-forst
-        className="okt-kart-inn absolute left-0 top-[calc(100%+8px)] z-40 w-[360px] rounded-[16px] bg-ark p-3 text-[calc(13px*var(--tekst-skala))] text-blekk shadow-[0_18px_50px_rgba(36,31,51,.24),0_0_0_1px_rgba(36,31,51,.07)]"
+        className="okt-kart-inn absolute left-0 top-[calc(100%+8px)] z-40 w-[360px] rounded-[16px] bg-ark p-3 text-[calc(13px*var(--tekst-skala))] text-blekk shadow-[0_18px_50px_rgba(28,28,26,.24),0_0_0_1px_rgba(28,28,26,.07)]"
         onClick={(e) => e.stopPropagation()}
       >
         {visning === "ny" ? (

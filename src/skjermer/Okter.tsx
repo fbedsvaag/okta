@@ -1218,8 +1218,8 @@ function Liste({
                       aria-hidden
                       className={`pointer-events-none absolute -inset-x-2 -inset-y-[3px] rounded-lg bg-ark ${
                         lastMal
-                          ? "shadow-[0_10px_28px_rgba(36,31,51,0.22),inset_0_0_0_1.5px_var(--color-feil)]"
-                          : "shadow-[0_10px_28px_rgba(36,31,51,0.22),inset_0_0_0_1.5px_var(--color-aksent)]"
+                          ? "shadow-[0_10px_28px_rgba(28,28,26,0.22),inset_0_0_0_1.5px_var(--color-feil)]"
+                          : "shadow-[0_10px_28px_rgba(28,28,26,0.22),inset_0_0_0_1.5px_var(--color-aksent)]"
                       }`}
                       style={{
                         ...innholdsstil(i, o.id),

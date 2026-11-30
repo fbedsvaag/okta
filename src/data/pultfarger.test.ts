@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TRAFIKKLYS_ALLE } from "../ui/tema";
 import { fyllPulter, gruppeorden, PULTFARGER } from "./pultfarger";
 import type { Plass } from "./klassekart";
 
@@ -56,7 +57,6 @@ describe("pultfarger (25.11)", () => {
   });
 
   it("ingen gruppefarge ligner trafikklyset", () => {
-    for (const t of ["#3f9d49", "#d9a92f", "#c04a3d"])
-      expect(PULTFARGER).not.toContain(t);
+    for (const t of TRAFIKKLYS_ALLE) expect(PULTFARGER).not.toContain(t);
   });
 });

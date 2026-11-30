@@ -12,6 +12,46 @@ import { hentInnstilling, settInnstilling } from "../data/skolear";
  * Fargene selv står i index.css; her settes bare data-tema på <html>.
  */
 
+/**
+ * Tokenene (ARBEIDSLISTE 38.1, lerretet UnslopRetning): ett sett roller som
+ * hele appen og alle palettene bygger på. Verdiene står som CSS-variabler i
+ * index.css (`@theme`); her er de samme fargekodene for koden som trenger
+ * dem i JavaScript — tester og bilder som tegnes utenfor CSS.
+ *
+ * Endres en verdi her, må den endres i index.css også.
+ */
+export const TOKENS = {
+  flate: "#ffffff",
+  sidemeny: "#f3f3f1",
+  hevet: "#f4f4f2",
+  papir: "#fafaf8",
+  linje: "rgba(28, 28, 26, 0.08)",
+  tekst1: "#1c1c1a",
+  tekst2: "#55534e",
+  tekst3: "#6f6c66",
+  aksent: "#24468a",
+  valgt: "#edf1f8",
+  gronn: "#2f8a43",
+  gul: "#b98a12",
+  rod: "#c0392b",
+  borte: "#3a3833",
+} as const;
+
+/** Radius: 6 på kontroller, 8 på flater. */
+export const RADIUS = { kontroll: 6, flate: 8 } as const;
+
+/**
+ * Trafikklysfargene som fargekoder: de som brukes nå, og de fra før 38.1.
+ * Ingen eksport, ingen gruppefarge og ingen fagfarge skal ligne noen av dem.
+ */
+export const TRAFIKKLYS_HEX = [TOKENS.gronn, TOKENS.gul, TOKENS.rod] as const;
+export const TRAFIKKLYS_ALLE = [
+  ...TRAFIKKLYS_HEX,
+  "#3f9d49",
+  "#d9a92f",
+  "#c04a3d",
+] as const;
+
 export type Tema = "system" | "lys" | "mork";
 
 export const TEMA = "tema";

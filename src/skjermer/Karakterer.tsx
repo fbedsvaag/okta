@@ -26,9 +26,9 @@ import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 import { kopierKarakterliste, renTekst } from "./muntlig/eksport";
 
 const INNSATS: Record<string, string> = {
-  gronn: "#3f9d49",
-  gul: "#d9a92f",
-  rod: "#c04a3d",
+  gronn: "var(--color-lys-gronn)",
+  gul: "var(--color-lys-gul)",
+  rod: "var(--color-lys-rod)",
 };
 
 /**
@@ -323,7 +323,10 @@ export function Karakterer({
                         <span
                           key={j}
                           className="mx-px inline-block h-[7px] w-[7px] rounded-full"
-                          style={{ background: (f && INNSATS[f]) || "#d5d8dd" }}
+                          style={{
+                            background:
+                              (f && INNSATS[f]) || "var(--color-lys-borte)",
+                          }}
                         />
                       ))}
                     </td>
@@ -418,7 +421,7 @@ export function Karakterer({
         </div>
         {pop && (
           <div
-            className="pointer-events-none absolute z-10 w-[260px] rounded-xl bg-ark px-3 py-2.5 text-liten shadow-[0_12px_32px_rgba(36,31,51,.18),0_0_0_1px_rgba(36,31,51,.07)]"
+            className="pointer-events-none absolute z-10 w-[260px] rounded-xl bg-ark px-3 py-2.5 text-liten shadow-[0_12px_32px_rgba(28,28,26,.18),0_0_0_1px_rgba(28,28,26,.07)]"
             style={{ left: Math.max(0, pop.x), top: pop.y }}
           >
             <b className="font-medium">{pop.tittel}</b>

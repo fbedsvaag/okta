@@ -496,7 +496,7 @@ function Planlegg({
               key={String(t)}
               className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-ark px-2.5 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)]"
             >
-              {pa && <span className="text-[#3f9d49]">✓</span>}
+              {pa && <span className="text-lys-gronn">✓</span>}
               {t}
             </span>
           ))}
@@ -952,12 +952,12 @@ function Gjennomfor({
                         style={{
                           background:
                             f === "gronn"
-                              ? "#3f9d49"
+                              ? "var(--color-lys-gronn)"
                               : f === "gul"
-                                ? "#d9a92f"
+                                ? "var(--color-lys-gul)"
                                 : f === "rod"
-                                  ? "#c04a3d"
-                                  : "#d5d8dd",
+                                  ? "var(--color-lys-rod)"
+                                  : "var(--color-lys-borte)",
                         }}
                       />
                     ))}

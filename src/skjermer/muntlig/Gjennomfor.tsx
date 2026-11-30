@@ -333,12 +333,12 @@ export function Gjennomfor({
                       style={{
                         color:
                           f === "gronn"
-                            ? "#3f9d49"
+                            ? "var(--color-lys-gronn)"
                             : f === "gul"
-                              ? "#d9a92f"
+                              ? "var(--color-lys-gul)"
                               : f === "rod"
-                                ? "#c04a3d"
-                                : "#d5d8dd",
+                                ? "var(--color-lys-rod)"
+                                : "var(--color-lys-borte)",
                       }}
                     >
                       ●

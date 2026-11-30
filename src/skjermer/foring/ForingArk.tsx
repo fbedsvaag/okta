@@ -388,7 +388,7 @@ function elevlisteRader(
         onClick={() => setValgt(i)}
         className={`grid h-10 w-full grid-cols-[minmax(0,1fr)_auto_30px] items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[calc(13.5px*var(--tekst-skala))] transition-[background-color,box-shadow] duration-200 ${
           i === valgt
-            ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(74,61,125,.12)]"
+            ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(36,70,138,.12)]"
             : "hover:bg-flate-svak"
         } ${s === "borte" ? "text-blekk-svakest" : ""}`}
       >

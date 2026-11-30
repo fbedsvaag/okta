@@ -57,9 +57,11 @@ describe("fagfargene (17.3)", () => {
 
   it("ingen ligner trafikklyset, og en egen farge som gjør det, fanges", () => {
     for (const f of ALLE_FAGFARGER) expect(lignerTrafikklys(f), f).toBeNull();
+    expect(lignerTrafikklys("#2f8a43")).toBe("#2f8a43");
+    expect(lignerTrafikklys("#c23b2d")).toBe("#c0392b");
+    expect(lignerTrafikklys("#bb8c14")).toBe("#b98a12");
+    // De gamle trafikklysfargene fra før 38.1 fanges fortsatt.
     expect(lignerTrafikklys("#3f9d49")).toBe("#3f9d49");
-    expect(lignerTrafikklys("#c24b3e")).toBe("#c04a3d");
-    expect(lignerTrafikklys("#d5a52c")).toBe("#d9a92f");
     expect(lignerTrafikklys("#1f8ae0")).toBeNull();
   });
 

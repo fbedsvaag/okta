@@ -361,7 +361,7 @@ export function ArsTavle({
                     <div
                       key={okt.id}
                       data-tavle-kort={nr}
-                      className={`grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 rounded-[10px] bg-ark px-2 py-[7px] text-[calc(12.5px*var(--tekst-skala))] shadow-[0_1px_2px_rgba(36,31,51,.06),inset_0_0_0_1px_var(--color-linje-svak)]`}
+                      className={`grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 rounded-[10px] bg-ark px-2 py-[7px] text-[calc(12.5px*var(--tekst-skala))] shadow-[0_1px_2px_rgba(28,28,26,.06),inset_0_0_0_1px_var(--color-linje-svak)]`}
                       style={
                         erFra
                           ? {
@@ -496,7 +496,7 @@ export function ArsTavle({
               left: dra.x,
               top: dra.y,
               width: dra.b,
-              boxShadow: `0 10px 28px rgba(36,31,51,.22), inset 0 0 0 1.5px ${
+              boxShadow: `0 10px 28px rgba(28,28,26,.22), inset 0 0 0 1.5px ${
                 lastMal ? "var(--color-feil)" : "var(--color-aksent)"
               }`,
             }}

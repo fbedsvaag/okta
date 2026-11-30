@@ -27,7 +27,7 @@ import { Tomside } from "../ui/Tomside";
 import { MENTORORD } from "../data/mentorord";
 
 const GRUNNFARGE: Record<Grunnslag, string> = {
-  rod: "#c04a3d",
+  rod: "var(--color-lys-rod)",
   ikkesett: "#9a90b8",
   borte: "#645d7a",
   frist: "#c9922e",
@@ -35,9 +35,9 @@ const GRUNNFARGE: Record<Grunnslag, string> = {
 };
 
 const INNSATS: Record<string, string> = {
-  gronn: "#3f9d49",
-  gul: "#d9a92f",
-  rod: "#c04a3d",
+  gronn: "var(--color-lys-gronn)",
+  gul: "var(--color-lys-gul)",
+  rod: "var(--color-lys-rod)",
 };
 
 /**
@@ -223,7 +223,9 @@ export function FolgOpp({
                   <span
                     key={j}
                     className="inline-block h-2 w-2 rounded-full"
-                    style={{ background: (x && INNSATS[x]) || "#d5d8dd" }}
+                    style={{
+                      background: (x && INNSATS[x]) || "var(--color-lys-borte)",
+                    }}
                   />
                 ))}
               </div>

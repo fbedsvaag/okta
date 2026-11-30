@@ -196,7 +196,7 @@ export function Tidsplanliste({
                     slippHer
                       ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
                       : erValgt
-                        ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(74,61,125,.12)]"
+                        ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_4px_14px_rgba(36,70,138,.12)]"
                         : dra || pille
                           ? ""
                           : "hover:bg-flate-svak"

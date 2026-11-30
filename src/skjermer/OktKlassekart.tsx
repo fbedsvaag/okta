@@ -97,7 +97,7 @@ export function OktKlassekart({
       <div className="fixed inset-0 z-30" onMouseDown={onLukk} />
       <div
         data-esc-forst
-        className="okt-kart-inn absolute left-0 top-[calc(100%+8px)] z-40 w-[720px] max-w-[calc(100vw-80px)] rounded-[18px] bg-ark px-[18px] pb-3.5 pt-4 text-blekk shadow-[0_22px_60px_rgba(36,31,51,.24),0_0_0_1px_rgba(36,31,51,.07)]"
+        className="okt-kart-inn absolute left-0 top-[calc(100%+8px)] z-40 w-[720px] max-w-[calc(100vw-80px)] rounded-[18px] bg-ark px-[18px] pb-3.5 pt-4 text-blekk shadow-[0_22px_60px_rgba(28,28,26,.24),0_0_0_1px_rgba(28,28,26,.07)]"
         onClick={(e) => e.stopPropagation()}
       >
         {data === undefined ? null : data === null ? (
@@ -272,7 +272,7 @@ function Rommet({
               e
                 ? b
                   ? "bg-flate-svak text-blekk-svakest line-through"
-                  : "bg-ark text-blekk shadow-[0_1px_2px_rgba(36,31,51,.06)] hover:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+                  : "bg-ark text-blekk shadow-[0_1px_2px_rgba(28,28,26,.06)] hover:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
                 : "cursor-default text-blekk-svakest shadow-[inset_0_0_0_1px_var(--color-linje)]"
             }`}
             style={{

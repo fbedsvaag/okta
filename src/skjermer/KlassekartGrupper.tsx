@@ -771,7 +771,7 @@ export function KlassekartGrupper({
               />
               <div
                 style={{ top: tidligerePos.top, right: tidligerePos.right }}
-                className="fixed z-40 max-h-[360px] w-80 overflow-auto rounded-xl bg-ark p-1.5 shadow-[0_12px_32px_rgba(36,31,51,.18),0_0_0_1px_var(--color-linje)]"
+                className="fixed z-40 max-h-[360px] w-80 overflow-auto rounded-xl bg-ark p-1.5 shadow-[0_12px_32px_rgba(28,28,26,.18),0_0_0_1px_var(--color-linje)]"
               >
                 {historikk.length > 0 && (
                   <div className="px-2.5 pb-1 pt-1.5 text-etikett font-semibold text-blekk-dempet">
@@ -868,7 +868,7 @@ export function KlassekartGrupper({
             />
             <div
               style={{ top: teamsPos.top, right: teamsPos.right }}
-              className="fixed z-40 w-[420px] rounded-xl bg-ark p-3.5 shadow-[0_12px_32px_rgba(36,31,51,.18),0_0_0_1px_var(--color-linje)]"
+              className="fixed z-40 w-[420px] rounded-xl bg-ark p-3.5 shadow-[0_12px_32px_rgba(28,28,26,.18),0_0_0_1px_var(--color-linje)]"
             >
               <div className="mb-2.5 flex items-center gap-2">
                 <b className="text-[13px] font-semibold">Kopiert som tabell</b>
@@ -947,8 +947,8 @@ export function KlassekartGrupper({
         <div
           className={`pointer-events-none fixed z-50 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-lg bg-ark px-3 py-1.5 text-brod ${
             dra.lander
-              ? "gruppe-lander rotate-0 shadow-[0_1px_3px_rgba(36,31,51,.12)]"
-              : "rotate-[-1.5deg] shadow-[0_10px_24px_rgba(36,31,51,.22)]"
+              ? "gruppe-lander rotate-0 shadow-[0_1px_3px_rgba(28,28,26,.12)]"
+              : "rotate-[-1.5deg] shadow-[0_10px_24px_rgba(28,28,26,.22)]"
           }`}
           style={{ left: dra.x, top: dra.y }}
         >

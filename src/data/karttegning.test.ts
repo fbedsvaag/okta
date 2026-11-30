@@ -67,7 +67,7 @@ describe("personvern i det som går ut", () => {
       expect(ut).not.toContain("<image");
       // Ingen innsatsfarge på pultene: verken trafikklyset eller tokens.
       expect(ut).not.toMatch(
-        /#3f9d49|#d9a92f|#c04a3d|lys-gronn|lys-gul|lys-rod/i,
+        /#3f9d49|#d9a92f|#c04a3d|#2f8a43|#b98a12|#c0392b|lys-gronn|lys-gul|lys-rod/i,
       );
     }
     expect(svg).toContain("Tony S.");
@@ -89,7 +89,9 @@ describe("personvern i det som går ut", () => {
     });
     expect(farget).toContain('fill="#4f7ac0"');
     expect(farget).not.toContain("javascript");
-    expect(farget).not.toMatch(/#3f9d49|#d9a92f|#c04a3d|innsats/i);
+    expect(farget).not.toMatch(
+      /#3f9d49|#d9a92f|#c04a3d|#2f8a43|#b98a12|#c0392b|innsats/i,
+    );
   });
 
   it("snur tegningen fra elevenes side", () => {

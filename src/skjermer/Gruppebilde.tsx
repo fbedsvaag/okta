@@ -125,10 +125,10 @@ export function Gruppebilde({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(36,31,51,.32)] p-8"
+      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(28,28,26,.32)] p-8"
       onClick={(e) => e.target === e.currentTarget && onLukk()}
     >
-      <div className="w-full max-w-[1100px] rounded-2xl bg-ark p-6 shadow-[0_24px_70px_rgba(36,31,51,.3)]">
+      <div className="w-full max-w-[1100px] rounded-2xl bg-ark p-6 shadow-[0_24px_70px_rgba(28,28,26,.3)]">
         <div className="flex items-baseline gap-2.5">
           <h2 className="text-[calc(22px*var(--tekst-skala))] font-light tracking-overskrift">
             Bilde til elevene
@@ -142,7 +142,7 @@ export function Gruppebilde({
             ref={lerret}
             width={BILDE_B}
             height={BILDE_H}
-            className="block aspect-video w-full rounded-[10px] shadow-[0_0_0_1px_var(--color-linje-svak),0_8px_24px_rgba(36,31,51,.10)]"
+            className="block aspect-video w-full rounded-[10px] shadow-[0_0_0_1px_var(--color-linje-svak),0_8px_24px_rgba(28,28,26,.10)]"
           />
           <div className="flex flex-col gap-3.5 text-[13px]">
             <label className="flex flex-col gap-1.5">
