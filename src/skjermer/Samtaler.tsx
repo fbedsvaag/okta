@@ -1014,7 +1014,7 @@ export function Samtaler({
                     onChange={(e) => setEgenListe(e.target.value)}
                     rows={6}
                     placeholder={"Tony Soprano\nCarmela Soprano"}
-                    className="w-full rounded-vanlig border border-linje px-2 py-1.5 font-mono text-liten outline-none focus:border-aksent"
+                    className="felt w-full font-mono text-liten"
                   />
                   <button
                     onClick={() => {

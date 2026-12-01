@@ -1215,17 +1215,18 @@ html {
  * Feltet er 32 px med vinkelpil som snur; åpent får det aksentkant og en
  * svak ring. Menyen er .glass-meny, som kontekstmenyene.
  */
+/* Velgeren ser ut som skjemafeltet (.felt, 41.5). */
 .velger {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
   max-width: 100%;
-  height: 32px;
-  padding: 0 10px 0 11px;
-  border-radius: 7px;
-  background: var(--color-ark);
-  box-shadow: inset 0 0 0 1px var(--color-linje);
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--radius-vanlig);
+  background: var(--color-flate-svak);
+  box-shadow: none;
   color: var(--color-blekk);
   font-size: calc(13.5px * var(--tekst-skala));
   text-align: left;
@@ -1234,17 +1235,14 @@ html {
   transition: box-shadow 140ms var(--ease-inn);
 }
 .velger:hover {
-  box-shadow: inset 0 0 0 1px var(--color-linje-sterk);
+  box-shadow: inset 0 0 0 1px var(--color-linje);
 }
-.velger:focus-visible {
-  box-shadow:
-    inset 0 0 0 1px var(--color-linje-sterk),
-    0 0 0 3px color-mix(in srgb, var(--color-aksent) 28%, transparent);
-}
+.velger:focus-visible,
 .velger[aria-expanded="true"] {
+  background: var(--color-ark);
   box-shadow:
-    inset 0 0 0 1.5px var(--color-aksent),
-    0 0 0 4px color-mix(in srgb, var(--color-aksent) 12%, transparent);
+    inset 0 0 0 1px var(--color-aksent),
+    0 0 0 3px color-mix(in srgb, var(--color-aksent) 18%, transparent);
 }
 .velger:disabled {
   opacity: 0.5;
@@ -2838,4 +2836,51 @@ textarea,
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/*
+ * Skjemafelt (ARBEIDSLISTE 41.5, lerretet UnslopFagside): grå flate uten
+ * kant i ro, kant når musa er over, hvitt med blå ring når feltet er i bruk.
+ * Felles for alle skjemaer: Felt, Velger og Setningsfelt bruker den.
+ */
+.felt {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-vanlig);
+  background: var(--color-flate-svak);
+  box-shadow: none;
+  color: var(--color-blekk);
+  font-size: var(--text-brod);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition:
+    box-shadow 120ms ease-out,
+    background 120ms ease-out;
+}
+textarea.felt {
+  height: auto;
+  padding: 9px 12px;
+  line-height: 1.5;
+}
+.felt::placeholder {
+  color: var(--color-blekk-svak);
+}
+.felt:hover {
+  box-shadow: inset 0 0 0 1px var(--color-linje);
+}
+.felt:focus,
+.felt:focus-within {
+  background: var(--color-ark);
+  box-shadow:
+    inset 0 0 0 1px var(--color-aksent),
+    0 0 0 3px color-mix(in srgb, var(--color-aksent) 18%, transparent);
+}
+/* Et lite felt inne i en setning: «Samtalene varer [20 min] …». */
+.felt.i-setning {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  margin: 0 2px;
+  vertical-align: baseline;
 }

@@ -484,7 +484,7 @@ export function LimInn({
         onChange={(e) => setTekst(e.target.value)}
         rows={14}
         placeholder={"Tony Soprano\nCarmela Soprano\nAdriana La Cerva"}
-        className="mt-3 w-full rounded border border-linje px-2 py-2 font-mono text-liten outline-none focus:border-aksent"
+        className="felt mt-3 w-full text-liten"
       />
 
       <div className="mt-3 flex gap-2">

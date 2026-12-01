@@ -948,7 +948,7 @@ function Valgtlinje({
         value={klokke}
         onChange={(e) => setKlokke(e.target.value)}
         placeholder="09:15"
-        className="w-20 rounded border border-linje px-2 py-1 tabular-nums outline-none focus:border-aksent"
+        className="felt w-20"
       />
 
       <span className="text-blekk-dempet">Legg inn økt i:</span>

@@ -409,14 +409,14 @@ function Tidogrom({
           autoFocus
           value={fra}
           onChange={(e) => setFra(e.target.value)}
-          className="h-8 rounded-[7px] bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none"
+          className="felt"
         />
         –
         <input
           type="time"
           value={til}
           onChange={(e) => setTil(e.target.value)}
-          className="h-8 rounded-[7px] bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none"
+          className="felt"
         />
       </div>
       <input
@@ -424,7 +424,7 @@ function Tidogrom({
         onChange={(e) => setRom(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && bruk()}
         placeholder="Rom"
-        className="h-8 w-full rounded-[7px] bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none"
+        className="felt w-full"
       />
       <button
         onClick={bruk}
@@ -458,7 +458,7 @@ function Enlinje({
         onChange={(e) => setV(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && onBruk(v.trim())}
         placeholder={plassholder}
-        className="h-8 w-full rounded-[7px] bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none"
+        className="felt w-full"
       />
       <button
         onClick={() => onBruk(v.trim())}

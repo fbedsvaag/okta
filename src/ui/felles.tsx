@@ -252,8 +252,65 @@ export function Felt({
             onEnter();
           }
         }}
-        className={`${KONTROLL} w-full rounded border border-linje bg-ark px-2 text-brod tabular-nums outline-none focus:border-aksent`}
+        className="felt w-full"
       />
+    </label>
+  );
+}
+
+/**
+ * Et lite felt inne i en setning (41.5–41.6): «Samtalene varer [20] min med
+ * [5] min pause mellom.» Tall lagres ved Enter og når feltet forlates; tomt
+ * felt gir null.
+ */
+export function Setningsfelt({
+  verdi,
+  settVerdi,
+  enhet,
+  plassholder,
+  bredde = "3ch",
+  etikett,
+}: {
+  verdi: number | null;
+  settVerdi: (v: number | null) => void;
+  enhet?: string;
+  plassholder?: string;
+  /** bredden på tallet, i CSS */
+  bredde?: string;
+  /** for skjermlesere, når setningen rundt ikke sier det */
+  etikett: string;
+}) {
+  const [tekst, setTekst] = useState(verdi === null ? "" : String(verdi));
+  useEffect(() => setTekst(verdi === null ? "" : String(verdi)), [verdi]);
+  function lagre() {
+    const t = tekst.trim().replace(",", ".");
+    const n = t === "" ? null : Number(t);
+    if (n !== null && !Number.isFinite(n)) {
+      setTekst(verdi === null ? "" : String(verdi));
+      return;
+    }
+    if (n !== verdi) settVerdi(n);
+  }
+  return (
+    <label className="felt i-setning cursor-text">
+      <input
+        value={tekst}
+        inputMode="decimal"
+        aria-label={etikett}
+        placeholder={plassholder}
+        onChange={(e) => setTekst(e.target.value)}
+        onBlur={lagre}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            lagre();
+            (e.target as HTMLInputElement).blur();
+          }
+        }}
+        style={{ width: bredde }}
+        className="bg-transparent text-right tabular-nums outline-none placeholder:text-blekk-svak"
+      />
+      {enhet && <span className="ml-1 text-blekk-dempet">{enhet}</span>}
     </label>
   );
 }

@@ -417,7 +417,7 @@ function NyttNotat({
           type="date"
           value={dato}
           onChange={(e) => setDato(e.target.value)}
-          className="rounded border border-linje bg-ark px-2 py-1 text-brod tabular-nums"
+          className="felt"
         />
         <label className="flex select-none items-center gap-1.5 text-liten text-blekk-dempet">
           <input
@@ -435,7 +435,7 @@ function NyttNotat({
             value={frist}
             onChange={(e) => setFrist(e.target.value)}
             title="Frist er valgfri"
-            className="rounded border border-linje bg-ark px-2 py-1 text-brod tabular-nums"
+            className="felt"
           />
         )}
       </div>
