@@ -1157,3 +1157,78 @@ export function Steg({
     </span>
   );
 }
+
+/** Ett valg i ⋯-menyen, eller en skillelinje. */
+export type Merval =
+  | {
+      tekst: string;
+      onKlikk: () => void;
+      /** liten forklaring under */
+      hint?: string;
+      tast?: string;
+      /** slett og annet som ikke kan angres med ett klikk; står nederst */
+      farlig?: boolean;
+    }
+  | "skille";
+
+/** Valgene, så ⋯-menyen og høyreklikk viser det samme (41.9). */
+export function Mervalgene({ valg }: { valg: Merval[] }) {
+  return (
+    <>
+      {valg.map((v, i) =>
+        v === "skille" ? (
+          <Menyskille key={`s${i}`} />
+        ) : (
+          <Menyvalg
+            key={v.tekst}
+            farlig={v.farlig}
+            tast={v.tast}
+            hint={v.hint}
+            onKlikk={v.onKlikk}
+          >
+            {v.tekst}
+          </Menyvalg>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * «⋯» ytterst i en topp (41.9): det som sjelden brukes, og alle Slett-
+ * handlinger, ligger her og på høyreklikk, aldri som løs grå tekst nederst.
+ */
+export function Mermeny({
+  valg,
+  tittel = "Mer",
+}: {
+  valg: Merval[];
+  /** for skjermlesere og som hjelpetekst: «Mer: Slett vurderingen» */
+  tittel?: string;
+}) {
+  const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
+  if (valg.length === 0) return null;
+  return (
+    <>
+      <button
+        aria-label={tittel}
+        title={tittel}
+        aria-expanded={!!meny}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setMeny(meny ? null : { x: r.right - 280, y: r.bottom + 6 });
+        }}
+        className={`grid h-9 w-9 shrink-0 place-items-center rounded-vanlig text-blekk-dempet hover:bg-flate ${
+          meny ? "bg-flate" : ""
+        }`}
+      >
+        ⋯
+      </button>
+      {meny && (
+        <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
+          <Mervalgene valg={valg} />
+        </Kontekstmeny>
+      )}
+    </>
+  );
+}

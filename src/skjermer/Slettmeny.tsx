@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import {
   harInnhold,
@@ -11,7 +10,7 @@ import { slettTrekning, type Samtaledag } from "../data/samtale";
 import { varsleVurderinger } from "../data/endringer";
 import { leggTilAngring, sisteAngring } from "../ui/angre";
 import { visToast } from "../ui/Toast";
-import { Kontekstmeny, Menylinje, Menyvalg } from "../ui/felles";
+import { Mermeny, type Merval } from "../ui/felles";
 
 /**
  * Sletting som synes (ARBEIDSLISTE 34.1): «⋯» i arkhodet på vurderinger og
@@ -75,40 +74,28 @@ export async function slettTrekningMedSporsmal(
   return true;
 }
 
-/** «⋯» ytterst i arkhodet, med «Slett …» i rødt. */
+/** «⋯» ytterst i arkhodet, med «Slett …» i rødt (og evt. flere valg). */
 export function Slettmeny({
   tekst,
   under,
   onSlett,
+  valg = [],
 }: {
   /** «Slett vurderingen…» */
   tekst: string;
   under?: string;
   onSlett: () => void;
+  /** valgene over Slett: Markdown, Skriv ut … */
+  valg?: Merval[];
 }) {
-  const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
   return (
-    <>
-      <button
-        aria-label="Mer"
-        aria-expanded={!!meny}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          setMeny(meny ? null : { x: r.right - 280, y: r.bottom + 6 });
-        }}
-        className={`grid h-[30px] w-[30px] place-items-center rounded-full text-blekk-dempet hover:bg-flate ${
-          meny ? "bg-flate" : ""
-        }`}
-      >
-        ⋯
-      </button>
-      {meny && (
-        <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
-          <Menyvalg farlig onKlikk={onSlett}>
-            <Menylinje under={under}>{tekst}</Menylinje>
-          </Menyvalg>
-        </Kontekstmeny>
-      )}
-    </>
+    <Mermeny
+      tittel={`Mer: ${tekst.replace(/…$/, "")}`}
+      valg={[
+        ...valg,
+        ...(valg.length > 0 ? (["skille"] as const) : []),
+        { tekst, hint: under, farlig: true, onKlikk: onSlett },
+      ]}
+    />
   );
 }

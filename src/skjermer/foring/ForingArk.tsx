@@ -276,16 +276,6 @@ export function ForingArk({
                 key={`${oppsett.form}`}
               />
             </div>
-            <button
-              onClick={async () => {
-                if (!(await slettVurderingMedSporsmal(v))) return;
-                onLukk();
-                onEndret();
-              }}
-              className="mt-5 text-liten text-blekk-svak hover:text-feil"
-            >
-              Slett vurderingen
-            </button>
           </div>
         </div>
       ) : modus === "tabell" ? (
