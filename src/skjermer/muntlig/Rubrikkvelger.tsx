@@ -173,7 +173,7 @@ export function Rubrikkvelger({
             </span>
             <span className="flex-1" />
             {forslag === null && (
-              <span className="shrink-0 rounded-full bg-flate-svak px-2.5 py-0.5 text-liten text-blekk-svak">
+              <span className="shrink-0 rounded-vanlig bg-flate-svak px-2.5 py-0.5 text-liten text-blekk-svak">
                 Forslag når alle er vurdert
               </span>
             )}
@@ -182,7 +182,7 @@ export function Rubrikkvelger({
                 onClick={() => forslagVerdi && onBruk(forslagVerdi.id)}
                 disabled={!forslagVerdi}
                 title="Sett som karakter. Bare et forslag; du bestemmer."
-                className="rounded-full bg-flate px-2.5 py-0.5 text-liten hover:bg-valgt"
+                className="rounded-vanlig bg-flate px-2.5 py-0.5 text-liten hover:bg-valgt"
               >
                 Rubrikken peker mot {forslag} · bruk
               </button>

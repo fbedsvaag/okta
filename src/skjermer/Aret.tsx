@@ -483,7 +483,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               e.stopPropagation();
               setMalApen(true);
             }}
-            className="self-center rounded-full border border-linje bg-ark px-3.5 py-1.5 text-liten hover:bg-flate"
+            className="self-center rounded-vanlig border border-linje bg-ark px-3.5 py-1.5 text-liten hover:bg-flate"
           >
             Hent fra i fjor …
           </button>
@@ -527,7 +527,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               e.stopPropagation();
               setMalApen(true);
             }}
-            className="rounded-full bg-aksent px-3 py-1 font-medium text-ark"
+            className="rounded-vanlig bg-aksent px-3 py-1 font-medium text-ark"
           >
             Hent fra i fjor …
           </button>
@@ -697,14 +697,14 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                   setNy(null);
                   setSkjema(false);
                 }}
-                className="h-7 rounded-full border border-linje px-3 text-liten"
+                className="h-7 rounded-vanlig border border-linje px-3 text-liten"
               >
                 Avbryt
               </button>
               <button
                 onClick={() => void lagNy()}
                 disabled={!nyNavn.trim()}
-                className="h-7 rounded-full bg-aksent px-3 text-liten font-medium text-ark disabled:opacity-45"
+                className="h-7 rounded-vanlig bg-aksent px-3 text-liten font-medium text-ark disabled:opacity-45"
               >
                 Lag periode
               </button>
@@ -812,7 +812,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                 else
                   void bruk(e, `${e.length} økter fikk perioden «${v.navn}»`);
               }}
-              className="mt-1.5 self-start rounded-full border border-linje bg-ark px-3.5 py-1.5 text-liten hover:bg-flate"
+              className="mt-1.5 self-start rounded-vanlig border border-linje bg-ark px-3.5 py-1.5 text-liten hover:bg-flate"
             >
               Gi {oktertall(stripe, vSpenn.fra, vSpenn.til)} økter perioden «
               {v.navn}»

@@ -270,7 +270,7 @@ export function MentorArk({
           onClick={() => void kopierTidsplan()}
           disabled={!plan.harPlan}
           title="Bare navn og tider"
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:opacity-40"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:opacity-40"
         >
           {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
         </button>
@@ -522,7 +522,7 @@ function Planlegg({
           ].map(([t, pa]) => (
             <span
               key={String(t)}
-              className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-ark px-2.5 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)]"
+              className="inline-flex h-[26px] items-center gap-1.5 rounded-vanlig bg-ark px-2.5 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)]"
             >
               {pa && <span className="text-lys-gronn">✓</span>}
               {t}
@@ -760,7 +760,7 @@ function Gjennomfor({
                   await last();
                 }}
                 title="Bytt"
-                className="rounded-full bg-flate px-2 py-px text-liten text-blekk-dempet hover:text-blekk"
+                className="rounded-vanlig bg-flate px-2 py-px text-liten text-blekk-dempet hover:text-blekk"
               >
                 {foresatt ? "med foresatt" : "eleven alene"}
               </button>
@@ -775,13 +775,13 @@ function Gjennomfor({
             await last();
             if (motte) onNeste();
           }}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           {motte ? "Møtte ikke" : "Møtte likevel"}
         </button>
         <button
           onClick={onNeste}
-          className="flex h-[30px] items-center gap-1.5 rounded-full bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
+          className="flex h-[30px] items-center gap-1.5 rounded-vanlig bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
         >
           Neste elev
           <span className="text-[11px] opacity-60">{visTast("⌘↵")}</span>

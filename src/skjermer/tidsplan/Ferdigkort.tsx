@@ -63,13 +63,13 @@ export function Ferdigkort({
         <button
           autoFocus
           onClick={onHoved}
-          className="h-[30px] rounded-full bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
+          className="h-[30px] rounded-vanlig bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
         >
           {hoved} ↵
         </button>
         <button
           onClick={onTilbake}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate"
         >
           Tilbake til tidsplanen
         </button>

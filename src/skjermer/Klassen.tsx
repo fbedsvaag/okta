@@ -464,7 +464,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             <span className="relative">
               <button
                 onClick={() => setKApen((v) => !v)}
-                className="flex h-[30px] items-center gap-1.5 rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+                className="flex h-[30px] items-center gap-1.5 rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
               >
                 Krefter <span className="text-[11px] text-blekk-svak">⌄</span>
               </button>
@@ -572,7 +572,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               title={
                 stort ? "Vis panelet" : "Skjul panelet og gjør kartet stort"
               }
-              className="flex h-[30px] items-center rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+              className="flex h-[30px] items-center rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
             >
               {stort ? "Vis panelet" : "Stort kart"}
             </button>
@@ -783,7 +783,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               })()}
               <button
                 onClick={() => ark.apneElev(vEl.id)}
-                className="mt-2.5 h-[28px] rounded-full border border-linje-sterk bg-ark px-3 text-[12.5px] hover:bg-flate"
+                className="mt-2.5 h-[28px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[12.5px] hover:bg-flate"
               >
                 Åpne elevkort
               </button>

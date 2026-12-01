@@ -295,7 +295,7 @@ export function Timeplan({
                               ark.apneElev(m.id);
                             }}
                             title="Klikk for elevkortet, dra til en annen gruppe"
-                            className={`cursor-pointer touch-none rounded-full bg-flate px-2 py-px hover:bg-linje-medium ${erLast ? "" : "active:cursor-grab"} ${
+                            className={`cursor-pointer touch-none rounded-vanlig bg-flate px-2 py-px hover:bg-linje-medium ${erLast ? "" : "active:cursor-grab"} ${
                               navnSvev?.id === m.id ? "opacity-30" : ""
                             }`}
                           >

@@ -1202,7 +1202,7 @@ function Faginnstillingsknapp({ fag }: { fag: FagIAr }) {
     <button
       onClick={() => ark.apneFagInnstillinger(fag.id)}
       title="Innstillinger for faget"
-      className="flex h-8 items-center gap-1.5 rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+      className="flex h-8 items-center gap-1.5 rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
     >
       <span aria-hidden>⚙</span>
       {fag.kode}

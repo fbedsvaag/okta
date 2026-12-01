@@ -84,14 +84,14 @@ export function Elevsok({
           />
           <button
             onClick={lukk}
-            className="h-7 rounded-full px-2.5 text-liten text-blekk-dempet hover:bg-flate"
+            className="h-7 rounded-vanlig px-2.5 text-liten text-blekk-dempet hover:bg-flate"
           >
             Avbryt
           </button>
           <button
             autoFocus
             onClick={() => void lag()}
-            className="h-7 rounded-full bg-aksent px-3 text-liten font-medium text-ark hover:bg-aksent-mork"
+            className="h-7 rounded-vanlig bg-aksent px-3 text-liten font-medium text-ark hover:bg-aksent-mork"
           >
             Lag ↵
           </button>
@@ -106,7 +106,7 @@ export function Elevsok({
     return (
       <button
         onClick={() => setSok("")}
-        className="rounded-full px-2.5 py-0.5 text-[12.5px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
+        className="rounded-vanlig px-2.5 py-0.5 text-[12.5px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
       >
         {tekst}
       </button>

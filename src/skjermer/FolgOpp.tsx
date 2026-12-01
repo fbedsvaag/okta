@@ -119,7 +119,7 @@ export function FolgOpp({
         <span className="ml-auto" />
         <button
           onClick={onTilbake}
-          className="h-8 rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-8 rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           ‹ Tilbake til I dag
         </button>
@@ -132,7 +132,7 @@ export function FolgOpp({
               key={s}
               onClick={() => setFilter(s)}
               aria-pressed={filter === s}
-              className={`inline-flex h-[30px] items-center gap-[7px] rounded-full px-3 text-[13px] transition-colors duration-200 ${
+              className={`inline-flex h-[30px] items-center gap-[7px] rounded-vanlig px-3 text-[13px] transition-colors duration-200 ${
                 filter === s
                   ? "bg-blekk text-ark"
                   : "bg-ark text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
@@ -204,7 +204,7 @@ export function FolgOpp({
                   {[...new Set(r.grunner.map((g) => g.slag))].map((s) => (
                     <span
                       key={s}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-flate px-2 py-0.5 text-liten"
+                      className="inline-flex items-center gap-1.5 rounded-vanlig bg-flate px-2 py-0.5 text-liten"
                     >
                       <i
                         className="inline-block h-[7px] w-[7px] rounded-full"
@@ -276,7 +276,7 @@ function Knapp({
     <button
       onClick={onKlikk}
       title={tittel}
-      className={`h-[28px] whitespace-nowrap rounded-full px-2.5 text-[12.5px] ${
+      className={`h-[28px] whitespace-nowrap rounded-vanlig px-2.5 text-[12.5px] ${
         hoved
           ? "bg-aksent font-medium text-ark hover:bg-aksent-mork"
           : "border border-linje-sterk bg-ark hover:bg-flate"

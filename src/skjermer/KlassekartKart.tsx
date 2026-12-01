@@ -679,7 +679,7 @@ export function KlassekartKart({
           />
           <button
             onClick={() => onRedigerRom(rom?.id ?? null)}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
           >
             {rom ? "Rediger rom" : "Tegn rom"}
           </button>
@@ -690,7 +690,7 @@ export function KlassekartKart({
                 delMeny ? null : { x: r.right - 300, y: r.bottom + 6 },
               );
             }}
-            className={`flex h-8 items-center gap-1.5 rounded-full border border-linje-sterk px-3.5 text-brod hover:bg-ark ${delMeny ? "bg-flate" : "bg-ark/70"}`}
+            className={`flex h-8 items-center gap-1.5 rounded-vanlig border border-linje-sterk px-3.5 text-brod hover:bg-ark ${delMeny ? "bg-flate" : "bg-ark/70"}`}
           >
             Del
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
@@ -811,7 +811,7 @@ export function KlassekartKart({
                 setHistorisk(null);
                 void last();
               }}
-              className="ml-auto h-[28px] shrink-0 rounded-full border border-linje-sterk bg-ark px-3 hover:bg-flate"
+              className="ml-auto h-[28px] shrink-0 rounded-vanlig border border-linje-sterk bg-ark px-3 hover:bg-flate"
             >
               Vis gjeldende kart
             </button>
@@ -1236,7 +1236,7 @@ export function KlassekartKart({
               <button
                 onClick={() => void brukSomGrupper()}
                 disabled={orden.length === 0}
-                className="mt-3 flex h-[32px] items-center rounded-full border border-linje-sterk bg-ark px-3.5 text-brod hover:bg-flate disabled:opacity-50"
+                className="mt-3 flex h-[32px] items-center rounded-vanlig border border-linje-sterk bg-ark px-3.5 text-brod hover:bg-flate disabled:opacity-50"
               >
                 Bruk som gruppesett
               </button>
@@ -1550,7 +1550,7 @@ function Foran({
         {foran.map((e) => (
           <span
             key={e.id}
-            className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-flate px-2.5 text-[calc(12.5px*var(--tekst-skala))]"
+            className="inline-flex h-[26px] items-center gap-1.5 rounded-vanlig bg-flate px-2.5 text-[calc(12.5px*var(--tekst-skala))]"
           >
             {navnPa(e.id)}
             <button
@@ -1585,7 +1585,7 @@ function Foran({
         ) : (
           <button
             onClick={() => setVelger(true)}
-            className="inline-flex h-[26px] items-center rounded-full px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
+            className="inline-flex h-[26px] items-center rounded-vanlig px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
           >
             + Legg til
           </button>
@@ -1631,7 +1631,7 @@ export function Regler({
       {regler.map((r) => (
         <span
           key={r.id}
-          className="group inline-flex h-[26px] items-center gap-1.5 rounded-full bg-flate px-2.5 text-[calc(12.5px*var(--tekst-skala))]"
+          className="group inline-flex h-[26px] items-center gap-1.5 rounded-vanlig bg-flate px-2.5 text-[calc(12.5px*var(--tekst-skala))]"
         >
           {navnPa(r.elevA)} <span className="text-blekk-svak">⟷</span>{" "}
           {navnPa(r.elevB)}
@@ -1654,7 +1654,7 @@ export function Regler({
           <div className="flex justify-end gap-1.5">
             <button
               onClick={() => setNy(null)}
-              className="h-7 rounded-full px-3 text-liten text-blekk-dempet hover:bg-flate"
+              className="h-7 rounded-vanlig px-3 text-liten text-blekk-dempet hover:bg-flate"
             >
               Avbryt
             </button>
@@ -1664,7 +1664,7 @@ export function Regler({
                 await onLeggTil(ny.a, ny.b);
                 setNy(null);
               }}
-              className="h-7 rounded-full bg-aksent px-3 text-liten font-medium text-ark disabled:opacity-40"
+              className="h-7 rounded-vanlig bg-aksent px-3 text-liten font-medium text-ark disabled:opacity-40"
             >
               Legg til
             </button>
@@ -1673,7 +1673,7 @@ export function Regler({
       ) : (
         <button
           onClick={() => setNy({ a: "", b: "" })}
-          className="inline-flex h-[26px] items-center rounded-full px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
+          className="inline-flex h-[26px] items-center rounded-vanlig px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
         >
           + Legg til
         </button>

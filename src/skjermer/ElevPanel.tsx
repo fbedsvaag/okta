@@ -426,7 +426,7 @@ export function ElevPanel({
         <span className="flex-1" />
         <button
           onClick={() => setRediger((r) => !r)}
-          className={`flex h-[30px] items-center gap-[7px] rounded-full border px-[13px] text-[calc(13px*var(--tekst-skala))] ${
+          className={`flex h-[30px] items-center gap-[7px] rounded-vanlig border px-[13px] text-[calc(13px*var(--tekst-skala))] ${
             rediger
               ? "border-aksent bg-aksent font-medium text-ark"
               : "border-linje bg-ark text-blekk hover:bg-flate"
@@ -1105,7 +1105,7 @@ function Klassekartboks({
             {k.regler.map((r) => (
               <span
                 key={r.id}
-                className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-flate px-2.5 text-[calc(12.5px*var(--tekst-skala))]"
+                className="inline-flex h-[26px] items-center gap-1.5 rounded-vanlig bg-flate px-2.5 text-[calc(12.5px*var(--tekst-skala))]"
               >
                 {kort(r.andre)}
                 <button
@@ -1138,7 +1138,7 @@ function Klassekartboks({
             ) : (
               <button
                 onClick={() => setLegger(k.kartId)}
-                className="inline-flex h-[26px] items-center rounded-full px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
+                className="inline-flex h-[26px] items-center rounded-vanlig px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
               >
                 + Legg til
               </button>

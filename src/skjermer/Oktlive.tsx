@@ -240,7 +240,7 @@ export function Liveplan({
                         endre(i, { forlenget: p.forlenget + 5 });
                       }}
                       title="Trenger mer tid"
-                      className="h-[22px] whitespace-nowrap rounded-full bg-ark px-2 text-[calc(11.5px*var(--tekst-skala))] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
+                      className="h-[22px] whitespace-nowrap rounded-vanlig bg-ark px-2 text-[calc(11.5px*var(--tekst-skala))] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
                     >
                       +5 min
                     </button>

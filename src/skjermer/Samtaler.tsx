@@ -1530,7 +1530,7 @@ function Verktoyknapp({
     <button
       onClick={onKlikk}
       disabled={av}
-      className={`flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-brod disabled:opacity-40 ${
+      className={`flex h-8 items-center gap-1.5 whitespace-nowrap rounded-vanlig px-3.5 text-brod disabled:opacity-40 ${
         ramme
           ? "border border-linje-sterk bg-ark/70 text-blekk hover:bg-ark"
           : farlig

@@ -119,7 +119,7 @@ export function Tomside({
           {hoved && (
             <button
               onClick={hoved.onKlikk}
-              className="h-[30px] rounded-full bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
+              className="h-[30px] rounded-vanlig bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
             >
               {hoved.tekst}
             </button>
@@ -127,7 +127,7 @@ export function Tomside({
           {sekundar && (
             <button
               onClick={sekundar.onKlikk}
-              className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate"
+              className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate"
             >
               {sekundar.tekst}
             </button>

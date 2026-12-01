@@ -195,13 +195,13 @@ export function Gruppebilde({
             <div className="flex justify-end gap-2">
               <button
                 onClick={onLukk}
-                className="h-8 rounded-full border border-linje-sterk px-3.5 hover:bg-flate"
+                className="h-8 rounded-vanlig border border-linje-sterk px-3.5 hover:bg-flate"
               >
                 Avbryt
               </button>
               <button
                 onClick={() => void lagre()}
-                className="h-8 rounded-full bg-aksent px-3.5 font-medium text-ark hover:bg-aksent-mork"
+                className="h-8 rounded-vanlig bg-aksent px-3.5 font-medium text-ark hover:bg-aksent-mork"
               >
                 Lagre bilde …
               </button>

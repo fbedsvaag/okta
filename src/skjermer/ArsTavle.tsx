@@ -434,7 +434,7 @@ export function ArsTavle({
                       onClick={() => void grense(i, "minus")}
                       disabled={k.okter.length <= 1}
                       title="Gi siste økt til neste kolonne"
-                      className="h-[22px] rounded-full bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate disabled:opacity-40"
+                      className="h-[22px] rounded-vanlig bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate disabled:opacity-40"
                     >
                       − økt
                     </button>
@@ -442,7 +442,7 @@ export function ArsTavle({
                       onClick={() => void grense(i, "pluss")}
                       disabled={kol[i + 1].okter.length <= 1}
                       title="Ta første økt fra neste kolonne"
-                      className="h-[22px] rounded-full bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate disabled:opacity-40"
+                      className="h-[22px] rounded-vanlig bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate disabled:opacity-40"
                     >
                       + økt
                     </button>

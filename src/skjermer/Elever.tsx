@@ -472,7 +472,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
             <button
               data-ny-elev
               onClick={() => setNyApen((a) => !a)}
-              className="flex h-8 items-center rounded-full bg-aksent px-3.5 text-liten font-medium text-ark hover:bg-aksent-mork"
+              className="flex h-8 items-center rounded-vanlig bg-aksent px-3.5 text-liten font-medium text-ark hover:bg-aksent-mork"
             >
               + Ny elev
               <span className="ml-1 text-[11px] opacity-60">N</span>

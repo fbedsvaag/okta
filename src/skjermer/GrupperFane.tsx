@@ -207,7 +207,7 @@ export function GrupperFane({ skolearId }: { skolearId: string }) {
                       setValgt(nokkel(k));
                     }}
                     aria-pressed={!!pa}
-                    className={`flex h-[30px] items-center gap-2 rounded-full px-3 text-[13px] ${
+                    className={`flex h-[30px] items-center gap-2 rounded-vanlig px-3 text-[13px] ${
                       pa
                         ? "bg-ark font-medium shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
                         : "bg-flate-svak text-blekk-dempet hover:bg-flate"

@@ -204,7 +204,7 @@ export function Karakterer({
             setKopiert(true);
             window.setTimeout(() => setKopiert(false), 1500);
           }}
-          className="h-8 shrink-0 rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-8 shrink-0 rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           {kopiert ? "Kopiert ✓" : "Kopier karakterlista"}
         </button>

@@ -437,7 +437,7 @@ export function NyElev({
         <button
           disabled={stengt}
           onClick={() => void lagre(true)}
-          className="flex h-[34px] items-center gap-2 rounded-full bg-aksent px-3.5 text-liten font-medium text-ark shadow-[0_6px_16px_color-mix(in_srgb,var(--color-aksent)_30%,transparent)] hover:bg-aksent-mork disabled:opacity-45 disabled:shadow-none"
+          className="flex h-[34px] items-center gap-2 rounded-vanlig bg-aksent px-3.5 text-liten font-medium text-ark shadow-[0_6px_16px_color-mix(in_srgb,var(--color-aksent)_30%,transparent)] hover:bg-aksent-mork disabled:opacity-45 disabled:shadow-none"
         >
           Lagre og åpne<span className="nyelev-kb nyelev-kb-m">↵</span>
         </button>

@@ -194,14 +194,14 @@ export function Malark({
           <span className="grow" />
           <button
             onClick={onLukk}
-            className="h-[30px] rounded-full border border-linje px-3.5 text-liten"
+            className="h-[30px] rounded-vanlig border border-linje px-3.5 text-liten"
           >
             Avbryt
           </button>
           <button
             onClick={() => void legg()}
             disabled={jobber || !Object.values(valg).some(Boolean)}
-            className="h-[30px] rounded-full bg-aksent px-3.5 text-liten font-medium text-ark disabled:opacity-45"
+            className="h-[30px] rounded-vanlig bg-aksent px-3.5 text-liten font-medium text-ark disabled:opacity-45"
           >
             Legg inn
           </button>

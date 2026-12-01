@@ -305,7 +305,7 @@ export function Generator({
         <button
           disabled={k.dager.length === 0}
           onClick={trekkRekkefolge}
-          className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
+          className="h-[32px] rounded-vanlig border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
         >
           Trekk rekkefølge
         </button>
@@ -320,7 +320,7 @@ export function Generator({
                   : "Hver elev trekker en oppgave. Rekkefølgen står."
             }
             onClick={trekkOppgaver}
-            className="h-[32px] rounded-full border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
+            className="h-[32px] rounded-vanlig border border-linje-sterk bg-ark px-3.5 text-[13px] hover:bg-flate disabled:opacity-40"
           >
             Trekk oppgaver
           </button>
@@ -329,7 +329,7 @@ export function Generator({
           disabled={k.dager.length === 0}
           title="Legger elevene ut alfabetisk"
           onClick={alfabetisk}
-          className="h-[32px] rounded-full bg-aksent px-4 text-[13px] font-medium text-ark hover:bg-aksent-mork disabled:opacity-40"
+          className="h-[32px] rounded-vanlig bg-aksent px-4 text-[13px] font-medium text-ark hover:bg-aksent-mork disabled:opacity-40"
         >
           {k.harPlan ? "Alfabetisk" : "Lag tidsplan"}
         </button>
@@ -695,7 +695,7 @@ function Steg({
   const k =
     "grid h-6 w-6 place-items-center rounded-full text-blekk-dempet hover:bg-flate hover:text-blekk";
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-full bg-ark px-0.5 shadow-[inset_0_0_0_1px_var(--color-linje)]">
+    <span className="inline-flex items-center gap-0.5 rounded-vanlig bg-ark px-0.5 shadow-[inset_0_0_0_1px_var(--color-linje)]">
       <button onClick={onMinus} className={k} aria-label="Mindre">
         −
       </button>

@@ -141,13 +141,13 @@ function Oversikt({
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => onGa("rom:ny")}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
           >
             Nytt rom
           </button>
           <button
             onClick={() => onGa("nytt")}
-            className="flex h-8 items-center rounded-full bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
+            className="flex h-8 items-center rounded-vanlig bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
           >
             Nytt kart
           </button>
@@ -274,7 +274,7 @@ function Oversikt({
         ))}
         <button
           onClick={() => onGa("rom:ny")}
-          className="inline-flex h-[30px] items-center rounded-full px-3 text-[13px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
+          className="inline-flex h-[30px] items-center rounded-vanlig px-3 text-[13px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
         >
           + Nytt rom
         </button>
@@ -439,14 +439,14 @@ function NyttKart({
       <div className="mt-6 flex justify-end gap-2">
         <button
           onClick={onAvbryt}
-          className="flex h-9 items-center rounded-full px-4 text-brod text-blekk-dempet hover:bg-flate"
+          className="flex h-9 items-center rounded-vanlig px-4 text-brod text-blekk-dempet hover:bg-flate"
         >
           Avbryt
         </button>
         <button
           disabled={!kilde}
           onClick={() => void lag()}
-          className="flex h-9 items-center rounded-full bg-aksent px-4 text-brod font-medium text-ark hover:bg-aksent-mork disabled:opacity-40"
+          className="flex h-9 items-center rounded-vanlig bg-aksent px-4 text-brod font-medium text-ark hover:bg-aksent-mork disabled:opacity-40"
         >
           Lag kartet
         </button>

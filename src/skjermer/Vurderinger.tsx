@@ -469,7 +469,7 @@ function NyMeny({
           );
         }}
         aria-expanded={!!apen}
-        className="flex h-8 items-center gap-1.5 rounded-full bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
+        className="flex h-8 items-center gap-1.5 rounded-vanlig bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
       >
         + Ny<span className="text-[11px] opacity-70">⌄</span>
       </button>

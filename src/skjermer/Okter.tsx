@@ -383,7 +383,7 @@ export function Okter({
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => onRedigerFag(filterFag || null)}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
           >
             {filterFag ? "Rediger fag" : "Fagene i år"}
           </button>
@@ -391,7 +391,7 @@ export function Okter({
               åpen, er det «Opprett» der som er fylt. */}
           <button
             onClick={() => setLagerNy(true)}
-            className={`flex h-8 items-center rounded-full px-3.5 text-brod font-medium ${
+            className={`flex h-8 items-center rounded-vanlig px-3.5 text-brod font-medium ${
               lagerNy || lagerSerie
                 ? "border border-linje-sterk bg-ark text-blekk hover:bg-flate"
                 : "bg-aksent text-ark hover:bg-aksent-mork"
@@ -1634,7 +1634,7 @@ function Titt({
         <Tasthint taster={["mellomrom"]}>lukk</Tasthint>
         <button
           onClick={onApne}
-          className="flex h-6 items-center gap-2 rounded-full bg-aksent px-3 text-etikett font-medium text-ark hover:bg-aksent-mork"
+          className="flex h-6 items-center gap-2 rounded-vanlig bg-aksent px-3 text-etikett font-medium text-ark hover:bg-aksent-mork"
         >
           Åpne økta <span className="opacity-70">↵</span>
         </button>

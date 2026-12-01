@@ -326,7 +326,7 @@ export function Sokevindu({
                     </span>
                     <button
                       onClick={() => apne(r)}
-                      className="mt-1.5 rounded-full bg-aksent px-3 py-1 text-liten font-medium text-ark hover:bg-aksent-mork"
+                      className="mt-1.5 rounded-vanlig bg-aksent px-3 py-1 text-liten font-medium text-ark hover:bg-aksent-mork"
                     >
                       {r.h.knapp} ↵
                     </button>

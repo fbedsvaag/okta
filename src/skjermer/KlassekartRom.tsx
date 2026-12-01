@@ -282,13 +282,13 @@ export function KlassekartRom({
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <button
             onClick={() => void avbryt()}
-            className="flex h-8 items-center rounded-full px-3.5 text-brod text-blekk-dempet hover:bg-flate"
+            className="flex h-8 items-center rounded-vanlig px-3.5 text-brod text-blekk-dempet hover:bg-flate"
           >
             Avbryt
           </button>
           <button
             onClick={() => void lagre()}
-            className="flex h-8 items-center rounded-full bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
+            className="flex h-8 items-center rounded-vanlig bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
           >
             Lagre rom
           </button>
@@ -572,7 +572,7 @@ function Verktoy({
     <button
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onClick}
-      className={`h-[26px] rounded-full px-2.5 text-[12px] hover:bg-flate ${farlig ? "text-feil" : "text-blekk"}`}
+      className={`h-[26px] rounded-vanlig px-2.5 text-[12px] hover:bg-flate ${farlig ? "text-feil" : "text-blekk"}`}
     >
       {children}
     </button>

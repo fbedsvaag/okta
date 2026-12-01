@@ -504,13 +504,13 @@ function Flytt({
         />
         <button
           onClick={() => setEnhet(1)}
-          className={`h-8 rounded-full px-3 ${enhet === 1 ? "bg-valgt font-medium" : "hover:bg-flate"}`}
+          className={`h-8 rounded-vanlig px-3 ${enhet === 1 ? "bg-valgt font-medium" : "hover:bg-flate"}`}
         >
           dager
         </button>
         <button
           onClick={() => setEnhet(7)}
-          className={`h-8 rounded-full px-3 ${enhet === 7 ? "bg-valgt font-medium" : "hover:bg-flate"}`}
+          className={`h-8 rounded-vanlig px-3 ${enhet === 7 ? "bg-valgt font-medium" : "hover:bg-flate"}`}
         >
           uker
         </button>

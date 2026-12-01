@@ -320,13 +320,13 @@ function NyVurdering({
         </span>
         <button
           onClick={onAvbryt}
-          className="ml-auto h-8 rounded-full px-3 text-blekk-dempet hover:bg-flate"
+          className="ml-auto h-8 rounded-vanlig px-3 text-blekk-dempet hover:bg-flate"
         >
           Avbryt
         </button>
         <button
           onClick={() => void lag()}
-          className="h-8 rounded-full bg-aksent px-3.5 font-medium text-ark hover:bg-aksent-mork"
+          className="h-8 rounded-vanlig bg-aksent px-3.5 font-medium text-ark hover:bg-aksent-mork"
         >
           Lag ↵
         </button>

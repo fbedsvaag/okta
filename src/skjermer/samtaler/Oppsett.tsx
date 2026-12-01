@@ -51,7 +51,7 @@ export function Pilleknapp({
       disabled={av}
       aria-pressed={pa}
       title={tittel}
-      className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-brod disabled:opacity-40 ${
+      className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-vanlig border px-3.5 text-brod disabled:opacity-40 ${
         pa
           ? "border-aksent bg-valgt text-aksent"
           : "border-linje-sterk bg-ark text-blekk hover:bg-flate"

@@ -469,7 +469,7 @@ export function SlikVurdererDu({
       <span className="relative">
         <button
           onClick={() => setMalApen((a) => !a)}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           Lagrede rubrikker{" "}
           <span className="text-[11px] text-blekk-svak">⌄</span>
@@ -508,7 +508,7 @@ export function SlikVurdererDu({
       {malNavn === null ? (
         <button
           onClick={() => setMalNavn(v.tittel)}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           {lagret ? "Lagret som mal ✓" : "Lagre som mal"}
         </button>

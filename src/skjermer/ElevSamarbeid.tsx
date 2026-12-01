@@ -322,7 +322,7 @@ export function ElevSamarbeid({
               <button
                 key={k.id}
                 onClick={() => setValgt(k.id)}
-                className={`rounded-full px-2.5 py-0.5 text-[12.5px] ${
+                className={`rounded-vanlig px-2.5 py-0.5 text-[12.5px] ${
                   valgt === k.id
                     ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
                     : "bg-flate-svak hover:bg-flate"
@@ -375,7 +375,7 @@ export function ElevSamarbeid({
                     kilde: "jeg",
                   })
                 }
-                className="mb-2 h-[28px] rounded-full border border-linje-sterk bg-ark px-3 text-[12.5px] hover:bg-flate"
+                className="mb-2 h-[28px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[12.5px] hover:bg-flate"
               >
                 📌 Sitt sammen neste gang
               </button>
@@ -448,7 +448,7 @@ function Navnesok({
     return (
       <button
         onClick={() => setSok("")}
-        className="rounded-full px-2.5 py-0.5 text-[12.5px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
+        className="rounded-vanlig px-2.5 py-0.5 text-[12.5px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
       >
         {tekst}
       </button>

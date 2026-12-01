@@ -81,7 +81,7 @@ export function FagInnstillinger({
         <span className="flex-1" />
         <button
           onClick={onLukk}
-          className="h-[30px] rounded-full px-3 text-[13px] text-blekk-dempet hover:bg-flate hover:text-blekk"
+          className="h-[30px] rounded-vanlig px-3 text-[13px] text-blekk-dempet hover:bg-flate hover:text-blekk"
         >
           Ferdig
         </button>
@@ -199,7 +199,7 @@ export function FagInnstillinger({
       >
         <button
           onClick={onAltOmFaget}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           Vis
         </button>

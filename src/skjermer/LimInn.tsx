@@ -258,7 +258,7 @@ export function LimInn({
                     ),
                 )
               }
-              className="flex h-[30px] items-center rounded-full border border-linje bg-ark px-3 text-[13px] hover:bg-flate disabled:opacity-40"
+              className="flex h-[30px] items-center rounded-vanlig border border-linje bg-ark px-3 text-[13px] hover:bg-flate disabled:opacity-40"
             >
               Bekreft alle gjettede
             </button>

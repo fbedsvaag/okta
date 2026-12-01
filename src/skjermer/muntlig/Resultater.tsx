@@ -76,13 +76,15 @@ export function Resultater({ data }: { data: Muntligdata }) {
                 <td className="py-2 pr-3 text-blekk-dempet">
                   {mott ? x.oppgave || "–" : "–"}
                 </td>
-                <td className="py-2 pr-3 font-semibold">
+                <td className="py-2 pr-3 font-medium tabular-nums">
                   {!mott ? (
-                    "møtte ikke"
+                    <span className="font-normal text-blekk-dempet">
+                      møtte ikke
+                    </span>
                   ) : x.karakter ? (
                     x.karakter
                   ) : (
-                    <span className="font-normal text-blekk-svak">…</span>
+                    <span className="font-normal text-blekk-svak">–</span>
                   )}
                 </td>
                 <td className="py-2 text-blekk-dempet">{x.notat}</td>
@@ -94,7 +96,7 @@ export function Resultater({ data }: { data: Muntligdata }) {
       <div className="mt-3.5 flex gap-2">
         <button
           onClick={() => setSkriver(true)}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           Skriv ut tilbakemeldinger
         </button>
@@ -104,7 +106,7 @@ export function Resultater({ data }: { data: Muntligdata }) {
             setKopiert(true);
             window.setTimeout(() => setKopiert(false), 1500);
           }}
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
         >
           {kopiert ? "Kopiert ✓" : "Kopier karakterlista"}
         </button>

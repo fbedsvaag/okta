@@ -437,7 +437,7 @@ export function KlassekartGrupper({
             ref={tidligereKnapp}
             onClick={() => setVisTidligere((v) => !v)}
             disabled={historikk.length + andreSett.length === 0}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
           >
             Lagrede grupper
             <span className="ml-1.5 text-[11px] text-blekk-svak">⌄</span>
@@ -445,19 +445,19 @@ export function KlassekartGrupper({
           <button
             ref={teamsKnapp}
             onClick={() => void teams()}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
           >
             {kopiert ? "Kopiert ✓" : "Kopier til Teams"}
           </button>
           <button
             onClick={() => setVisBilde(true)}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
           >
             Bilde til elevene
           </button>
           <button
             onClick={() => void skrivUt()}
-            className="flex h-8 items-center rounded-full border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
           >
             Skriv ut
           </button>
@@ -491,13 +491,13 @@ export function KlassekartGrupper({
         <button
           onClick={() => void bruk()}
           disabled={lagret}
-          className="flex h-[30px] items-center rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
+          className="flex h-[30px] items-center rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
         >
           {lagret ? (historikk[0] ? "Lagret" : "Ikke lagret ennå") : "Lagre"}
         </button>
         <button
           onClick={() => stokk()}
-          className="flex h-[30px] items-center gap-2 rounded-full bg-aksent px-3 text-[13px] font-medium text-ark hover:bg-aksent-mork"
+          className="flex h-[30px] items-center gap-2 rounded-vanlig bg-aksent px-3 text-[13px] font-medium text-ark hover:bg-aksent-mork"
         >
           Stokk
           <span className="text-[11px] opacity-65">{visTast("⌘R")}</span>
@@ -594,7 +594,7 @@ export function KlassekartGrupper({
           {borteNa.map((e) => (
             <span
               key={e.id}
-              className="rounded-full bg-flate-svak px-2 py-0.5 text-blekk-svak line-through"
+              className="rounded-vanlig bg-flate-svak px-2 py-0.5 text-blekk-svak line-through"
             >
               {e.fornavn} {e.etternavn}
             </span>
