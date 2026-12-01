@@ -817,9 +817,16 @@ export function KlassekartKart({
             </button>
           </div>
         )}
-        <p className="text-[calc(12px*var(--tekst-skala))] tabular-nums text-blekk-svak">
-          {elever.length} elever · {plasser.length} plasser · {laste.size} låst
-          {borte.size > 0 && ` · ${borte.size} ikke til stede`}
+        {/* Telleren, og hvem som står uten plass, der man ser om
+            plassene går opp (kartleggingen, B). */}
+        <p className="text-[calc(13px*var(--tekst-skala))] tabular-nums text-blekk-svak">
+          {elever.length} elever, {plasser.length} plasser, {laste.size} låst
+          {borte.size > 0 && `, ${borte.size} ikke til stede`}
+          {utenPlass.length > 0 && (
+            <span className="text-varsel">
+              {". "}Uten plass: {utenPlass.map((e) => kortnavn(e)).join(", ")}
+            </span>
+          )}
         </p>
         <div
           ref={flateRef}
@@ -1090,18 +1097,13 @@ export function KlassekartKart({
             </div>
           )}
         </div>
-        {utenPlass.length > 0 && (
-          <p className="text-liten text-varsel">
-            Uten plass: {utenPlass.map((e) => kortnavn(e)).join(", ")}
-          </p>
-        )}
         <p className="flex items-center gap-3.5 text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
           <span className="ml-auto">
             {malPa
               ? visk
                 ? "Visker ut"
-                : "Fargelegger · klikk eller dra over pultene"
-              : "Klikk en plass for å låse eleven der · dra for å bytte"}
+                : "Fargelegger: klikk eller dra over pultene"
+              : "Klikk en plass for å låse eleven der, dra for å bytte"}
           </span>
         </p>
       </section>
@@ -1331,16 +1333,18 @@ export function KlassekartKart({
                         if (historisk) return;
                         begynnElev(ev, id);
                       }}
-                      className="inline-flex h-[26px] cursor-grab items-center gap-1.5 rounded-full bg-flate pl-1 pr-2.5 text-[calc(12.5px*var(--tekst-skala))]"
+                      className="inline-flex h-[26px] cursor-grab items-center gap-1.5 rounded-vanlig bg-flate pl-1 pr-2.5 text-[calc(13px*var(--tekst-skala))]"
                     >
                       <Elevfoto elevId={id} storrelse={20} />
                       {e.fornavn}
                     </span>
                   );
                 })}
-                <span className="text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-                  Dra en elev hit
-                </span>
+                {borte.size === 0 && (
+                  <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+                    Dra en elev hit
+                  </span>
+                )}
               </div>
             </Blokk>
 
