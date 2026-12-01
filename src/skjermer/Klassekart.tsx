@@ -165,9 +165,9 @@ function Oversikt({
         />
       )}
       {kart.length > 0 && (
-        <p className="mb-3.5 mt-0.5 text-liten text-blekk-dempet">
-          Dine klassekart
-        </p>
+        <h2 className="mx-0.5 mb-2 mt-1 text-liten font-semibold text-blekk">
+          Klassekart
+        </h2>
       )}
       <div className="grid max-w-[900px] grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
         {kart.map((k) => {
@@ -223,23 +223,18 @@ function Oversikt({
             </div>
           );
         })}
-        <button
-          onClick={() => onGa("nytt")}
-          className="grid min-h-[130px] place-items-center rounded-[14px] text-aksent shadow-[inset_0_0_0_1.5px_var(--color-linje)] hover:bg-flate-svak"
-        >
-          + Nytt kart
-        </button>
       </div>
 
-      <h2 className="mx-0.5 mb-1 mt-7 text-etikett font-semibold text-blekk-dempet">
+      {/* Rommene som rader i en liste, ikke piller; «Nytt rom» står
+          i verktøylinja (kartleggingen, B). */}
+      <h2 className="mx-0.5 mb-2 mt-7 text-liten font-semibold text-blekk">
         Rom
       </h2>
-      <p className="mb-3 text-liten text-blekk-dempet">Dine tegnede rom</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="max-w-md">
         {rom.map((r) => (
           <span
             key={r.id}
-            className="group inline-flex h-[30px] items-center gap-1 rounded-full bg-flate-svak pl-3 pr-1.5 text-[13px]"
+            className="group flex h-9 items-center gap-1 border-b border-linje-svak px-0.5 text-brod"
           >
             <button
               onClick={() => onGa(`rom:${r.id}`)}
@@ -248,9 +243,12 @@ function Oversikt({
                   ? "Ikke i bruk"
                   : `${r.brukesAv} kart bruker rommet`
               }
-              className="hover:underline"
+              className="flex flex-1 items-baseline gap-2 text-left hover:underline"
             >
-              {r.navn} · {plasserIRom(r.deler).length} plasser
+              {r.navn}
+              <span className="text-liten tabular-nums text-blekk-svak">
+                {plasserIRom(r.deler).length} plasser
+              </span>
             </button>
             <button
               aria-label={`Slett ${r.navn}`}
@@ -272,12 +270,11 @@ function Oversikt({
             </button>
           </span>
         ))}
-        <button
-          onClick={() => onGa("rom:ny")}
-          className="inline-flex h-[30px] items-center rounded-vanlig px-3 text-[13px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
-        >
-          + Nytt rom
-        </button>
+        {rom.length === 0 && (
+          <p className="text-liten text-blekk-svak">
+            Ingen rom ennå. Tegn klasserommet med «Nytt rom».
+          </p>
+        )}
       </div>
     </div>
   );
