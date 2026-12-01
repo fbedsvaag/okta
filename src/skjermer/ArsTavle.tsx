@@ -229,12 +229,11 @@ export function ArsTavle({
       <div className="flex shrink-0 items-end gap-4">
         <div>
           <h1 className="text-[calc(30px*var(--tekst-skala))] font-light tracking-overskrift">
-            Skoleåret i {fag.kode} · tavle
+            Skoleåret i {fag.kode}
           </h1>
           <p className="mt-0.5 text-liten text-blekk-dempet">
-            Hver periode er en kolonne, hver økt et kort. Skriv tema rett inn.
-            Dra et kort på et annet for å bytte dem, eller inn i kolonnen ved
-            siden av for å gi det den perioden.
+            Skriv tema rett inn. Dra en økt på en annen for å bytte dem, eller
+            til nabokolonnen for å gi den den perioden.
           </p>
         </div>
         <span className="grow" />
@@ -256,12 +255,14 @@ export function ArsTavle({
             <section
               key={`${k.periode?.id ?? "uten"}-${forste.id}`}
               data-tavle-kol={i}
-              className="flex min-h-0 w-[262px] shrink-0 flex-col rounded-2xl bg-flate-svak"
+              // Kolonnen er bare en kolonne, ikke et kort rundt kortene
+              // (kartleggingen, B); den tones når en økt dras inn.
+              className="flex min-h-0 w-[262px] shrink-0 flex-col rounded-lg transition-colors duration-200"
               style={{
-                boxShadow:
+                background:
                   dra?.kol === i
-                    ? `inset 0 0 0 2px ${farge}`
-                    : "inset 0 0 0 1px var(--color-linje-svak)",
+                    ? `color-mix(in oklab, ${farge} 10%, var(--color-ark))`
+                    : undefined,
               }}
             >
               <header className="border-b border-linje-svak px-3 pb-2 pt-3">
@@ -285,15 +286,8 @@ export function ArsTavle({
                   {kort(forste.dato)} → {kort(siste.dato)}
                 </div>
                 {mal.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-[3px]">
-                    {mal.map((m) => (
-                      <span
-                        key={m}
-                        className="rounded-[5px] bg-ark px-1.5 text-[calc(10.5px*var(--tekst-skala))] tabular-nums text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje-svak)]"
-                      >
-                        {m}
-                      </span>
-                    ))}
+                  <div className="mt-1 text-etikett tabular-nums text-blekk-svak">
+                    {mal.join(", ")}
                   </div>
                 )}
               </header>
@@ -328,7 +322,7 @@ export function ArsTavle({
                     <div
                       key={okt.id}
                       data-tavle-kort={nr}
-                      className={`grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 rounded-[10px] bg-ark px-2 py-[7px] text-[calc(12.5px*var(--tekst-skala))] shadow-[0_1px_2px_rgba(28,28,26,.06),inset_0_0_0_1px_var(--color-linje-svak)]`}
+                      className={`grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 rounded-vanlig bg-flate-svak px-2 py-[7px] text-[calc(13px*var(--tekst-skala))]`}
                       style={
                         erFra
                           ? {

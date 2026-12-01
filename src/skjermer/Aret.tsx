@@ -756,7 +756,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
       <div className="grid min-h-0 flex-1 grid-cols-[430px_minmax(0,1fr)] gap-6">
         {/* Perioder og økter */}
         <div
-          className="flex min-h-0 flex-col gap-2 overflow-auto pb-16 pl-0.5 pr-1 pt-0.5"
+          className="flex min-h-0 flex-col gap-0 overflow-auto pb-16 pl-0.5 pr-1 pt-0.5"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-baseline gap-2">
@@ -764,7 +764,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               Perioder og økter
             </b>
             <span className="text-etikett text-blekk-svak">
-              ▸ viser øktene · skriv tema rett inn, ↵ går til neste
+              ▸ viser øktene, skriv tema rett inn, ↵ går til neste
             </span>
           </div>
           {[...plasserte, ...ute].map((p) => (
@@ -1073,16 +1073,15 @@ function Periodekort({
             </span>
           ))}
         </span>
-        <span className="flex gap-[3px]">
-          {mal.map((n) => (
-            <span
-              key={n}
-              className="rounded-[5px] bg-flate px-[5px] py-px text-[10.5px] tabular-nums text-blekk-dempet"
-            >
-              {n}
-            </span>
-          ))}
-        </span>
+        {/* Målnumrene som tekst, ikke brikker. */}
+        {mal.length > 0 && (
+          <span
+            className="shrink-0 text-etikett tabular-nums text-blekk-svak"
+            title="Kompetansemål knyttet til perioden"
+          >
+            mål {mal.join(", ")}
+          </span>
+        )}
       </div>
       {apen && spenn && (
         <div
