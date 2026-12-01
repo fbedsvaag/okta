@@ -617,7 +617,8 @@ export function Bryter({
   fyll = false,
   usikker = false,
 }: {
-  valg: { id: string; navn: ReactNode; tittel?: string }[];
+  /** `antall` står svakt etter navnet: «Rød sist 6» (41.2) */
+  valg: { id: string; navn: ReactNode; tittel?: string; antall?: number }[];
   /** valget er gjettet og ikke bekreftet: streken er stiplet */
   usikker?: boolean;
   verdi: string;
@@ -672,13 +673,23 @@ export function Bryter({
                 : "text-blekk-dempet hover:text-blekk"
             }`}
           >
-            <span className="[grid-area:1/1]">{v.navn}</span>
+            <span className="[grid-area:1/1]">
+              {v.navn}
+              {v.antall !== undefined && (
+                <span className="ml-1.5 font-normal tabular-nums text-blekk-svak">
+                  {v.antall}
+                </span>
+              )}
+            </span>
             {/* Bredden til den fete utgaven, så ingenting hopper. */}
             <span
               aria-hidden
               className="invisible h-0 overflow-hidden font-semibold [grid-area:1/1]"
             >
               {v.navn}
+              {v.antall !== undefined && (
+                <span className="ml-1.5 font-normal">{v.antall}</span>
+              )}
             </span>
           </button>
         );
