@@ -870,35 +870,15 @@ function Filter({
   children: React.ReactNode;
 }) {
   return (
+    // Tekst med streken som forklaring, ikke en pille med avkrysning
+    // (kartleggingen, gruppe A). Av: dempet og streket over.
     <button
       onClick={onBytt}
       aria-pressed={pa}
-      className={`flex h-[30px] items-center gap-1.5 rounded-full px-2.5 text-[13px] ${
-        pa
-          ? "text-blekk shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-          : "text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)]"
+      className={`flex h-[30px] items-center gap-1.5 rounded-vanlig px-1.5 text-liten hover:bg-flate-svak ${
+        pa ? "font-medium text-blekk" : "text-blekk-svak line-through"
       }`}
     >
-      <span
-        className={`grid h-4 w-4 place-items-center rounded-[5px] ${
-          pa
-            ? "bg-aksent"
-            : "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-        }`}
-      >
-        {pa && (
-          <svg width="9" height="9" viewBox="0 0 10 10">
-            <path
-              d="M1.5 5.2l2.2 2.2L8.5 2.6"
-              stroke="#fff"
-              strokeWidth="1.8"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-      </span>
       <svg width="22" height="8" style={{ opacity: pa ? 1 : 0.35 }}>
         {strek}
       </svg>
