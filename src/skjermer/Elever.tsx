@@ -584,7 +584,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
               {synlige.length} {synlige.length === 1 ? "elev" : "elever"}
               {trengerOppfolging > 0 && (
                 <>
-                  {" · "}
+                  {", "}
                   <span className="text-feil">
                     {trengerOppfolging} trenger oppfølging
                   </span>
@@ -617,7 +617,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
                 ["innsats", "Innsats, siste 10", undefined],
                 [
                   "fravaer",
-                  "Fravær · 10 %",
+                  "Fravær",
                   "Prosent av timene i faget. Grensen er 10 %.",
                 ],
               ] as const
@@ -815,7 +815,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
 
 /** Kolonnene i lista, felles for hode og rader (lerretet «Elever»). */
 const RUTENETT =
-  "grid grid-cols-[16px_30px_minmax(0,1.6fr)_54px_minmax(0,1.3fr)_150px_96px_40px] items-center gap-x-4";
+  "grid grid-cols-[16px_30px_minmax(0,1.6fr)_54px_minmax(0,1.3fr)_150px_64px_72px] items-center gap-x-4";
 
 /** Filtrene over lista: understreket tekst (38.5). */
 function Pille({
@@ -935,15 +935,14 @@ function Elevlinje({
       <Fravaersstolpe fravaer={fravaer} />
       <span className="flex justify-end">
         {glipper ? (
-          <span
-            title="Glipper: mange røde siste økter"
-            className="h-2 w-2 rounded-full bg-lys-rod"
-          />
+          // Et ord, ikke en prikk uten forklaring (kartleggingen, B).
+          <Statusord tone="feil" klasse="text-liten">
+            glipper
+          </Statusord>
         ) : forfalt ? (
-          <span
-            title="Et oppfølgingspunkt venter"
-            className="h-2 w-2 rounded-full shadow-[inset_0_0_0_1.5px_var(--color-lys-rod)]"
-          />
+          <Statusord tone="varsel" klasse="text-liten">
+            følg opp
+          </Statusord>
         ) : null}
       </span>
     </div>
@@ -951,40 +950,22 @@ function Elevlinje({
 }
 
 /**
- * Fraværet i prosent av fagets timer, med en liten stolpe mot 10 %
- * (11.1, 11.7): grå under 7,5 %, gul fra 7,5 %, rød over 10 %.
+ * Fraværet i prosent av fagets timer (11.1, 11.7): én verdi, ingen stolpe
+ * (kartleggingen, gruppe B). Rød fra 10 %, som i elevpanelet (§40).
  */
 function Fravaersstolpe({ fravaer }: { fravaer: Fagfravaer | null }) {
   if (!fravaer || fravaer.andel === null || fravaer.borteMin === 0)
-    return <span className="pl-[42px] text-blekk-svakest">–</span>;
+    return <span className="text-blekk-svakest">–</span>;
   const p = fravaer.andel;
-  const farge =
-    p > GRENSE
-      ? "var(--color-lys-rod)"
-      : p >= 0.075
-        ? "var(--color-lys-gul)"
-        : "var(--color-blekk-svak)";
   const tillatt = (fravaer.grunnlagMin ?? 0) * GRENSE;
   return (
     <span
-      className="flex items-center gap-2"
       title={`${timer(fravaer.borteMin)} av ${timer(tillatt)} tillatt (10 % av ${timer(fravaer.grunnlagMin ?? 0)}). InSchool er fasit.`}
+      className={`text-[calc(13px*var(--tekst-skala))] tabular-nums ${
+        p >= GRENSE ? "font-medium text-feil" : "text-blekk-dempet"
+      }`}
     >
-      <span className="relative h-[5px] w-[34px] rounded-[3px] bg-flate">
-        <span
-          className="absolute inset-y-0 left-0 rounded-[3px]"
-          style={{
-            width: `${Math.min(100, (p / GRENSE) * 100)}%`,
-            background: farge,
-          }}
-        />
-      </span>
-      <span
-        className={`text-[calc(12.5px*var(--tekst-skala))] tabular-nums ${p > GRENSE ? "font-semibold" : ""}`}
-        style={{ color: farge }}
-      >
-        {prosent(p)}
-      </span>
+      {prosent(p)}
     </span>
   );
 }
