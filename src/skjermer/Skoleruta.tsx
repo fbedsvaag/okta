@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import {
-  endreSkolear,
   hentFridager,
   opprettFridag,
   slettFridag,
@@ -28,10 +27,10 @@ import { Velger } from "../ui/Velger";
  */
 export function Skoleruta({
   skolear,
-  onEndret,
 }: {
   skolear: Skolear;
-  onEndret: () => void;
+  /** datoene endres under Innstillinger › Skoleår, ikke her */
+  onEndret?: () => void;
 }) {
   const [fridager, setFridager] = useState<Fridag[]>([]);
 
@@ -49,46 +48,12 @@ export function Skoleruta({
     // Skoleruta er ett skjema og én liste. Den ruller i sin helhet, men
     // trenger sin egen rullesone nå som App-ramma ikke ruller lenger.
     <div className="mx-auto min-h-0 w-full max-w-2xl flex-1 overflow-auto">
-      <Bolk tittel="Skoleåret">
-        <div className="flex gap-3">
-          <Felt
-            etikett="Navn"
-            verdi={skolear.navn}
-            settVerdi={() => {}}
-            bredde="w-32"
-          />
-          <label className="block">
-            <Etikett>Første skoledag</Etikett>
-            <input
-              type="date"
-              defaultValue={skolear.start}
-              key={skolear.start}
-              onBlur={async (e) => {
-                if (e.target.value && e.target.value !== skolear.start) {
-                  await endreSkolear(skolear.id, { start: e.target.value });
-                  onEndret();
-                }
-              }}
-              className={felt}
-            />
-          </label>
-          <label className="block">
-            <Etikett>Siste skoledag</Etikett>
-            <input
-              type="date"
-              defaultValue={skolear.slutt}
-              key={skolear.slutt}
-              onBlur={async (e) => {
-                if (e.target.value && e.target.value !== skolear.slutt) {
-                  await endreSkolear(skolear.id, { slutt: e.target.value });
-                  onEndret();
-                }
-              }}
-              className={felt}
-            />
-          </label>
-        </div>
-      </Bolk>
+      {/* Navn og første og siste skoledag står under Innstillinger ›
+          Skoleår, der denne siden åpnes fra; de står ikke to steder
+          (kartleggingen, B). */}
+      <p className="mb-5 pt-1 text-liten tabular-nums text-blekk-dempet">
+        {skolear.navn}, {kort(skolear.start)} – {kort(skolear.slutt)}
+      </p>
 
       <Bolk tittel="Ferier og fridager">
         {fridager.length === 0 ? (
@@ -250,9 +215,6 @@ function NyFridag({
     </div>
   );
 }
-
-const felt =
-  "rounded border border-linje bg-ark px-2 py-1.5 text-brod tabular-nums";
 
 function Etikett({ children }: { children: React.ReactNode }) {
   return (
