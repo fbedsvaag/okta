@@ -739,6 +739,7 @@ export default function App() {
             kanFram={peker < steder.length - 1}
             onTilbake={tilbake}
             onFram={fram}
+            onIDag={() => ga("idag")}
           />
           {melding && (
             <div className="ikkeutskrift flex shrink-0 items-center gap-3 border-b border-linje-medium bg-flate-svak px-6 py-1.5 text-brod text-aksent">
@@ -1022,7 +1023,10 @@ function Verktoylinje({
   kanFram,
   onTilbake,
   onFram,
+  onIDag,
 }: {
+  /** «I dag» i stien «I dag › Følg opp» */
+  onIDag: () => void;
   /** ytterst til høyre: ⚙ for faget (29.2) */
   hoyre?: React.ReactNode;
   visning: Visning;
@@ -1139,8 +1143,13 @@ function Verktoylinje({
             {/* Følg opp er en underside av I dag: «I dag › Følg opp» (29.7). */}
             {visning === "folgopp" && (
               <>
-                <span>I dag</span>
-                <span className="font-normal text-blekk-svak">›</span>
+                <button
+                  onClick={onIDag}
+                  className="font-normal text-blekk-dempet hover:text-blekk hover:underline"
+                >
+                  I dag
+                </button>
+                <span className="font-normal text-blekk-svak">/</span>
               </>
             )}
             {SKJERMNAVN[visning]}

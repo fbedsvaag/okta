@@ -35,7 +35,7 @@ describe("Følg opp", () => {
     ]);
     expect(g.get("tony|f")?.[0]).toMatchObject({
       slag: "rod",
-      tekst: "Rød de to siste øktene",
+      tekst: "Rød to økter på rad",
       nokkel: "rod:o2",
     });
     expect(g.get("paulie|f")?.[0].slag).toBe("borte");
@@ -88,7 +88,9 @@ describe("Følg opp", () => {
     });
     expect(r.map((x) => x.elevId)).toEqual(["paulie", "tony"]);
     expect(r[0]).toMatchObject({ skolearFagId: null });
-    expect(r[1].grunner[0].tekst).toMatch(/Kampanjeplan ikke levert/);
+    expect(r[1].grunner[0].tekst).toMatch(
+      /Frist passert.*Kampanjeplan er ikke levert/,
+    );
   });
 
   it("sier hvor lenge siden", () => {
@@ -109,6 +111,6 @@ describe("«Til samtale» (29.7)", () => {
         { slag: "avtale", tekst: "Avtale: «Spørre om hjelp»" },
         { slag: "borte", tekst: "Borte tor 15.10" },
       ]),
-    ).toBe("Rød i siste økt · Borte tor 15.10");
+    ).toBe("Rød i siste økt; Borte tor 15.10");
   });
 });

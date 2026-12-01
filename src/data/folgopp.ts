@@ -1,4 +1,4 @@
-import { hent, idag, settInnEllerOppdater } from "../db";
+import { hent, idag, settInnEllerOppdater, slett } from "../db";
 import type { Oktrad } from "./oktrader";
 import { varsleElever } from "./endringer";
 
@@ -87,7 +87,7 @@ export function grunnerFraOkter(rader: Oktrad[]): Map<string, Grunn[]> {
       g.push({
         slag: "rod",
         nokkel: `rod:${sist.oktId}`,
-        tekst: to ? "Rød de to siste øktene" : "Rød i siste økt",
+        tekst: to ? "Rød to økter på rad" : "Rød i siste økt",
         dato: sist.dato,
       });
     }
@@ -106,7 +106,7 @@ export function grunnerFraOkter(rader: Oktrad[]): Map<string, Grunn[]> {
         g.push({
           slag: "ikkesett",
           nokkel: `ikkesett:${sist.oktId}`,
-          tekst: `Ikke sett på ${n} økter (til stede, men ikke skåret)`,
+          tekst: `Ikke sett på ${n} økter, til stede men ikke skåret`,
           dato: sortert[sortert.length - n].dato,
         });
     }
@@ -160,15 +160,15 @@ export function byggFolgOpp({
       nokkel: `frist:${f.vurderingId}:${f.hva}`,
       tekst:
         f.hva === "ikke"
-          ? `${f.tittel} ikke levert${f.dato ? `, frist ${kort(f.dato)}` : ""}`
-          : `Møtte ikke til ${f.tittel}${f.dato ? ` ${kort(f.dato)}` : ""} · ny tid må avtales`,
+          ? `Frist passert${f.dato ? ` ${kort(f.dato)}` : ""}, ${f.tittel} er ikke levert`
+          : `Møtte ikke til ${f.tittel}${f.dato ? ` ${kort(f.dato)}` : ""}, ny tid må avtales`,
       dato: f.dato ?? "",
     });
   for (const a of avtaler)
     rad(a.elevId, null).grunner.push({
       slag: "avtale",
       nokkel: `avtale:${a.id}`,
-      tekst: `Avtale: «${a.tekst}»`,
+      tekst: `Avtale fra samtalen ${kort(a.dato)}: ${a.tekst}`,
       dato: a.dato,
     });
 
@@ -280,5 +280,40 @@ export function samtaletekst(
   grunner: { slag: Grunnslag; tekst: string }[],
 ): string | null {
   const t = grunner.filter((g) => g.slag !== "avtale").map((g) => g.tekst);
-  return t.length ? t.join(" · ") : null;
+  return t.length ? t.join("; ") : null;
+}
+
+/**
+ * Det første ordet i grunnen, som står i farge (41.2): «Rød», «Borte»,
+ * «Ikke sett», «Frist passert», «Møtte ikke», «Avtale». Resten står vanlig.
+ */
+export function grunnord(tekst: string): [string, string] {
+  const m = tekst.match(
+    /^(Rød|Borte|Ikke sett|Frist passert|Møtte ikke|Avtale)(.*)$/s,
+  );
+  return m ? [m[1], m[2]] : ["", tekst];
+}
+
+/** Nøklene som er fulgt opp i dag: lista «Fulgt opp i dag» (41.2). */
+export async function hentFulgtIDag(): Promise<Set<string>> {
+  const rader = await hent<{ elevId: string; nokkel: string }>(
+    "SELECT elev_id AS elevId, nokkel FROM fulgt_opp WHERE slettet IS NULL AND dato = $1",
+    [idag()],
+  );
+  return new Set(rader.map((r) => `${r.elevId}|${r.nokkel}`));
+}
+
+/** Avkrysningen tas av igjen: eleven står i lista som før. */
+export async function angreFulgtOpp(
+  elevId: string,
+  nokler: string[],
+): Promise<void> {
+  for (const nokkel of nokler) {
+    const r = await hent<{ id: string }>(
+      "SELECT id FROM fulgt_opp WHERE elev_id = $1 AND nokkel = $2 AND slettet IS NULL",
+      [elevId, nokkel],
+    );
+    if (r[0]) await slett("fulgt_opp", r[0].id);
+  }
+  varsleElever();
 }
