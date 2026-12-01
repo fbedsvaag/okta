@@ -370,7 +370,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <IVerktoylinja>
         <span className="ml-auto text-liten text-blekk-dempet">
-          {data.elever.length} elever · bare for deg
+          {data.elever.length} elever
         </span>
         {data.elever.length > 0 && (
           <button
@@ -814,11 +814,19 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             ))}
           </Liste>
           <Liste
-            tittel={`Ikke nevnt i noen samtale ennå (${panel.ikkeNevnt.length})`}
+            tittel={
+              panel.ikkeNevnt.length === data.elever.length
+                ? "Ikke nevnt i noen samtale ennå"
+                : `Ikke nevnt i noen samtale ennå (${panel.ikkeNevnt.length})`
+            }
             tom="Alle er nevnt."
           >
-            <p className="text-[12.5px] leading-normal text-blekk-dempet">
-              {panel.ikkeNevnt.map(kort).join(", ")}
+            {/* Er ingen nevnt ennå, er lista hele klassen; da holder en
+                setning (kartleggingen, B). */}
+            <p className="text-[13px] leading-normal text-blekk-dempet">
+              {panel.ikkeNevnt.length === data.elever.length
+                ? "Ingen samtaler med navn er skrevet ned ennå."
+                : panel.ikkeNevnt.map(kort).join(", ")}
             </p>
             <p className="mt-1 text-etikett leading-normal text-blekk-svak">
               Betyr bare at ingenting er skrevet ned fra en samtale, ikke at
@@ -826,8 +834,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             </p>
           </Liste>
           <p className="text-etikett leading-normal text-blekk-svak">
-            Panelet regner på all historikk, uansett hva kartet viser. Bare for
-            deg: kommer aldri med i eksport, utskrift eller Teams.
+            Panelet regner på all historikk, uansett hva kartet viser.
           </p>
         </div>
       </div>
