@@ -600,7 +600,7 @@ function Rad({
         : "Slett planen…";
   return (
     <div
-      className="group relative mb-2"
+      className="group relative border-b border-linje-svak"
       onContextMenu={(e) => {
         e.preventDefault();
         setMeny({ x: e.clientX, y: e.clientY });
@@ -608,14 +608,10 @@ function Rad({
     >
       <button
         onClick={onVelg}
-        className={`grid w-full grid-cols-[30px_minmax(0,1fr)_170px_150px_24px] items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left transition-shadow duration-200 ${
-          mentor ? "bg-flate-svak" : "bg-ark"
-        } ${
-          r.pagar
-            ? "shadow-[inset_0_0_0_1.5px_var(--color-aksent),0_6px_18px_rgba(36,70,138,.1)]"
-            : valgt
-              ? "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-              : "shadow-[inset_0_0_0_1px_var(--color-linje-svak)] hover:shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
+        // En rad i lista, ikke et kort (kartleggingen, B). Valgt og
+        // pågående har blå tone.
+        className={`grid w-full grid-cols-[30px_minmax(0,1fr)_170px_150px_24px] items-center gap-3.5 rounded-vanlig px-3.5 py-3 text-left transition-colors duration-200 ${
+          r.pagar || valgt ? "bg-valgt" : "hover:bg-flate-svak"
         } ${r.utkast ? "opacity-60" : ""}`}
       >
         <Typeikon type={r.type} />
@@ -640,7 +636,7 @@ function Rad({
                 : [r.fagKode, TYPENAVN[r.type], r.skalaNavn]
               )
                 .filter(Boolean)
-                .join(" · ")}
+                .join(", ")}
             </span>
           </div>
         </div>
@@ -661,9 +657,6 @@ function Rad({
               className={`block h-full rounded-[3px] ${mentor ? "bg-aksent" : "bg-aksent/70"}`}
               style={{ width: `${pst}%` }}
             />
-          </div>
-          <div className="mt-[3px] text-liten tabular-nums text-blekk-svak">
-            {r.av > 0 ? `${r.ant} av ${r.av}` : ""}
           </div>
         </div>
         <span

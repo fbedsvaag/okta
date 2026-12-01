@@ -95,7 +95,7 @@ describe("byggOversikt", () => {
     expect(rader[0]).toMatchObject({
       gruppe: "na",
       pagar: true,
-      info: "Pågår · Tony Soprano er inne",
+      info: "Pågår, Tony Soprano er inne",
       dato: "I dag 08:30–09:00",
     });
   });

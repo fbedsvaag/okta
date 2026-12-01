@@ -238,7 +238,7 @@ export function byggOversikt({
       const info =
         gruppe === "na"
           ? inne
-            ? `Pågår · ${inne.fornavn} ${inne.etternavn} er inne`
+            ? `Pågår, ${inne.fornavn} ${inne.etternavn} er inne`
             : `${holdt(l, idag, kl)} av ${l.length} holdt`
           : gruppe === "kommende"
             ? l.length > 0
@@ -342,12 +342,12 @@ export function byggOversikt({
       ),
       sortering: fra,
       info: inne
-        ? `Pågår · ${inne.fornavn} ${inne.etternavn} er inne`
+        ? `Pågår, ${inne.fornavn} ${inne.etternavn} er inne`
         : gruppe === "kommende"
           ? l.length > 0
-            ? `${antDager} ${antDager === 1 ? "dag" : "dager"} · tidsplan trukket`
+            ? `${antDager} ${antDager === 1 ? "dag" : "dager"}, tidsplan trukket`
             : "Ikke trukket ennå"
-          : `${antDager} ${antDager === 1 ? "dag" : "dager"} · ${h} av ${l.length} holdt`,
+          : `${antDager} ${antDager === 1 ? "dag" : "dager"}, ${h} av ${l.length} holdt`,
       pagar: !!inne,
       ant: h,
       av: l.length,
