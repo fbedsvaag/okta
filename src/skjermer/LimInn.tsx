@@ -383,9 +383,8 @@ export function LimInn({
     <div className="mx-auto max-w-2xl">
       <h2 className="text-tittel font-medium">Lim inn klasseliste</h2>
       <p className="mt-1 text-brod text-blekk-dempet">
-        Én elev per linje. Parseren tåler <code>Anna Reistad</code>,{" "}
-        <code>Reistad, Anna</code>, punktlister og nummererte lister.
-        Overskrifter hoppes over.
+        Én elev per linje, som «Anna Reistad» eller «Reistad, Anna». Punkter,
+        numre og overskrifter hoppes over.
       </p>
 
       <div className="mt-4 flex gap-3">
@@ -400,7 +399,7 @@ export function LimInn({
             valg={[
               ...fag.map((f) => ({
                 verdi: f.id,
-                tekst: `${f.kode} · ${f.navn}`,
+                tekst: `${f.kode}, ${f.navn}`,
                 farge: f.farge,
                 firkant: true,
               })),
@@ -417,8 +416,7 @@ export function LimInn({
         />
       </div>
       <p className="mt-1 text-liten text-blekk-dempet">
-        Klassen brukes på linjer som ikke har klasse selv. Står den tom, blir
-        elevene stående uten klasse. Det er lov.
+        Gjelder linjene som ikke har klasse selv. Kan stå tom.
       </p>
 
       {fagId !== "" && (
@@ -448,9 +446,8 @@ export function LimInn({
       )}
       {fagId === "" && !somMentor && (
         <p className="mt-1 text-liten text-blekk-dempet">
-          Uten fag opprettes elevene og plasseres i klassen, men kobles ikke til
-          noe fag, og de blir ikke mentorelever. Limer du dem inn i et fag
-          senere, blir de gjenkjent.
+          Elevene havner i klassen uten fag. De blir gjenkjent hvis du limer dem
+          inn i et fag senere.
         </p>
       )}
 
@@ -698,9 +695,9 @@ function Navnebytte({
 }
 
 /**
- * Kjønnet i forhåndsvisningen (lerretet «Import»): stiplet pille = gjettet,
- * fylt = bekreftet, gul «Velg» = navnet brukes om begge. Klikk bytter
- * Jente → Gutt → Ikke satt.
+ * Kjønnet i forhåndsvisningen (lerretet «Import»), som ord: dempet med «?» =
+ * gjettet, vanlig = bekreftet, gul «velg» = navnet brukes om begge. Klikk
+ * bytter Jente → Gutt → Ikke satt.
  */
 function Kjonnspille({
   verdi,
@@ -710,17 +707,18 @@ function Kjonnspille({
   onKlikk: () => void;
 }) {
   const stil = !verdi.k
-    ? "bg-[color-mix(in_srgb,var(--color-lys-gul)_18%,var(--color-ark))] text-varsel"
+    ? "text-varsel"
     : verdi.bekreftet
-      ? "bg-valgt font-medium text-aksent"
-      : "border border-dashed border-linje-sterk text-blekk";
+      ? "text-blekk"
+      : "text-blekk-svak";
   return (
     <button
       onClick={onKlikk}
       title="Klikk for å bytte"
-      className={`inline-flex h-6 items-center rounded-full px-2.5 text-[12.5px] ${stil}`}
+      className={`inline-flex h-6 items-center rounded-vanlig px-1.5 text-[13px] hover:bg-flate ${stil}`}
     >
-      {!verdi.k ? "Velg" : verdi.k === "j" ? "Jente" : "Gutt"}
+      {!verdi.k ? "velg" : verdi.k === "j" ? "jente" : "gutt"}
+      {verdi.k && !verdi.bekreftet ? "?" : ""}
     </button>
   );
 }
