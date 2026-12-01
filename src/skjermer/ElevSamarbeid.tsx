@@ -86,7 +86,6 @@ export function ElevSamarbeid({
   const onskebokser = (
     <Onskebokser
       elevId={elevId}
-      fornavn={fornavn}
       onsker={onsker}
       alle={alle}
       skolearId={skolearId}
@@ -115,7 +114,7 @@ export function ElevSamarbeid({
   const sammen = s.kamerater.filter((k) => (ganger.get(k.id) ?? 0) > 0);
   const aldri = s.kamerater.filter((k) => (ganger.get(k.id) ?? 0) === 0);
   const onsket = s.kart.innstillinger.settSammen?.[elevId] ?? [];
-  // Hvem eleven vil sitte med (★), og avtalene i dette faget (📌).
+  // Hvem eleven vil sitte med (★), og avtalene i dette faget.
   const vil = new Set(
     onsker.filter((o) => o.elevId === elevId).map((o) => o.onskerElevId),
   );
@@ -184,121 +183,138 @@ export function ElevSamarbeid({
             {fornavn}
           </span>
         </div>
-        <svg
-          viewBox="-370 -330 740 660"
-          className="mx-auto mt-2 w-full max-w-[640px] overflow-visible"
-          role="img"
-          aria-label={`Hvem ${fornavn} har vært sammen med i ${s.kart.kildeNavn}`}
-        >
-          {[
-            [105, "ofte"],
-            [200, "av og til"],
-            [290, "aldri"],
-          ].map(([r, t]) => (
-            <g key={t}>
-              <circle
-                r={r}
-                fill="none"
-                stroke="var(--color-linje)"
-                strokeDasharray="3 5"
-              />
-              <text
-                x={6}
-                y={-(r as number) - 3}
-                fontSize={11}
-                fill="var(--color-blekk-svak)"
-              >
-                {t}
-              </text>
-            </g>
-          ))}
-          {noder
-            .filter((n) => n.c > 0)
-            .map((n) => (
-              <line
-                key={`l-${n.id}`}
-                x1={0}
-                y1={0}
-                x2={n.x}
-                y2={n.y}
-                stroke="var(--color-aksent)"
-                strokeWidth={1 + n.c * 1.2}
-                strokeOpacity={
-                  hilite && hilite !== n.id ? 0.1 : 0.2 + 0.5 * (n.c / maks)
-                }
-                strokeLinecap="round"
-              />
-            ))}
-          {noder.map((n) => {
-            const pa = hilite === n.id;
-            const ute = n.x < -10 ? "end" : n.x > 10 ? "start" : "middle";
-            return (
-              <g
-                key={n.id}
-                className="cursor-pointer"
-                onClick={() => setValgt(valgt === n.id ? null : n.id)}
-                onPointerEnter={() => setOver(n.id)}
-                onPointerLeave={() => setOver(null)}
-              >
-                <circle
-                  cx={n.x}
-                  cy={n.y}
-                  r={pa ? 10 : 7}
-                  fill={n.c > 0 ? "var(--color-aksent)" : "var(--color-ark)"}
-                  fillOpacity={n.c > 0 ? 0.35 + 0.65 * (n.c / maks) : 1}
-                  stroke={
-                    n.c > 0 ? "var(--color-aksent)" : "var(--color-linje-sterk)"
-                  }
-                  strokeWidth={pa ? 2.5 : 1.5}
-                  strokeDasharray={n.c > 0 ? undefined : "2 2"}
-                  style={{ transition: "r 260ms cubic-bezier(.22,1,.36,1)" }}
-                />
-                {vil.has(n.id) && (
+        {sammen.length === 0 ? (
+          // Ingen ring når ingen har vært sammen: den ville bare vist alle
+          // i ytterste ring (kartleggingen, B).
+          <p className="py-10 text-center text-brod text-blekk-dempet">
+            {fornavn} har ikke vært i gruppe eller sittet ved noen i{" "}
+            {s.kart.kildeNavn} ennå.
+          </p>
+        ) : (
+          <>
+            <svg
+              viewBox="-370 -330 740 660"
+              className="mx-auto mt-2 w-full max-w-[640px] overflow-visible"
+              role="img"
+              aria-label={`Hvem ${fornavn} har vært sammen med i ${s.kart.kildeNavn}`}
+            >
+              {[
+                [105, "ofte"],
+                [200, "av og til"],
+                [290, "aldri"],
+              ].map(([r, t]) => (
+                <g key={t}>
                   <circle
-                    cx={n.x}
-                    cy={n.y}
-                    r={pa ? 13 : 10.5}
+                    r={r}
                     fill="none"
-                    stroke={ONSKEFARGE}
-                    strokeWidth={2}
+                    stroke="var(--color-linje)"
+                    strokeDasharray="3 5"
                   />
-                )}
-                <text
-                  x={n.x + (ute === "start" ? 15 : ute === "end" ? -15 : 0)}
-                  y={n.y + (ute === "middle" ? (n.y < 0 ? -15 : 24) : 4)}
-                  textAnchor={ute}
-                  fontSize={12.5}
-                  fontWeight={pa || vil.has(n.id) ? 600 : 400}
-                  fill={
-                    vil.has(n.id)
-                      ? ONSKEFARGE
-                      : n.c > 0
-                        ? "var(--color-blekk)"
-                        : "var(--color-blekk-svak)"
-                  }
-                >
-                  {vil.has(n.id) ? "★ " : ""}
-                  {n.fornavn}
-                  {avtaleMed.has(n.id) ? " 📌" : ""}
-                </text>
-              </g>
-            );
-          })}
-          <circle r={30} fill="var(--color-aksent)" />
-          <text
-            textAnchor="middle"
-            y={5}
-            fill="var(--color-ark)"
-            fontSize={13}
-            fontWeight={600}
-          >
-            {fornavn}
-          </text>
-        </svg>
-        <p className="mt-auto text-center text-etikett text-blekk-svak">
-          Nærmere midten = oftere sammen. Tykkere strek = flere ganger. Klikk en
-          elev for detaljer.
-        </p>
+                  <text
+                    x={6}
+                    y={-(r as number) - 3}
+                    fontSize={11}
+                    fill="var(--color-blekk-svak)"
+                  >
+                    {t}
+                  </text>
+                </g>
+              ))}
+              {noder
+                .filter((n) => n.c > 0)
+                .map((n) => (
+                  <line
+                    key={`l-${n.id}`}
+                    x1={0}
+                    y1={0}
+                    x2={n.x}
+                    y2={n.y}
+                    stroke="var(--color-aksent)"
+                    strokeWidth={1 + n.c * 1.2}
+                    strokeOpacity={
+                      hilite && hilite !== n.id ? 0.1 : 0.2 + 0.5 * (n.c / maks)
+                    }
+                    strokeLinecap="round"
+                  />
+                ))}
+              {noder.map((n) => {
+                const pa = hilite === n.id;
+                const ute = n.x < -10 ? "end" : n.x > 10 ? "start" : "middle";
+                return (
+                  <g
+                    key={n.id}
+                    className="cursor-pointer"
+                    onClick={() => setValgt(valgt === n.id ? null : n.id)}
+                    onPointerEnter={() => setOver(n.id)}
+                    onPointerLeave={() => setOver(null)}
+                  >
+                    <circle
+                      cx={n.x}
+                      cy={n.y}
+                      r={pa ? 10 : 7}
+                      fill={
+                        n.c > 0 ? "var(--color-aksent)" : "var(--color-ark)"
+                      }
+                      fillOpacity={n.c > 0 ? 0.35 + 0.65 * (n.c / maks) : 1}
+                      stroke={
+                        n.c > 0
+                          ? "var(--color-aksent)"
+                          : "var(--color-linje-sterk)"
+                      }
+                      strokeWidth={pa ? 2.5 : 1.5}
+                      strokeDasharray={n.c > 0 ? undefined : "2 2"}
+                      style={{
+                        transition: "r 260ms cubic-bezier(.22,1,.36,1)",
+                      }}
+                    />
+                    {vil.has(n.id) && (
+                      <circle
+                        cx={n.x}
+                        cy={n.y}
+                        r={pa ? 13 : 10.5}
+                        fill="none"
+                        stroke={ONSKEFARGE}
+                        strokeWidth={2}
+                      />
+                    )}
+                    <text
+                      x={n.x + (ute === "start" ? 15 : ute === "end" ? -15 : 0)}
+                      y={n.y + (ute === "middle" ? (n.y < 0 ? -15 : 24) : 4)}
+                      textAnchor={ute}
+                      fontSize={12.5}
+                      fontWeight={pa || vil.has(n.id) ? 600 : 400}
+                      fill={
+                        vil.has(n.id)
+                          ? ONSKEFARGE
+                          : n.c > 0
+                            ? "var(--color-blekk)"
+                            : "var(--color-blekk-svak)"
+                      }
+                    >
+                      {vil.has(n.id) ? "★ " : ""}
+                      {n.fornavn}
+                      {avtaleMed.has(n.id) ? " (avtale)" : ""}
+                    </text>
+                  </g>
+                );
+              })}
+              <circle r={30} fill="var(--color-aksent)" />
+              <text
+                textAnchor="middle"
+                y={5}
+                fill="var(--color-ark)"
+                fontSize={13}
+                fontWeight={600}
+              >
+                {fornavn}
+              </text>
+            </svg>
+            <p className="mt-auto text-center text-etikett text-blekk-svak">
+              Nærmere midten = oftere sammen. Tykkere strek = flere ganger.
+              Klikk en elev for detaljer.
+            </p>
+          </>
+        )}
       </div>
 
       <div className="flex min-h-0 flex-col gap-5 overflow-auto pb-4">
@@ -317,21 +333,22 @@ export function ElevSamarbeid({
           <h3 className="mb-2 text-[calc(13px*var(--tekst-skala))] font-semibold">
             Har aldri vært sammen med {fornavn} ({aldri.length})
           </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {aldri.map((k) => (
-              <button
-                key={k.id}
-                onClick={() => setValgt(k.id)}
-                className={`rounded-vanlig px-2.5 py-0.5 text-[12.5px] ${
-                  valgt === k.id
-                    ? "bg-ark shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
-                    : "bg-flate-svak hover:bg-flate"
-                }`}
-              >
-                {k.fornavn} {k.etternavn[0]}.
-              </button>
+          {/* Navnene som tekst med komma, ikke en vegg av brikker. */}
+          <p className="text-[13px] leading-relaxed">
+            {aldri.map((k, i) => (
+              <span key={k.id}>
+                <button
+                  onClick={() => setValgt(k.id)}
+                  className={`rounded-sm hover:underline ${
+                    valgt === k.id ? "font-medium text-aksent" : ""
+                  }`}
+                >
+                  {k.fornavn} {k.etternavn[0]}.
+                </button>
+                {i < aldri.length - 1 ? ", " : ""}
+              </span>
             ))}
-          </div>
+          </p>
           {aldri.length > 0 && (
             <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[13px]">
               <input
@@ -377,7 +394,7 @@ export function ElevSamarbeid({
                 }
                 className="mb-2 h-[28px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[12.5px] hover:bg-flate"
               >
-                📌 Sitt sammen neste gang
+                Sitt sammen neste gang
               </button>
             )}
             {vH.map((h, i) => (
@@ -425,8 +442,7 @@ export function ElevSamarbeid({
         </div>
         <p className="text-etikett leading-normal text-blekk-svak">
           Regnes fra lagrede gruppesett og sidemann i klassekartene i{" "}
-          {s.kart.kildeNavn}. Bare for deg: kommer aldri med i eksport, utskrift
-          eller samtaler.
+          {s.kart.kildeNavn}.
         </p>
       </div>
     </div>
@@ -505,13 +521,11 @@ function Navnesok({
 /** «Trives med · vil gjerne sitte med» og «Nevnt av andre» (26.7). */
 function Onskebokser({
   elevId,
-  fornavn,
   onsker,
   alle,
   skolearId,
 }: {
   elevId: string;
-  fornavn: string;
   onsker: Onske[];
   alle: Navn[];
   skolearId: string;
@@ -596,8 +610,7 @@ function Onskebokser({
           Ta hensyn når jeg stokker grupper og plasser
         </label>
         <p className="mt-1 text-etikett leading-normal text-blekk-svak">
-          Gjelder alle elevene og alle fag. Et ønske, aldri tvang. Bare for deg:{" "}
-          {fornavn} ser det aldri.
+          Gjelder alle elevene og alle fag. Et ønske, aldri tvang.
         </p>
       </div>
     </>
@@ -636,9 +649,9 @@ function Avtaleboks({
             <span
               key={a.id}
               title={`${KILDENAVN[a.kilde]} · ${a.dato.slice(8, 10)}.${a.dato.slice(5, 7)}`}
-              className="inline-flex items-center gap-1 rounded-full bg-flate-svak py-0.5 pl-2.5 pr-1 text-[12.5px]"
+              className="inline-flex items-center gap-1 rounded-vanlig bg-flate-svak py-0.5 pl-2.5 pr-1 text-[13px]"
             >
-              📌 {kort(k)}
+              {kort(k)}
               <small className="text-blekk-svak">
                 {a.gjelder === "begge"
                   ? "kart og grupper"
