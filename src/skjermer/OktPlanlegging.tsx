@@ -1,11 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Skarprikk } from "../ui/Skarprikk";
-import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import {
   endreOkt,
   hentForrigeOkt,
   hentOktElever,
-  slettOkt,
   teamstekst,
   type Okt,
   type OktElev,
@@ -54,8 +52,6 @@ export function OktPlanlegging({
   fagOkter,
   periode,
   onEndret,
-  onLukk,
-  onVisIOkter,
   onApneVurdering,
 }: {
   okt: Okt;
@@ -63,8 +59,6 @@ export function OktPlanlegging({
   fagOkter: Okt[];
   periode: Periode | null;
   onEndret: () => void;
-  onLukk: () => void;
-  onVisIOkter: () => void;
   /** åpner «Vurdering i denne økta» (V) over arket */
   onApneVurdering: () => void;
 }) {
@@ -81,36 +75,41 @@ export function OktPlanlegging({
   return (
     <>
       <div className="flex min-h-0 flex-1">
-        <div className="min-w-0 flex-1 overflow-y-auto px-[26px] pb-6 pt-[18px]">
-          {/* Faktaraden: alt på én linje, med etiketter over (15.5). */}
+        {/*
+          Rekkefølgen fra tegningen (41.1): fakta, kompetansemål, til elevene,
+          plan og kladd. «Vis i Økter» og «Slett økta» står i ⋯ i hodet.
+        */}
+        <div className="min-w-0 flex-1 overflow-y-auto px-8 pb-8 pt-4">
           <Fakta okt={okt} onLagre={lagre} />
+
+          <Mal okt={okt} periode={periode} enkel={enkel} />
 
           {/*
             Til elevene (30.7): agendaen og leksa i én blokk. Agendaen går ut
             i kalenderen, leksa står på årsplanen. De lagres hver for seg,
             så leksa aldri havner i kalenderen (§8.1).
           */}
-          <section className="mt-5">
-            <div className="mb-[5px] flex items-baseline gap-1.5 text-[calc(12px*var(--tekst-skala))]">
-              <span className="font-semibold text-blekk-dempet">
-                Til elevene
-              </span>
-              <span className="text-blekk-svak">
-                går ut i kalenderen og årsplanen
-              </span>
-              <span className="ml-auto">
-                <Kopier okt={okt} />
-              </span>
-            </div>
-            <div className="rounded-[10px] bg-ark px-1 py-1 shadow-[inset_0_0_0_1px_var(--color-linje)] focus-within:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]">
-              <Agendafelt
-                flat
-                verdi={okt.agenda}
-                plassholder="Agenda: Repetisjon · Case i grupper · Oppsummering (↵ ny linje)"
-                onLagre={(v) => void lagre({ agenda: v })}
-              />
-              <label className="flex items-baseline gap-1.5 border-t border-linje-svak px-2.5 pb-1 pt-1.5 text-[calc(13.5px*var(--tekst-skala))]">
-                <span className="shrink-0 font-semibold">Lekse:</span>
+          <section className="mt-7">
+            <Bolktittel
+              hint="går til kalenderen og årsplanen"
+              hoyre={<Kopier okt={okt} />}
+            >
+              Til elevene
+            </Bolktittel>
+            <div className="rounded-vanlig bg-ark shadow-[inset_0_0_0_1px_var(--color-linje)] focus-within:shadow-[inset_0_0_0_1px_var(--color-aksent)]">
+              <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-2 px-3 pt-1">
+                <span className="pt-[7px] text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+                  Agenda
+                </span>
+                <Agendafelt
+                  flat
+                  verdi={okt.agenda}
+                  plassholder="Repetisjon, case i grupper, oppsummering (↵ ny linje)"
+                  onLagre={(v) => void lagre({ agenda: v })}
+                />
+              </div>
+              <label className="grid grid-cols-[72px_minmax(0,1fr)] items-baseline gap-2 border-t border-linje-svak px-3 py-[9px] text-[calc(14px*var(--tekst-skala))]">
+                <span className="text-blekk-dempet">Lekse</span>
                 <input
                   defaultValue={okt.lekse ?? ""}
                   key={okt.lekse ?? ""}
@@ -131,48 +130,16 @@ export function OktPlanlegging({
             onLagre={(plan) => lagre({ plan })}
           />
 
-          <section className="mt-6">
-            <div className="mb-[5px] flex items-baseline gap-1.5 text-[calc(12px*var(--tekst-skala))]">
-              <span className="font-semibold text-blekk-dempet">Kladd</span>
-              <span className="text-blekk-svak">
-                bare for deg · dra i håndtaket for mer plass
-              </span>
-            </div>
+          <section className="mt-7">
+            <Bolktittel hint="bare for deg">Kladd</Bolktittel>
             <Kladdfelt
               verdi={okt.kladd}
               onLagre={(v) => void lagre({ kladd: v })}
             />
           </section>
-
-          <Mal okt={okt} periode={periode} enkel={enkel} />
-
-          <div className="mt-6 flex gap-4">
-            <button
-              onClick={onVisIOkter}
-              className="text-liten text-blekk-dempet hover:text-blekk"
-            >
-              Vis i <i>Økter</i> →
-            </button>
-            <button
-              onClick={async () => {
-                if (
-                  !(await bekreft(
-                    `Slette økta ${okt.fagKode} ${kortDag(okt.dato)}?`,
-                  ))
-                )
-                  return;
-                await slettOkt(okt.id);
-                onEndret();
-                onLukk();
-              }}
-              className="text-liten text-blekk-svak hover:text-feil"
-            >
-              Slett økta
-            </button>
-          </div>
         </div>
 
-        <aside className="flex w-[300px] shrink-0 flex-col gap-[22px] overflow-auto border-l border-linje-medium bg-flate-svak/70 px-[22px] py-[18px]">
+        <aside className="flex w-[320px] shrink-0 flex-col gap-[22px] overflow-auto border-l border-linje-medium px-6 py-4">
           <Forrige okt={okt} />
           <FolgOpp okt={okt} skolearId={skolearId} />
           <Vurderinger okt={okt} onLeggTil={onApneVurdering} />
@@ -234,9 +201,7 @@ function Fakta({
         />
       </Rad>
       <Rad etikett="Tid">
-        <span
-          className={`${felt} inline-flex items-center gap-1 tabular-nums focus-within:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]`}
-        >
+        <span className={`${felt} inline-flex items-center gap-1 tabular-nums`}>
           <input
             type="time"
             defaultValue={okt.klokkeslett ?? ""}
@@ -302,9 +267,9 @@ function Kopier({ okt }: { okt: Okt }) {
         setKopiert(true);
         setTimeout(() => setKopiert(false), 1500);
       }}
-      className="mt-1 text-[calc(12px*var(--tekst-skala))] text-blekk-svak hover:text-blekk"
+      className="text-[calc(14px*var(--tekst-skala))] text-aksent hover:underline"
     >
-      {kopiert ? "Kopiert" : "Kopier til Teams"}
+      {kopiert ? "Kopiert ✓" : "Kopier til Teams"}
     </button>
   );
 }
@@ -388,16 +353,14 @@ function Mal({
 
   return (
     <section className="mt-7">
-      <div className="mb-1.5 flex items-baseline gap-2.5">
-        <h2 className="text-[calc(12px*var(--tekst-skala))] font-semibold text-blekk-dempet">
-          Kompetansemål
-        </h2>
-        <span className="text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
+      <div className="mb-2 flex items-baseline gap-2 text-[calc(14px*var(--tekst-skala))]">
+        <h2 className="font-semibold text-blekk">Kompetansemål</h2>
+        <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
           {valgt.size} valgt
-          {periodens.size > 0 && (
+          {periode && periodens.size > 0 && (
             <>
-              {" · "}
-              <span style={{ color: farge }}>●</span> periodens mål
+              , <span style={{ color: farge }}>●</span> fra perioden{" "}
+              {periode.navn}
             </>
           )}
         </span>
@@ -419,7 +382,7 @@ function Mal({
               onClick={() => setVisAlle(!visAlle)}
               className="text-[calc(12.5px*var(--tekst-skala))] text-aksent hover:underline"
             >
-              {visAlle ? "Vis færre ▴" : `Vis alle ${liste.length} ▾`}
+              {visAlle ? "Vis færre" : `Velg fra alle ${liste.length}`}
             </button>
           ) : null}
         </span>
@@ -481,9 +444,8 @@ function Forrige({ okt }: { okt: Okt }) {
         className="mb-1.5 block text-left text-[calc(13px*var(--tekst-skala))] font-semibold hover:underline"
       >
         Fra forrige økt
-        <span className="font-normal text-blekk-svak">
-          {" "}
-          · {kortDag(forrige.dato)}
+        <span className="ml-2 font-normal text-blekk-dempet">
+          {kortDag(forrige.dato)}
         </span>
       </button>
       {forrige.logg?.trim() ? (
@@ -652,7 +614,7 @@ function Perioden({
         Perioden
       </h3>
       <p className="text-[calc(13px*var(--tekst-skala))]">
-        {periode.navn} · økt {p.nr} av {p.av}
+        {periode.navn}, økt {p.nr} av {p.av}
       </p>
       <div className="mt-2 flex gap-[3px]">
         {p.okter.map((o) => (
@@ -677,10 +639,34 @@ function Perioden({
 
 // ------------------------------------------------------------------- deler
 
+/** «Kompetansemål  2 valgt …» over hver bolk: navnet, en svak forklaring og
+ * en handling til høyre. */
+export function Bolktittel({
+  hint,
+  hoyre,
+  children,
+}: {
+  hint?: ReactNode;
+  hoyre?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mb-2 flex items-baseline gap-2 text-[calc(14px*var(--tekst-skala))]">
+      <h2 className="font-semibold text-blekk">{children}</h2>
+      {hint && (
+        <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
+          {hint}
+        </span>
+      )}
+      {hoyre && <span className="ml-auto">{hoyre}</span>}
+    </div>
+  );
+}
+
 function Rad({ etikett, children }: { etikett: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-[5px] text-[calc(13.5px*var(--tekst-skala))]">
-      <span className="text-[calc(12px*var(--tekst-skala))] text-blekk-dempet">
+      <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
         {etikett}
       </span>
       {children}
@@ -722,8 +708,7 @@ function Tekstfelt({
 }
 
 /** Feltene i faktaraden: samme høyde og kant som nedtrekksmenyen. */
-const felt =
-  "h-8 min-w-0 rounded-[7px] bg-ark px-2.5 shadow-[inset_0_0_0_1px_var(--color-linje)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]";
+const felt = "felt min-w-0";
 
 function tilMin(kl: string): number {
   const [t, m] = kl.split(":").map(Number);

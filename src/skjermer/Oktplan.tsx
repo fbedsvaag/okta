@@ -4,16 +4,14 @@ import type { Okt } from "../data/okter";
 import {
   LENGDER,
   STEG,
-  dragEnde,
-  flyttTid,
   klokke,
   lengste,
   lesPlan,
   begrens,
   lesTittel,
+  lesNyAktivitet,
   minutter,
   nyttPunkt,
-  skiller,
   skrivPlan,
   startTider,
   sumTekst,
@@ -25,15 +23,15 @@ import {
 } from "../data/oktplan";
 import { hentInnstilling } from "../data/skolear";
 import { nyPlass, useDra } from "../ui/dra";
+import { Bolktittel } from "./OktPlanlegging";
 
 /**
  * Planen i øktas planlegging (ARBEIDSLISTE 15.2–15.3, lerretet OktPlanNy).
  *
- * Øverst en tidslinje over hele økta, der hver aktivitet er et felt med
- * bredde etter minuttene. Der drar man i skillet for å flytte tid mellom to
- * bolker, i enden av den siste for å gi eller fylle luft, og i feltene for
- * å bytte rekkefølge. Under står lista: starttid, tittel, minutter med
- * − / +, og en beskrivelse som foldes ut.
+ * En liste (41.1): starttid, tittel, minutter med − / +, og en beskrivelse
+ * som foldes ut. Dra i ⋮⋮ eller ⌥↑↓ for å flytte. Nederst et felt for ny
+ * aktivitet med ↵ og «legg til pause». Bolkene vises i stripa øverst i
+ * øktkortet.
  *
  * Øktas lengde endres aldri herfra. Går planen over, sies det uten rødt,
  * med et tilbud om å korte ned den lengste aktiviteten.
@@ -140,39 +138,21 @@ export function Oktplan({
     );
 
   return (
-    <section className="mt-6">
-      <div className="mb-2.5 flex items-baseline gap-2.5">
-        <h2 className="text-[calc(12px*var(--tekst-skala))] font-semibold text-blekk-dempet">
-          Plan
-        </h2>
-        <span className="text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-          bare for deg
-        </span>
-        <span
-          className={`ml-auto text-[calc(13px*var(--tekst-skala))] tabular-nums ${
-            diff > 0 ? "text-blekk" : "text-blekk-dempet"
-          }`}
-        >
-          {sumTekst(rader, lengde)}
-        </span>
-      </div>
-
-      <Tidslinje
-        rader={rader}
-        lengde={lengde}
-        start={start}
-        valgt={valgt}
-        onVelg={(r) => {
-          setValgt(r.id);
-          setVelgMin(r.type === "pause" ? r.id : null);
-          setApen(r.beskrivelse ? r.id : null);
-        }}
-        onFlytt={flytt}
-        onEndreLive={setRader}
-        begrens={(base, nye) => begrens(base, nye, lengde)}
-        onEndret={lagre}
-        hent={() => ferske.current}
-      />
+    <section className="mt-7">
+      <Bolktittel
+        hint="bare for deg"
+        hoyre={
+          <span
+            className={`text-[calc(13px*var(--tekst-skala))] tabular-nums ${
+              diff > 0 ? "text-blekk" : "text-blekk-dempet"
+            }`}
+          >
+            {sumTekst(rader, lengde)}
+          </span>
+        }
+      >
+        Plan
+      </Bolktittel>
 
       {diff > 0 && (
         <div className="mt-1.5 flex items-center gap-2.5 rounded-[10px] bg-flate-svak px-3 py-2 text-[calc(13px*var(--tekst-skala))]">
@@ -212,219 +192,59 @@ export function Oktplan({
         lagre={lagre}
       />
 
-      <div className="mt-2 flex items-center gap-2 pl-[80px]">
-        <button
-          onClick={() => leggTil(null)}
-          className="h-7 shrink-0 whitespace-nowrap rounded-vanlig border border-linje bg-ark px-3 text-[calc(12.5px*var(--tekst-skala))] hover:bg-flate"
-        >
-          + Aktivitet
-        </button>
-        <button
-          onClick={() => leggTil(null, { type: "pause", tekst: "Pause" })}
-          className="h-7 shrink-0 whitespace-nowrap rounded-vanlig px-3 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet hover:bg-flate hover:text-blekk"
-        >
-          + Pause
-        </button>
-        <span className="ml-auto max-w-[440px] text-right text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-          {rader.length === 0
-            ? "Ingen plan ennå. Legg til det du skal gjennom, med minutter."
-            : "Dra en bolk for å flytte den. Dra i skillet for å flytte tid, eller i enden for å korte ned den siste. Pauser står fast til du klikker på dem."}
-        </span>
-      </div>
+      {/* Ny aktivitet med ↵ («Oppsummering 10»), og pause (41.1). */}
+      <Nyrad
+        start={tider[rader.length] ?? (rader.length === 0 ? start : null)}
+        onLeggTil={(tekst, min) =>
+          lagre([...rader, ny({ tekst, min: min ?? 10 })])
+        }
+        onPause={() => leggTil(null, { type: "pause", tekst: "Pause" })}
+      />
     </section>
   );
 }
 
-// --------------------------------------------------------------- tidslinjen
-
-function Tidslinje({
-  rader,
-  lengde,
+/** Raden under planen: starttid, feltet for ny aktivitet og «legg til pause». */
+function Nyrad({
   start,
-  valgt,
-  onVelg,
-  onFlytt,
-  onEndreLive,
-  onEndret,
-  hent,
-  begrens,
+  onLeggTil,
+  onPause,
 }: {
-  rader: Rad[];
-  lengde: number;
   start: string | null;
-  valgt: string | null;
-  onVelg: (r: Rad) => void;
-  onFlytt: (fra: number, til: number) => void;
-  /** mens det dras i et skille: tegnes, men lagres ikke ennå */
-  onEndreLive: (r: Rad[]) => void;
-  onEndret: (r: Rad[]) => void;
-  hent: () => Rad[];
-  /** øktas lengde som tak, regnet fra der draget begynte */
-  begrens: (base: Rad[], nye: Rad[]) => Rad[];
+  onLeggTil: (tekst: string, min: number | null) => void;
+  onPause: () => void;
 }) {
-  const linje = useRef<HTMLDivElement>(null);
-  const [skilleDras, setSkilleDras] = useState<number | null>(null);
-  const sum = minutter(rader);
-  // Går planen over, blir skalaen lengre, og sluttstreken står inne i den.
-  const skala = Math.max(lengde, sum, 1);
-  const pst = (m: number) => `${(m / skala) * 100}%`;
-  const valgtNr = rader.findIndex((r) => r.id === valgt);
-
-  // Stokk om: samme dra og slipp som samtaletimeplanen, sideveis.
-  const { begynn, reg, stil, erDratt, draget } = useDra({
-    akse: "x",
-    nokkel: (p) => (rader[p.nr] ? `tl-${rader[p.nr].id}` : undefined),
-    onSlipp: (fra, mal) => onFlytt(fra.nr, nyPlass(fra, mal).nr),
-  });
-
-  /** Dra i et skille eller i enden: minuttene følger pekeren i steg på fem. */
-  function dragSkille(
-    e: React.PointerEvent,
-    nr: number,
-    regn: (base: Rad[], dMin: number) => Planpunkt[],
-  ) {
-    if (e.button !== 0 || !linje.current) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const base = hent();
-    const perMin = linje.current.getBoundingClientRect().width / skala;
-    const x0 = e.clientX;
-    let siste = base;
-    setSkilleDras(nr);
-    document.documentElement.dataset.drar = "";
-    const flytt = (ev: PointerEvent) => {
-      siste = begrens(base, regn(base, (ev.clientX - x0) / perMin) as Rad[]);
-      onEndreLive(siste);
-    };
-    const slipp = () => {
-      window.removeEventListener("pointermove", flytt);
-      window.removeEventListener("pointerup", slipp);
-      window.removeEventListener("pointercancel", slipp);
-      delete document.documentElement.dataset.drar;
-      setSkilleDras(null);
-      if (siste !== base) onEndret(siste);
-    };
-    window.addEventListener("pointermove", flytt);
-    window.addEventListener("pointerup", slipp);
-    window.addEventListener("pointercancel", slipp);
-  }
-
-  let pos = 0;
-  const felt = rader.map((r, i) => {
-    const fra = pos;
-    pos += r.min ?? 0;
-    return { r, i, fra, min: r.min ?? 0 };
-  });
-
-  const merker: number[] = [];
-  for (let m = 0; m <= skala; m += 15) merker.push(m);
-
+  const [tekst, setTekst] = useState("");
   return (
-    <div>
-      <div ref={linje} className="tidslinje">
-        {felt.map(({ r, i, fra, min }) => (
-          <div
-            key={r.id}
-            ref={reg({ gruppe: 0, nr: i })}
-            data-dra-innhold={`tl-${r.id}`}
-            onPointerDown={(e) => begynn(e, { gruppe: 0, nr: i })}
-            onClick={() => !draget.current && onVelg(r)}
-            title={`${r.tekst} · ${min} min`}
-            className={`tl-felt ${r.type === "pause" ? "pause" : ""} ${
-              erDratt({ gruppe: 0, nr: i })
-                ? "loftet"
-                : r.id === valgt
-                  ? "valgt"
-                  : ""
-            } ${fra >= lengde ? "ute" : ""}`}
-            style={{
-              left: `calc(${pst(fra)} + 1px)`,
-              width: `calc(${pst(min)} - 2px)`,
-              ...stil({ gruppe: 0, nr: i }),
-            }}
-          >
-            <div className="truncate text-[calc(12.5px*var(--tekst-skala))] font-medium">
-              {r.tekst || "Uten tittel"}
-            </div>
-            <div className="mt-0.5 whitespace-nowrap text-[calc(11.5px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
-              {min} min
-            </div>
-          </div>
-        ))}
-
-        {/* Luft: det som er igjen av økta når planen går under. */}
-        {sum < lengde && rader.length > 0 && (
-          <div
-            className="tl-luft"
-            style={{ left: `calc(${pst(sum)} + 1px)`, right: 0 }}
-          >
-            Luft · {lengde - sum} min
-          </div>
-        )}
-        {rader.length === 0 && (
-          <div className="tl-luft" style={{ left: 0, right: 0 }}>
-            {lengde} min
-          </div>
-        )}
-
-        {/* Skillene: flytter tid mellom bolkene. Pauser står fast. */}
-        {skiller(rader, valgtNr >= 0 ? valgtNr : null).map((s) => {
-          const ved = felt[s.etter].fra + felt[s.etter].min;
-          return (
-            <div
-              key={`s${s.etter}`}
-              className={`tl-skille ${skilleDras === s.etter ? "dras" : ""}`}
-              style={{ left: pst(ved) }}
-              title="Dra for å flytte tid mellom bolkene"
-              onPointerDown={(e) =>
-                dragSkille(e, s.etter, (base, d) =>
-                  flyttTid(base, s.fra, s.til, d),
-                )
-              }
-            >
-              <i />
-            </div>
-          );
-        })}
-        {/* Enden av siste bolk: til venstre gir luft, til høyre fyller den. */}
-        {rader.length > 0 && (
-          <div
-            className={`tl-skille ${skilleDras === -1 ? "dras" : ""}`}
-            style={{ left: pst(sum) }}
-            title="Dra for å gi eller fylle luft"
-            onPointerDown={(e) =>
-              dragSkille(e, -1, (base, d) =>
-                dragEnde(base, lengde, base[base.length - 1].min ?? STEG, d),
-              )
-            }
-          >
-            <i />
-          </div>
-        )}
-
-        {/* Øktas slutt. */}
-        <div className="tl-slutt" style={{ left: pst(lengde) }} />
-      </div>
-
-      <div className="relative mt-1 h-[18px] text-[calc(11px*var(--tekst-skala))] tabular-nums text-blekk-svak">
-        {merker.map((m) => (
-          <span
-            key={m}
-            className="absolute whitespace-nowrap"
-            style={{
-              left: pst(m),
-              transform: m === 0 ? undefined : "translateX(-50%)",
-            }}
-          >
-            {start ? klokke(tilMinutter(start) + m) : `${m} min`}
-          </span>
-        ))}
-      </div>
+    <div className="planrad">
+      <span />
+      <span className="text-[calc(12.5px*var(--tekst-skala))] tabular-nums text-blekk-svak">
+        {start ?? ""}
+      </span>
+      <input
+        value={tekst}
+        onChange={(e) => setTekst(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          const t = lesNyAktivitet(tekst);
+          if (!t.tekst) return;
+          onLeggTil(t.tekst, t.min);
+          setTekst("");
+        }}
+        placeholder="Ny aktivitet, som «Oppsummering 10»"
+        aria-label="Ny aktivitet"
+        className="min-w-0 bg-transparent text-[calc(14px*var(--tekst-skala))] outline-none placeholder:text-blekk-svak"
+      />
+      <span className="col-span-3 justify-self-end whitespace-nowrap text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+        ↵ legg til,{" "}
+        <button onClick={onPause} className="text-aksent hover:underline">
+          legg til pause
+        </button>
+      </span>
     </div>
   );
 }
-
-// -------------------------------------------------------------------- lista
 
 function Liste({
   rader,

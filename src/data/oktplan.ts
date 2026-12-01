@@ -240,7 +240,7 @@ export function minutter(punkter: Planpunkt[]): number {
 
 /**
  * Summen mot øktas lengde, som i overskriften: «90 av 90 min · går opp»,
- * «80 av 90 min · 10 min luft», «100 av 90 min · 10 min for mye».
+ * «80 av 90 min, 10 min ledig», «100 av 90 min, 10 min for mye».
  */
 export function sumTekst(punkter: Planpunkt[], lengde: number): string {
   const sum = minutter(punkter);
@@ -250,8 +250,8 @@ export function sumTekst(punkter: Planpunkt[], lengde: number): string {
       ? "går opp"
       : diff > 0
         ? `${diff} min for mye`
-        : `${-diff} min luft`;
-  return `${sum} av ${lengde} min · ${hale}`;
+        : `${-diff} min ledig`;
+  return `${sum} av ${lengde} min, ${hale}`;
 }
 
 export function klokke(min: number): string {
@@ -415,6 +415,23 @@ export function lesTittel(tekst: string): {
   return { tekst: m[1].trim(), min: Number(m[2]) };
 }
 
+/**
+ * Feltet for ny aktivitet under planen (41.1): «Oppsummering 10» gir ti
+ * minutter, som «Oppsummering 10 min». Et tall uten «min» regnes bare som
+ * minutter når det går opp i fem, så «Kapittel 3» blir stående som tittel.
+ */
+export function lesNyAktivitet(tekst: string): {
+  tekst: string;
+  min: number | null;
+} {
+  const t = lesTittel(tekst);
+  if (t.min !== null) return t;
+  const m = tekst.match(/^(.*\S)\s+(\d+)\s*$/);
+  if (!m) return t;
+  const n = Number(m[2]);
+  return n >= 5 && n % 5 === 0 && n <= 240 ? { tekst: m[1].trim(), min: n } : t;
+}
+
 // --------------------------------------------------------------- live
 
 /** Et punkt i planen mens økta pågår, i minutter fra øktas start. */
@@ -511,7 +528,7 @@ export function livetekst(
         : "Ingen plan for økta",
       hoyre: `${lengde} min`,
       under: punkter.length
-        ? `${aktiviteter} ${aktiviteter === 1 ? "aktivitet" : "aktiviteter"}, ${sumTekst(punkter, lengde).split(" · ")[1]}`
+        ? `${aktiviteter} ${aktiviteter === 1 ? "aktivitet" : "aktiviteter"}, ${sumTekst(punkter, lengde).split(", ")[1]}`
         : "",
       status: null,
       etter: 0,

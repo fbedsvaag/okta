@@ -1650,13 +1650,16 @@ html {
   }
 }
 
-/* Kladden (skjermer/Okttekst.tsx, 16.7). */
+/* Kladden (skjermer/Okttekst.tsx, 16.7): et vanlig hvitt felt, ikke en gul
+   flate (41.1). */
 .kladd {
-  background: var(--color-kladd);
-  box-shadow: inset 0 0 0 1px var(--color-kladd-kant);
+  background: var(--color-ark);
+  box-shadow: inset 0 0 0 1px var(--color-linje);
 }
 .kladd:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--color-aksent);
+  box-shadow:
+    inset 0 0 0 1px var(--color-aksent),
+    0 0 0 3px color-mix(in srgb, var(--color-aksent) 18%, transparent);
 }
 
 /* Ny elev (skjermer/NyElev.tsx, 19.1, lerretet ElevNy). */

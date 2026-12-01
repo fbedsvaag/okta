@@ -13,6 +13,7 @@ import {
   dragEnde,
   lengste,
   lesTittel,
+  lesNyAktivitet,
   planMedPauser,
   borteSist,
   ikkeSettSist,
@@ -157,9 +158,9 @@ describe("planen", () => {
 
   it("summerer mot øktas lengde", () => {
     const p = (min: number) => nyttPunkt({ tekst: "x", min });
-    expect(sumTekst([p(60), p(30)], 90)).toBe("90 av 90 min · går opp");
-    expect(sumTekst([p(80)], 90)).toBe("80 av 90 min · 10 min luft");
-    expect(sumTekst([p(60), p(40)], 90)).toBe("100 av 90 min · 10 min for mye");
+    expect(sumTekst([p(60), p(30)], 90)).toBe("90 av 90 min, går opp");
+    expect(sumTekst([p(80)], 90)).toBe("80 av 90 min, 10 min ledig");
+    expect(sumTekst([p(60), p(40)], 90)).toBe("100 av 90 min, 10 min for mye");
   });
 });
 
@@ -281,6 +282,22 @@ describe("tida i planen", () => {
     expect(lesTittel("Film 15 min")).toEqual({ tekst: "Film", min: 15 });
     expect(lesTittel("Kapittel 3")).toEqual({ tekst: "Kapittel 3", min: null });
     expect(lesTittel("15 min")).toEqual({ tekst: "15 min", min: null });
+  });
+
+  it("ny aktivitet: et tall i femmere er minutter, også uten «min» (41.1)", () => {
+    expect(lesNyAktivitet("Oppsummering 10")).toEqual({
+      tekst: "Oppsummering",
+      min: 10,
+    });
+    expect(lesNyAktivitet("Film 15 min")).toEqual({ tekst: "Film", min: 15 });
+    expect(lesNyAktivitet("Kapittel 3")).toEqual({
+      tekst: "Kapittel 3",
+      min: null,
+    });
+    expect(lesNyAktivitet("Oppsummering")).toEqual({
+      tekst: "Oppsummering",
+      min: null,
+    });
   });
 });
 

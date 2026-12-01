@@ -8,15 +8,17 @@ import {
   Kontekstmeny,
   Menyskille,
   Menyvalg,
+  Mermeny,
   Statusord,
 } from "../ui/felles";
+import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
 import { opprettElevnotat, slettElevnotat } from "../data/elevnotat";
 import { leggTilAngring } from "../ui/angre";
 import { narTekst, standardModus, type Oktmodus } from "../data/oktplan";
 import { kortDag } from "../data/fagside";
 import { OktPlanlegging } from "./OktPlanlegging";
 import { Tastestripe, Tasthint } from "../ui/Tastestripe";
-import { Markdown, Markdownfelt } from "../ui/Notattekst";
+import { Markdownfelt } from "../ui/Notattekst";
 import { useArk } from "../ui/Arkstabel";
 import { visFraKateteret } from "./KlassekartKart";
 import { OktKlassekart } from "./OktKlassekart";
@@ -24,20 +26,26 @@ import { iFelt, kartTast, vurderingTast } from "../data/oktkart";
 import { hentPerioder, type Periode } from "../data/perioder";
 import {
   endreOkt,
-  hentForrigeOkt,
   fjernSkaring,
   hentOktElever,
   hentSkaringsskala,
   settSkaring,
   settSkaringsnotat,
+  slettOkt,
   type Okt,
   type OktElev,
 } from "../data/okter";
 import { taster, type Skalaverdi } from "../skala";
-import { fagfarge, skalafarge } from "../ui/farger";
+import { skalafarge } from "../ui/farger";
 import { hovedtast, harModifikator, tast as visTast } from "../ui/taster";
 import { Kladdfelt } from "./Okttekst";
-import { Liveplan, Nalinje, Tidsstripe, useMinutt, visesLive } from "./Oktlive";
+import {
+  Liveplan,
+  Nalinje,
+  Okttidsstripe,
+  useMinutt,
+  visesLive,
+} from "./Oktlive";
 import { usePlanvisning } from "./Oktplan";
 import { visToast } from "../ui/Toast";
 import { Skarprikk, slagFraVerdi } from "../ui/Skarprikk";
@@ -409,171 +417,138 @@ export function OktPanel({
       aria-label={`Økt: ${okt.tema || okt.fagNavn}`}
       className="flex h-full min-h-0 flex-col"
     >
-      <header className="shrink-0 border-b border-linje-medium px-[26px] pb-[18px] pt-[26px]">
+      {/*
+        Hodet fra tegningen (41.1, lerretet UnslopOktkort): faget, tittelen og
+        én meta-linje; Klassekart, Vurdering, ⋯ og Ferdig til høyre; fanene
+        under; stripa med «40 min igjen» i blått i begge fanene.
+      */}
+      <header className="shrink-0 px-8 pt-5">
         <div className="flex min-w-0 items-center gap-3">
-          <Fagfirkant farge={okt.farge} storrelse={12} />
-          <span
-            className="shrink-0 text-[calc(15px*var(--tekst-skala))] font-semibold"
-            style={{ color: okt.farge ? fagfarge(okt.farge) : undefined }}
-          >
+          <span className="flex min-w-0 items-center gap-2 text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+            <Fagfirkant farge={okt.farge} />
             {okt.fagKode}
           </span>
-          <h1 className="min-w-0 truncate text-[calc(28px*var(--tekst-skala))] font-light leading-tight tracking-overskrift">
-            {okt.tema || okt.fagNavn}
-          </h1>
           <span className="flex-1" />
-          {pagar !== null ? (
-            // Uten pulserende prikk: skåringen animeres aldri (§13).
-            <Statusord tone="aksent" sterk>
-              {pagar} min igjen
-            </Statusord>
-          ) : (
-            <Statusord tone="dempet">{narTekst(okt, na)}</Statusord>
-          )}
+          <span className="relative">
+            <button
+              onClick={() => {
+                setVurdApen(false);
+                setKartApen((v) => !v);
+              }}
+              aria-expanded={kartApen}
+              title="Klassekartet (K)"
+              className={`inline-flex h-9 items-center gap-2 rounded-vanlig px-2 text-[calc(14px*var(--tekst-skala))] ${
+                kartApen
+                  ? "bg-flate text-blekk"
+                  : "text-blekk-dempet hover:text-blekk"
+              }`}
+            >
+              Klassekart
+              <kbd className="font-sans text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
+                K
+              </kbd>
+            </button>
+            {kartApen && (
+              <OktKlassekart
+                skolearId={skolearId}
+                skolearFagId={okt.skolearFagId}
+                fagKode={okt.fagKode}
+                dato={okt.dato}
+                elever={elever}
+                verdier={verdier}
+                onLukk={lukkKart}
+                onVelgElev={(elevId) => {
+                  const i = elever.findIndex((e) => e.elevId === elevId);
+                  if (i < 0) return;
+                  setFilter("alle");
+                  setMarkert(i);
+                  setBlinkElev(elevId);
+                  window.setTimeout(() => setBlinkElev(null), 1000);
+                }}
+                onApneFull={(kartId) => {
+                  visFraKateteret(kartId, okt.dato);
+                  ark.gaTil("klassekart", kartId);
+                }}
+                onLagKart={() => ark.gaTil("klassekart", "nytt")}
+              />
+            )}
+          </span>
+          <span className="relative">
+            <button
+              onClick={() => {
+                setKartApen(false);
+                setVurdApen((v) => !v);
+              }}
+              aria-expanded={vurdApen}
+              title="Vurdering i denne økta (V)"
+              className={`inline-flex h-9 items-center gap-2 rounded-vanlig px-2 text-[calc(14px*var(--tekst-skala))] ${
+                vurdApen
+                  ? "bg-flate text-blekk"
+                  : "text-blekk-dempet hover:text-blekk"
+              }`}
+            >
+              Vurdering
+              <kbd className="font-sans text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
+                V
+              </kbd>
+            </button>
+            {vurdApen && (
+              <OktVurderingKort
+                okt={okt}
+                skolearId={skolearId}
+                onLukk={lukkVurd}
+                onEndret={onEndret}
+              />
+            )}
+          </span>
+          <Mermeny
+            tittel="Mer for økta"
+            valg={[
+              { tekst: "Vis i Økter", onKlikk: onVisIOkter },
+              "skille",
+              {
+                tekst: "Slett økta…",
+                farlig: true,
+                onKlikk: async () => {
+                  if (
+                    !(await bekreft(
+                      `Slette økta ${okt.fagKode} ${kortDag(okt.dato)}?`,
+                    ))
+                  )
+                    return;
+                  await slettOkt(okt.id);
+                  onEndret();
+                  onLukk();
+                },
+              },
+            ]}
+          />
           <button
             onClick={ferdig}
-            className="flex h-7 shrink-0 items-center gap-1.5 rounded-vanlig bg-aksent px-3 text-[calc(13px*var(--tekst-skala))] font-medium text-ark hover:bg-aksent-mork"
+            className="ml-1 flex h-9 shrink-0 items-center gap-2 rounded-vanlig bg-aksent px-3.5 text-[calc(14px*var(--tekst-skala))] font-medium text-ark hover:bg-aksent-mork"
           >
             Ferdig{" "}
-            <span className="text-[10.5px] opacity-70">{visTast("⌘↵")}</span>
+            <span className="text-[calc(12px*var(--tekst-skala))] opacity-70">
+              {visTast("⌘↵")}
+            </span>
           </button>
         </div>
-        <div className="mt-2 flex items-center gap-3 pl-[24px]">
-          <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-            <span className="first-letter:uppercase">{langDato(okt.dato)}</span>
-            {okt.klokkeslett && (
-              <>
-                ·
-                <span className="tabular-nums">
-                  {okt.klokkeslett}–
-                  {sluttKlokke(okt.klokkeslett, okt.varighetMin)}
-                </span>
-              </>
-            )}
-            {okt.sted && (
-              <>
-                ·{" "}
-                <span>
-                  {/^\d/.test(okt.sted) ? `Rom ${okt.sted}` : okt.sted}
-                </span>
-              </>
-            )}
-            {periode && (
-              <>
-                ·
-                <span className="inline-flex items-center gap-[5px]">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{
-                      background: periode.farge ?? "var(--color-linje-sterk)",
-                    }}
-                  />
-                  {periode.navn}
-                </span>
-              </>
-            )}
-            ·{/* Klassekartet på et blikk (27): et kort over økta, K. */}
-            <span className="relative">
-              <button
-                onClick={() => {
-                  setVurdApen(false);
-                  setKartApen((v) => !v);
-                }}
-                aria-expanded={kartApen}
-                title="Klassekartet (K)"
-                className={`inline-flex items-center gap-1.5 rounded-[7px] px-2 py-0.5 ${
-                  kartApen
-                    ? "bg-flate-svak text-blekk"
-                    : "text-blekk-dempet hover:bg-flate-svak hover:text-blekk"
-                }`}
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  aria-hidden
-                >
-                  <rect x="1.5" y="3" width="5.5" height="4" rx="1" />
-                  <rect x="9" y="3" width="5.5" height="4" rx="1" />
-                  <rect x="1.5" y="9.5" width="5.5" height="4" rx="1" />
-                  <rect x="9" y="9.5" width="5.5" height="4" rx="1" />
-                </svg>
-                Klassekart
-                <kbd className="rounded px-1 text-[10.5px] text-blekk-svak shadow-[inset_0_0_0_1px_var(--color-linje)]">
-                  K
-                </kbd>
-              </button>
-              {kartApen && (
-                <OktKlassekart
-                  skolearId={skolearId}
-                  skolearFagId={okt.skolearFagId}
-                  fagKode={okt.fagKode}
-                  dato={okt.dato}
-                  elever={elever}
-                  verdier={verdier}
-                  onLukk={lukkKart}
-                  onVelgElev={(elevId) => {
-                    const i = elever.findIndex((e) => e.elevId === elevId);
-                    if (i < 0) return;
-                    setFilter("alle");
-                    setMarkert(i);
-                    setBlinkElev(elevId);
-                    window.setTimeout(() => setBlinkElev(null), 1000);
-                  }}
-                  onApneFull={(kartId) => {
-                    visFraKateteret(kartId, okt.dato);
-                    ark.gaTil("klassekart", kartId);
-                  }}
-                  onLagKart={() => ark.gaTil("klassekart", "nytt")}
-                />
-              )}
-            </span>
-            <span className="relative">
-              <button
-                onClick={() => {
-                  setKartApen(false);
-                  setVurdApen((v) => !v);
-                }}
-                aria-expanded={vurdApen}
-                title="Vurdering i denne økta (V)"
-                className={`inline-flex items-center gap-1.5 rounded-[7px] px-2 py-0.5 ${
-                  vurdApen
-                    ? "bg-flate-svak text-blekk"
-                    : "text-blekk-dempet hover:bg-flate-svak hover:text-blekk"
-                }`}
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  aria-hidden
-                >
-                  <path d="M4 2.5h6l2.5 2.5v8.5h-8.5z" />
-                  <path d="M6 8l1.5 1.5L10.5 6.5" />
-                </svg>
-                Vurdering
-                <kbd className="rounded px-1 text-[10.5px] text-blekk-svak shadow-[inset_0_0_0_1px_var(--color-linje)]">
-                  V
-                </kbd>
-              </button>
-              {vurdApen && (
-                <OktVurderingKort
-                  okt={okt}
-                  skolearId={skolearId}
-                  onLukk={lukkVurd}
-                  onEndret={onEndret}
-                />
-              )}
-            </span>
-          </p>
+        <h1 className="mt-1 truncate text-[calc(24px*var(--tekst-skala))] font-medium leading-[30px] tracking-overskrift">
+          {okt.tema || okt.fagNavn}
+        </h1>
+        <p className="mt-1 text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+          {[
+            langDato(okt.dato).replace(/^./, (c) => c.toUpperCase()),
+            okt.klokkeslett &&
+              `${okt.klokkeslett}–${sluttKlokke(okt.klokkeslett, okt.varighetMin)}`,
+            okt.sted && (/^\d/.test(okt.sted) ? `rom ${okt.sted}` : okt.sted),
+          ]
+            .filter(Boolean)
+            .join(", ")}
+          {periode && `. Perioden: ${periode.navn.toLowerCase()}`}
+        </p>
+        <div className="mt-4 border-b border-linje-medium">
           <Bryter
-            storrelse="liten"
             verdi={modus}
             settVerdi={(v) => setModus(v as Oktmodus)}
             valg={[
@@ -583,6 +558,21 @@ export function OktPanel({
           />
         </div>
       </header>
+      {visning !== "enkel" && (
+        <Okttidsstripe
+          okt={okt}
+          na={na}
+          hoyre={
+            pagar !== null ? (
+              <Statusord tone="aksent" sterk>
+                {pagar} min igjen
+              </Statusord>
+            ) : (
+              <Statusord tone="dempet">{narTekst(okt, na)}</Statusord>
+            )
+          }
+        />
+      )}
 
       {modus === "plan" ? (
         <OktPlanlegging
@@ -591,8 +581,6 @@ export function OktPanel({
           fagOkter={fagOkter}
           periode={periode}
           onEndret={onEndret}
-          onLukk={onLukk}
-          onVisIOkter={onVisIOkter}
           onApneVurdering={() => {
             setKartApen(false);
             setVurdApen(true);
@@ -602,12 +590,9 @@ export function OktPanel({
         <>
           {/* Den dagen økta er: stripa under arkhodet (30.4), eller med
               Øktplan: Enkel én linje om hva som skjer nå (15.10). */}
-          {visesLive(okt, na) &&
-            (visning === "enkel" ? (
-              <Nalinje okt={okt} na={na} />
-            ) : (
-              <Tidsstripe okt={okt} na={na} />
-            ))}
+          {visesLive(okt, na) && visning === "enkel" && (
+            <Nalinje okt={okt} na={na} />
+          )}
           <div className="flex min-h-0 flex-1">
             <div
               ref={liste}
@@ -627,7 +612,7 @@ export function OktPanel({
                 {elever.length > 0 && (
                   <span className="tabular-nums">
                     {antallSkaret - antallBorte} av{" "}
-                    {elever.length - antallBorte} skåret · {antallBorte} borte
+                    {elever.length - antallBorte} skåret, {antallBorte} borte
                   </span>
                 )}
                 <span className="flex-1" />
@@ -872,7 +857,6 @@ export function OktPanel({
                   />
                 </div>
               )}
-              <Forrigenotat okt={okt} />
             </aside>
           </div>
 
@@ -1225,41 +1209,6 @@ function Merke({
         />
       </span>
     </button>
-  );
-}
-
-/**
- * Det du skrev i loggen forrige gang i faget, nederst i høyre kolonne — så
- * beskjeden fra sist står der du er når timen begynner.
- */
-function Forrigenotat({ okt }: { okt: Okt }) {
-  const [forrige, setForrige] = useState<Awaited<
-    ReturnType<typeof hentForrigeOkt>
-  > | null>(null);
-  const ark = useArk();
-  useEffect(() => {
-    void hentForrigeOkt(okt).then(setForrige);
-  }, [okt.id, okt.dato, okt.klokkeslett]);
-
-  // Står det ingenting, tar den ingen plass (30.4).
-  if (!forrige?.logg?.trim()) return null;
-
-  return (
-    <div>
-      <button
-        onClick={() => ark.apneOkt(forrige.id)}
-        className="mb-1.5 block text-left text-etikett font-semibold text-blekk hover:underline"
-      >
-        Fra forrige økt
-        <span className="font-normal text-blekk-svak">
-          {" "}
-          · {kortDag(forrige.dato)}
-        </span>
-      </button>
-      <div className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-        <Markdown tekst={forrige.logg} />
-      </div>
-    </div>
   );
 }
 

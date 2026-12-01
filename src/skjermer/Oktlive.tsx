@@ -364,3 +364,81 @@ export function Tidsstripe({ okt, na }: { okt: Okt; na: Date }) {
     </div>
   );
 }
+
+/**
+ * Stripa under fanene i øktkortet (41.1, lerretet UnslopOktkort og
+ * UnslopOktPlanlegging): start, planens bolker, nå-streken, slutt og «40 min
+ * igjen» i blått. Står i både Skåring og Planlegging. Uten plan er det én
+ * rolig strek. Vises bare når økta har klokkeslett.
+ */
+export function Okttidsstripe({
+  okt,
+  na,
+  hoyre,
+}: {
+  okt: Okt;
+  na: Date;
+  /** «40 min igjen», eller når økta er */
+  hoyre: React.ReactNode;
+}) {
+  const start = okt.klokkeslett;
+  if (!start) return null;
+  const inn = minutterInn(okt, na);
+  const lengde = Math.max(1, okt.varighetMin);
+  const { punkter } = lesPlan(okt.plan);
+  const liste =
+    punkter.length > 0 ? livePlan(punkter, start, inn ?? -1).liste : [];
+  const pst = (m: number) => (Math.max(0, Math.min(lengde, m)) / lengde) * 100;
+  const visNa = inn !== null && inn >= 0 && inn < lengde;
+  const aktiv = visNa ? liste.findIndex((l) => l.s <= inn && inn < l.e) : -1;
+  return (
+    <div
+      style={INGEN}
+      className="flex shrink-0 items-center gap-4 px-8 py-3 text-[calc(13px*var(--tekst-skala))] tabular-nums text-blekk-svak"
+    >
+      <span>{start}</span>
+      <div className="relative h-7 min-w-0 flex-1">
+        {liste.length === 0 ? (
+          <span className="absolute inset-x-0 top-[10px] h-2 rounded-[2px] bg-flate" />
+        ) : (
+          liste.map((l, i) => {
+            const p = punkter[i];
+            const ferdig = inn !== null && l.e <= inn;
+            return (
+              <span
+                key={i}
+                title={`${p.tekst}, ${klokke(tilMinutter(start) + l.s)}–${klokke(tilMinutter(start) + l.e)}`}
+                className="absolute top-[10px] h-2 rounded-[2px]"
+                style={{
+                  left: `${pst(l.s)}%`,
+                  width: `calc(${pst(l.e) - pst(l.s)}% - 3px)`,
+                  background:
+                    i === aktiv
+                      ? "var(--color-valgt)"
+                      : p.type === "pause"
+                        ? "repeating-linear-gradient(90deg, var(--color-linje-sterk) 0 2px, transparent 2px 5px)"
+                        : ferdig
+                          ? "var(--color-linje-sterk)"
+                          : "var(--color-linje-medium)",
+                  boxShadow:
+                    i === aktiv
+                      ? "inset 0 0 0 1.5px var(--color-aksent)"
+                      : undefined,
+                }}
+              />
+            );
+          })
+        )}
+        {visNa && (
+          <span
+            aria-hidden
+            className="absolute top-0 h-7 w-0.5 bg-aksent"
+            style={{ left: `${pst(inn)}%` }}
+          />
+        )}
+      </div>
+      <span>{klokke(tilMinutter(start) + okt.varighetMin)}</span>
+      <span className="ml-2">{hoyre}</span>
+    </div>
+  );
+}
