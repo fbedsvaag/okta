@@ -116,7 +116,6 @@ export function NyElev({
   const treff = finnTreff(fornavn, etternavn, eksisterende);
   const stengt =
     !fornavn || !etternavn || (treff?.slag === "finnes" && !likevel);
-  const ini = initialer(fornavn, etternavn);
 
   async function lagre(apne: boolean) {
     if (stengt || lagrer.current) return;
@@ -185,17 +184,6 @@ export function NyElev({
     >
       <div className="px-[22px] pt-5">
         <div className="flex items-center gap-3.5">
-          <span
-            aria-hidden
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[17px] font-semibold text-white transition-[background] duration-300"
-            style={{
-              background: ini
-                ? sirkelfarge(`${fornavn} ${etternavn}`)
-                : "var(--color-linje)",
-            }}
-          >
-            {ini || "+"}
-          </span>
           <input
             ref={felt}
             autoFocus
@@ -223,7 +211,7 @@ export function NyElev({
           />
         </div>
 
-        <div className="ml-[62px] mt-2.5 flex min-h-[22px] flex-wrap items-center gap-1.5">
+        <div className="mt-2.5 flex min-h-[22px] flex-wrap items-center gap-1.5">
           {fornavn && etternavn ? (
             <>
               <span className="nyelev-del">
@@ -248,7 +236,7 @@ export function NyElev({
 
         {treff && (
           <div
-            className={`ml-[62px] mt-2.5 flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-[calc(12.5px*var(--tekst-skala))] ${
+            className={`mt-2.5 flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-[calc(12.5px*var(--tekst-skala))] ${
               treff.slag === "finnes"
                 ? "bg-kladd text-varsel shadow-[inset_0_0_0_1px_var(--color-kladd-kant)]"
                 : "bg-flate text-blekk-dempet"
@@ -331,8 +319,8 @@ export function NyElev({
           <>
             <div className="nyelev-lbl">
               Fag{" "}
-              <span className="normal-case tracking-normal">
-                · eleven får plass i lista for faget
+              <span className="font-normal text-blekk-svak">
+                eleven får plass i lista for faget
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -398,7 +386,7 @@ export function NyElev({
         {laget.length > 0 && (
           <div className="flex flex-col gap-1.5 border-t border-linje-medium pb-0.5 pt-2.5">
             <div className="text-etikettfelt text-[11px] text-blekk-svak">
-              Lagt til nå · {laget.length}
+              Lagt til nå, {laget.length}
             </div>
             {laget.map((l) => (
               <div key={l.id} className="nyelev-laget">
@@ -437,7 +425,7 @@ export function NyElev({
         <button
           disabled={stengt}
           onClick={() => void lagre(true)}
-          className="flex h-[34px] items-center gap-2 rounded-vanlig bg-aksent px-3.5 text-liten font-medium text-ark shadow-[0_6px_16px_color-mix(in_srgb,var(--color-aksent)_30%,transparent)] hover:bg-aksent-mork disabled:opacity-45 disabled:shadow-none"
+          className="flex h-[34px] items-center gap-2 rounded-vanlig bg-aksent px-3.5 text-liten font-medium text-ark hover:bg-aksent-mork disabled:opacity-45"
         >
           Lagre og åpne<span className="nyelev-kb nyelev-kb-m">↵</span>
         </button>

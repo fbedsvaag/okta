@@ -1687,75 +1687,71 @@ html {
   font-weight: 600;
   color: var(--color-blekk);
 }
+/* Ny elev (kartleggingen, B): etiketter i vanlig skrift, valg som tekst
+   med valgt-tone, ikke fylte brikker. */
 .nyelev-lbl {
-  margin: 16px 0 7px;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-blekk-svak);
+  margin: 16px 0 6px;
+  font-size: calc(13px * var(--tekst-skala));
+  font-weight: 500;
+  color: var(--color-blekk-dempet);
 }
 .nyelev-ch {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 14px;
-  background: var(--color-flate);
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-vanlig);
   color: var(--color-blekk);
   font-size: calc(13px * var(--tekst-skala));
   transition:
     background 160ms,
-    color 160ms,
-    transform 260ms cubic-bezier(0.34, 1.6, 0.5, 1);
+    color 160ms;
 }
 .nyelev-ch:hover {
-  background: var(--color-valgt);
+  background: var(--color-flate);
 }
 .nyelev-ch[aria-pressed="true"] {
-  background: var(--color-aksent);
-  color: var(--color-ark);
+  background: var(--color-valgt);
+  color: var(--color-aksent);
   font-weight: 500;
-  transform: scale(1.04);
 }
 .nyelev-ch-ny {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-linje);
-  color: var(--color-blekk-dempet);
+  color: var(--color-aksent);
 }
 .nyelev-fc {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 28px;
-  padding: 0 11px 0 9px;
-  border-radius: 14px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-vanlig);
   font-size: calc(13px * var(--tekst-skala));
   font-weight: 500;
-  /* Fagfargen blandet med blekk: lesbar både lyst og mørkt. */
-  color: color-mix(in srgb, var(--f) 70%, var(--color-blekk));
-  background: color-mix(in srgb, var(--f) 10%, var(--color-ark));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f) 25%, var(--color-ark));
-  transition: all 180ms;
+  color: var(--color-blekk-dempet);
+  transition: background 160ms;
 }
+.nyelev-fc:hover {
+  background: var(--color-flate);
+}
+/* Boksen i fagfargen er avkrysningen. */
 .nyelev-fc i {
   display: grid;
   place-items: center;
   width: 14px;
   height: 14px;
   border-radius: 4px;
+  color: #fff;
   box-shadow: inset 0 0 0 1.5px var(--f);
 }
 .nyelev-fc i svg {
   opacity: 0;
 }
 .nyelev-fc[aria-pressed="true"] {
-  background: var(--f);
-  color: #fff;
+  color: var(--color-blekk);
 }
 .nyelev-fc[aria-pressed="true"] i {
-  background: #fff;
+  background: var(--f);
   box-shadow: none;
-  color: var(--f);
 }
 .nyelev-fc[aria-pressed="true"] i svg {
   opacity: 1;
