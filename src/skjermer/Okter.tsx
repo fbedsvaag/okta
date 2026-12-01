@@ -387,9 +387,15 @@ export function Okter({
           >
             {filterFag ? "Rediger fag" : "Fagene i år"}
           </button>
+          {/* Én hovedknapp (Klikkregler): mens Ny økt eller Ny serie er
+              åpen, er det «Opprett» der som er fylt. */}
           <button
             onClick={() => setLagerNy(true)}
-            className="flex h-8 items-center rounded-full bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
+            className={`flex h-8 items-center rounded-full px-3.5 text-brod font-medium ${
+              lagerNy || lagerSerie
+                ? "border border-linje-sterk bg-ark text-blekk hover:bg-flate"
+                : "bg-aksent text-ark hover:bg-aksent-mork"
+            }`}
           >
             Ny økt
           </button>
@@ -1239,10 +1245,8 @@ function Liste({
                   data-dra-innhold={o.id}
                   style={{
                     ...kolonner,
-                    // Gyllen strek til venstre på økter med vurdering (§6).
-                    boxShadow: fast
-                      ? "inset 3px 0 0 var(--color-vurdering)"
-                      : undefined,
+                    // Ingen farget venstrekant (38.10): ikonet og ordet i
+                    // Vurdering-kolonnen sier at økta har en vurdering.
                   }}
                   className={`group relative grid h-[30px] cursor-default select-none items-center gap-x-3 px-2 text-[calc(13px*var(--tekst-skala))] tabular-nums ${
                     blink.has(o.id) ? "bytteblink" : ""
@@ -1570,10 +1574,7 @@ function Titt({
     <div
       className="mb-2 overflow-hidden rounded-b-lg bg-flate text-[calc(12.5px*var(--tekst-skala))] leading-normal"
       style={{
-        boxShadow:
-          vurderinger.length > 0
-            ? "inset 3px 0 0 var(--color-vurdering), 0 1px 0 var(--color-linje-medium)"
-            : "0 1px 0 var(--color-linje-medium)",
+        boxShadow: "0 1px 0 var(--color-linje-medium)",
       }}
     >
       <div className="grid grid-cols-2 gap-x-8 pb-3 pl-[74px] pr-3.5 pt-2">
