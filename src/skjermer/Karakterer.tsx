@@ -1,3 +1,4 @@
+import { Skarprikk } from "../ui/Skarprikk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Skolear } from "../data/skolear";
@@ -24,12 +25,6 @@ import { IVerktoylinja } from "../ui/Verktoylinje";
 import { Tomside } from "../ui/Tomside";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 import { kopierKarakterliste, renTekst } from "./muntlig/eksport";
-
-const INNSATS: Record<string, string> = {
-  gronn: "var(--color-lys-gronn)",
-  gul: "var(--color-lys-gul)",
-  rod: "var(--color-lys-rod)",
-};
 
 /**
  * Karakterer i faget (ARBEIDSLISTE 29.4, lerretet Karakterer): elevene ×
@@ -319,16 +314,24 @@ export function Karakterer({
                       );
                     })}
                     <td className="whitespace-nowrap py-1.5 text-center">
-                      {(data.innsats.get(e.elevId) ?? []).map((f, j) => (
-                        <span
-                          key={j}
-                          className="mx-px inline-block h-[7px] w-[7px] rounded-full"
-                          style={{
-                            background:
-                              (f && INNSATS[f]) || "var(--color-lys-borte)",
-                          }}
-                        />
-                      ))}
+                      {/* Skåremerkene med form (§9), som ellers i appen. */}
+                      <span className="inline-flex gap-[3px] align-middle">
+                        {(data.innsats.get(e.elevId) ?? []).map((f, j) => (
+                          <Skarprikk
+                            key={j}
+                            slag={
+                              f === "gronn"
+                                ? "g"
+                                : f === "gul"
+                                  ? "y"
+                                  : f === "rod"
+                                    ? "r"
+                                    : "o"
+                            }
+                            storrelse={8}
+                          />
+                        ))}
+                      </span>
                     </td>
                     <td className="py-1.5 text-center tabular-nums">
                       {somDesimal(b)}
@@ -506,15 +509,13 @@ function Resultatcelle({
   innlevering: boolean;
   passert: boolean;
 }) {
-  const brikke =
-    "inline-flex h-[24px] items-center rounded-[7px] px-2 text-[12px] shadow-[inset_0_0_0_1px_var(--color-linje)]";
+  // Ord, ikke brikker (kartleggingen, B): status er et farget ord.
+  const brikke = "text-[13px]";
   if (innlevering && !kode)
     return leveranse === "levert" ? (
-      <span className={`${brikke} bg-flate font-medium shadow-none`}>
-        Levert
-      </span>
+      <span className={`${brikke} font-medium`}>levert</span>
     ) : leveranse === "ikke" || passert ? (
-      <span className={`${brikke} text-blekk-dempet`}>Ikke levert</span>
+      <span className={`${brikke} text-blekk-dempet`}>ikke levert</span>
     ) : (
       <span className="text-blekk-svakest">–</span>
     );
