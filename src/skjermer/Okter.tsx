@@ -15,7 +15,6 @@ import {
   byttOkter,
   gjenopprettOkter,
   slettOkter,
-  teamstekst,
   type Okt,
   type OktVurdering,
 } from "../data/okter";
@@ -74,6 +73,7 @@ import { Avkrysning, nyttValg } from "../ui/Flervalg";
 import { Oktvalg, settPeriodeMedAngre } from "./Oktvalg";
 import { DRATID, useDra } from "../ui/dra";
 import { leggTilAngring } from "../ui/angre";
+import { kopierTilTeams } from "../data/teamsmal";
 import { visToast } from "../ui/Toast";
 import { Fagbrytere, useSkjulteFag } from "./Fagbrytere";
 
@@ -698,11 +698,11 @@ export function Okter({
                     )}
                     <Menyvalg
                       onKlikk={async () => {
-                        await navigator.clipboard.writeText(teamstekst(okt));
-                        visToast("«Til elevene» er kopiert");
+                        await kopierTilTeams(okt);
+                        visToast("Kopiert til Teams");
                       }}
                     >
-                      Kopier «Til elevene»
+                      Kopier til Teams
                     </Menyvalg>
                     <Menyskille />
                     {/* Ingen «Er du sikker?»: Angre i toasten (33.1). */}

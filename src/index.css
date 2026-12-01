@@ -2887,3 +2887,17 @@ textarea.felt {
   margin: 0 2px;
   vertical-align: baseline;
 }
+
+/* Forhåndsvisningen av Teams-kopien (41.8). */
+.teams-forhand h3 {
+  font-size: calc(17px * var(--tekst-skala));
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+.teams-forhand p {
+  margin: 0 0 2px;
+}
+.teams-forhand ul {
+  margin: 0 0 4px 18px;
+  list-style: disc;
+}

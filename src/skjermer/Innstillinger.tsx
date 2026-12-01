@@ -1,3 +1,4 @@
+import { SideTeams } from "./innstillinger/Teams";
 import { lagreTema, TEMA, type Tema } from "../ui/tema";
 import { BEVEGELSE, lagreBevegelse, type Bevegelse } from "../ui/bevegelse";
 import {
@@ -189,7 +190,7 @@ export function Innstillinger({
       sider: ["generelt", "skolear", "fag", "skalaer", "utseende"],
     },
     { gruppe: "Trygghet", sider: ["kopi", "personvern"] },
-    { gruppe: "Utenfor Økta", sider: ["kalender", "del"] },
+    { gruppe: "Utenfor Økta", sider: ["kalender", "teams", "del"] },
     { gruppe: "", sider: ["om"] },
   ];
 
@@ -345,6 +346,7 @@ export function Innstillinger({
             {side === "kalender" && (
               <SideKalender skolear={skolear} fag={fag} />
             )}
+            {side === "teams" && <SideTeams />}
             {side === "del" && (
               <Side
                 tittel="Del med kollegaer"

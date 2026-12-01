@@ -4,7 +4,6 @@ import {
   endreOkt,
   hentForrigeOkt,
   hentOktElever,
-  teamstekst,
   type Okt,
   type OktElev,
 } from "../data/okter";
@@ -27,6 +26,7 @@ import {
   type Oppfolging,
 } from "../data/oktplan";
 import { kortDag } from "../data/fagside";
+import { kopierTilTeams } from "../data/teamsmal";
 import { lyttVurderinger } from "../data/endringer";
 import { useArk } from "../ui/Arkstabel";
 import { Markdown } from "../ui/Notattekst";
@@ -263,7 +263,7 @@ function Kopier({ okt }: { okt: Okt }) {
   return (
     <button
       onClick={async () => {
-        await navigator.clipboard.writeText(teamstekst(okt));
+        await kopierTilTeams(okt);
         setKopiert(true);
         setTimeout(() => setKopiert(false), 1500);
       }}

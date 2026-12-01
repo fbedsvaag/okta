@@ -17,6 +17,7 @@ export type Sideid =
   | "kopi"
   | "personvern"
   | "kalender"
+  | "teams"
   | "del"
   | "om";
 
@@ -30,6 +31,7 @@ export const SIDENAVN: Record<Sideid, string> = {
   kopi: "Sikkerhetskopi",
   personvern: "Personvern",
   kalender: "Kalender",
+  teams: "Kopiering til Teams",
   del: "Del med kollegaer",
   om: "Om Økta",
 };
@@ -52,6 +54,12 @@ export type Oppslag = {
 };
 
 export const INDEKS: Oppslag[] = [
+  {
+    side: "teams",
+    k: "teamsmal",
+    tittel: "Mal for «Kopier til Teams»",
+    ord: ["teams", "kopier", "agenda", "lekse", "mal"],
+  },
   { side: "deg", k: "navn", tittel: "Ditt navn", ord: ["faglærer", "lærer"] },
   {
     side: "deg",

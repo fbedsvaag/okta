@@ -217,6 +217,13 @@ export function Menyikon({ navn }: { navn: string }) {
           <circle cx="8" cy="10" r="1.2" fill="currentColor" />
         </svg>
       );
+    case "teams":
+      return (
+        <svg {...p}>
+          <rect x="5" y="2.5" width="8.5" height="10" rx="1.6" />
+          <path d="M3 5v7.5a1.5 1.5 0 001.5 1.5H10" />
+        </svg>
+      );
     case "del":
       return (
         <svg {...p}>
