@@ -119,7 +119,7 @@ describe("uker", () => {
   });
 
   it("skriver ukenummer og spennet mandag–fredag", () => {
-    expect(ukeTekst("2026-09-28")).toBe("Uke 40 · 28. sep – 2. okt");
+    expect(ukeTekst("2026-09-28")).toBe("Uke 40, 28. sep – 2. okt");
   });
 
   it("går over månedsskiftet", () => {

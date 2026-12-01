@@ -145,11 +145,6 @@ export function IDag({
         <h1 className="text-[calc(32px*var(--tekst-skala))] font-light leading-tight tracking-overskrift first-letter:uppercase">
           {langDato(idag)}
         </h1>
-        <span className="text-liten text-blekk-dempet">
-          {full
-            ? "Full: alt på én side"
-            : "Enkel: neste økt, hvem du skal følge opp og gjøremålene"}
-        </span>
       </div>
 
       {/* Rullefeltet er skjult — man ruller med styreflata. */}
@@ -534,7 +529,7 @@ function Innsatsdel({ rader, fag }: { rader: Oktrad[]; fag: FagIAr[] }) {
         </div>
       ))}
       <p className="pt-0.5 text-[10.5px] text-blekk-svak">
-        andel av dem som var til stede · grått = ikke sett
+        andel av dem som var til stede, grått er ikke sett
       </p>
     </div>
   );
@@ -761,7 +756,7 @@ function Dagensokt({
           <span />
           <p className="col-span-2 truncate text-liten text-blekk-dempet">
             <span className="font-medium text-blekk">{under[0]}</span>
-            {under.length > 1 && ` · ${under.slice(1).join(" · ")}`}
+            {under.length > 1 && `, ${under.slice(1).join(", ")}`}
           </p>
         </div>
 

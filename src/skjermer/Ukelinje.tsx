@@ -615,14 +615,14 @@ export function fordelPaBaner(okter: Okt[], fra: number): Okt[][] {
   return baner;
 }
 
-/** «Uke 40 · 28. sep – 2. okt» */
+/** «Uke 40, 28. sep – 2. okt» */
 export function ukeTekst(mandag: string): string {
   const fredag = leggTil(mandag, 4);
   const kort = (d: string) =>
     new Date(`${d}T12:00:00`)
       .toLocaleDateString("nb-NO", { day: "numeric", month: "short" })
       .replace(/\.$/, "");
-  return `Uke ${ukenummer(mandag)} · ${kort(mandag)} – ${kort(fredag)}`;
+  return `Uke ${ukenummer(mandag)}, ${kort(mandag)} – ${kort(fredag)}`;
 }
 
 function timer(klokkeslett: string): number {
