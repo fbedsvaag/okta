@@ -64,14 +64,11 @@ import {
 import { hentElevnotater, settLukket, type Elevnotat } from "../data/elevnotat";
 import {
   fravaer,
-  fravaersmerke,
-  GRENSE,
   hentFravaersgrunnlag,
   hentOktrader,
-  prosent,
-  timer,
   type Fagfravaer,
 } from "../data/oktrader";
+import { fravaerstekst } from "../data/elevpanel";
 import { lytt } from "../data/endringer";
 import { skalafarge } from "../ui/farger";
 import {
@@ -1052,15 +1049,8 @@ function Klassekartboks({
         <div key={k.kartId} className="mb-3 last:mb-0">
           <p className="text-liten leading-[1.6] text-blekk">
             {k.kildeNavn}
-            {k.romNavn && ` · ${k.romNavn}`}
-            {k.plass === null ? (
-              <>
-                <br />
-                <span className="text-blekk-dempet">
-                  Kartet er ikke brukt ennå
-                </span>
-              </>
-            ) : (
+            {k.romNavn && `, ${k.romNavn}`}
+            {k.plass === null ? null : (
               <>
                 {k.sitterVed.length > 0 && (
                   <>
@@ -1098,10 +1088,10 @@ function Klassekartboks({
               </>
             )}
           </p>
-          <p className="mt-2 text-etikett text-blekk-dempet">
-            Kan ikke sitte med:
-          </p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="text-liten text-blekk-dempet">
+              Kan ikke sitte med
+            </span>
             {k.regler.map((r) => (
               <span
                 key={r.id}
@@ -1138,7 +1128,7 @@ function Klassekartboks({
             ) : (
               <button
                 onClick={() => setLegger(k.kartId)}
-                className="inline-flex h-[26px] items-center rounded-vanlig px-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)] hover:text-blekk"
+                className="text-liten text-aksent hover:underline"
               >
                 + Legg til
               </button>
@@ -1299,7 +1289,8 @@ function Vurderingsrad({
       <Vurderingsikon type={type} noytral />
       <button onClick={onApne} className="min-w-0 text-left">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium hover:underline">
+          {/* Vanlig tekststørrelse; navnet er det største (kartleggingen, B). */}
+          <span className="truncate text-brod font-medium hover:underline">
             {v.tittel}
           </span>
           {!!v.utkast && <Utkastmerke />}
@@ -1454,67 +1445,33 @@ function Fravaersboks({
 
   return (
     <div>
-      <h2 className="mb-1 text-[calc(13px*var(--tekst-skala))] font-semibold">
+      {/* Én verdi per fag, rød fra 10 %, som i elevpanelet (40.9). */}
+      <h2
+        className="mb-1 text-[calc(13px*var(--tekst-skala))] font-semibold"
+        title="Udokumentert fravær over 10 % av timene i faget kan gi IV. InSchool er fasit; her regnes «ikke i økta»."
+      >
         Fravær i år
       </h2>
-      <p className="mb-1 text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-        mot 10 %-grensen per fag
-      </p>
       {liste !== null && rader.length === 0 && (
         <p className="text-liten text-blekk-svak">Ingen økter er holdt ennå.</p>
       )}
       {rader.map(({ f, fag: x }) => {
-        const avGrensen = f.andel === null ? 0 : f.andel / GRENSE;
-        const merke = fravaersmerke(f.andel);
-        const farge =
-          avGrensen > 1
-            ? "var(--color-lys-rod)"
-            : avGrensen >= 0.5
-              ? "var(--color-lys-gul)"
-              : "var(--color-blekk-svak)";
+        const fr = fravaerstekst(f.borte, f.okter, f.andel);
         return (
-          <div key={f.skolearFagId} className="py-1.5">
-            <div className="flex items-center gap-[7px] text-[calc(13px*var(--tekst-skala))]">
-              <Fagfirkant farge={x!.farge} />
-              <b className="font-semibold">{x!.kode}</b>
-              <span className="flex-1" />
-              <b
-                className={`font-semibold tabular-nums ${avGrensen > 1 ? "text-feil" : ""}`}
-              >
-                {f.andel === null ? "–" : prosent(f.andel)}
-              </b>
-            </div>
-            <div className="relative mb-1 mt-1.5 h-1.5 rounded-[3px] bg-flate">
-              <span
-                className="absolute inset-y-0 left-0 rounded-[3px]"
-                style={{
-                  width: `${Math.min(100, avGrensen * 100)}%`,
-                  background: farge,
-                }}
-              />
-            </div>
-            <div className="flex text-[calc(12px*var(--tekst-skala))] text-blekk-dempet">
-              <span className="tabular-nums">
-                {f.borte} av {f.okter} økter · {timer(f.borteMin)}
-              </span>
-              <span className="flex-1" />
-              {merke && (
-                <span
-                  className={merke.niva === "rod" ? "text-feil" : "text-varsel"}
-                >
-                  {merke.tekst}
-                </span>
-              )}
-            </div>
+          <div
+            key={f.skolearFagId}
+            className="flex items-baseline gap-[7px] py-1 text-[calc(13px*var(--tekst-skala))]"
+          >
+            <Fagfirkant farge={x!.farge} />
+            <b className="font-semibold">{x!.kode}</b>
+            <span
+              className={`ml-auto tabular-nums ${fr.grensen ? "font-medium text-feil" : "text-blekk-dempet"}`}
+            >
+              {fr.tekst}
+            </span>
           </div>
         );
       })}
-      {rader.length > 0 && (
-        <p className="mt-1.5 text-[calc(11.5px*var(--tekst-skala))] leading-[1.45] text-blekk-svak">
-          Udokumentert fravær over 10 % av timene i faget kan gi IV. InSchool er
-          fasit; her regnes «ikke i økta».
-        </p>
-      )}
     </div>
   );
 }
