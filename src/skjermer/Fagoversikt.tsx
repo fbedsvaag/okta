@@ -44,9 +44,8 @@ import {
 import { lytt, lyttOktvisning } from "../data/endringer";
 import { useArk } from "../ui/Arkstabel";
 import { Elevfoto } from "../ui/Elevfoto";
-import { Vurderingsikon } from "../ui/Vurderingsikon";
 import { Markdown } from "../ui/Notattekst";
-import { fagfarge } from "../ui/farger";
+import { Bryter, Fagfirkant } from "../ui/felles";
 import { IVerktoylinja } from "../ui/Verktoylinje";
 
 /**
@@ -87,6 +86,9 @@ export function Fagoversikt({
     new Map(),
   );
   const [grep, setGrep] = useState<GrepFag | null>(null);
+  // Klassen økt for økt: siste 15 eller hele året (41.3), og alle elevene.
+  const [heleAret, setHeleAret] = useState(false);
+  const [visAlle, setVisAlle] = useState(false);
 
   useEffect(() => {
     let avbrutt = false;
@@ -172,7 +174,7 @@ export function Fagoversikt({
     return kart;
   }, [rader]);
 
-  const siste16 = avholdte.slice(-16);
+  const siste16 = heleAret ? avholdte : avholdte.slice(-15);
   const siste6 = avholdte.slice(-6);
 
   const heatmap = useMemo(
@@ -276,12 +278,6 @@ export function Fagoversikt({
   const udir = grep?.laereplan
     ? `udir.no/lk20/${grep.laereplan.toLowerCase()}`
     : null;
-  const meta = [
-    klasser.length ? oppramsing(klasser) : null,
-    `${elever.length} ${elever.length === 1 ? "elev" : "elever"}`,
-    fag.rom,
-    tider || null,
-  ].filter(Boolean);
 
   const t = fag.arstimetall
     ? tempotekst(
@@ -295,77 +291,78 @@ export function Fagoversikt({
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <button
             onClick={onRedigerFag}
-            className="flex h-8 items-center rounded-full px-3 text-liten text-blekk-dempet hover:text-blekk"
+            className="flex h-8 items-center rounded-vanlig px-3 text-brod text-blekk-dempet hover:text-blekk"
           >
-            Rediger fag
+            Innstillinger for faget
           </button>
         </span>
       </IVerktoylinja>
+      {/*
+        Uten kort (41.3, lerretet UnslopFagoversikt): timer, neste økter og
+        kommende vurderinger på én rad med en strek under; så klassen økt for
+        økt til venstre og elevene, fraværet og målene til høyre.
+      */}
       <div className="mx-auto max-w-6xl px-2 pb-8 pt-1">
-        <h1 className="text-[calc(32px*var(--tekst-skala))] font-light leading-tight tracking-overskrift">
+        <h1 className="flex items-center gap-3 text-[calc(24px*var(--tekst-skala))] font-medium leading-tight tracking-overskrift">
+          <Fagfirkant farge={fag.farge} storrelse={12} />
           {fag.navn}
         </h1>
-        <p className="mt-1 text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-          {meta.join(" · ")}
+        <p className="mt-1.5 flex flex-wrap gap-x-10 gap-y-1 text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+          <span>
+            {[
+              klasser.length ? oppramsing(klasser) : null,
+              `${elever.length} ${elever.length === 1 ? "elev" : "elever"}`,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+          {(tider || fag.rom) && (
+            <span>
+              {tider ? tider.charAt(0).toUpperCase() + tider.slice(1) : ""}
+              {fag.rom ? `${tider ? " i rom" : "Rom"} ${fag.rom}` : ""}
+            </span>
+          )}
           {udir && (
-            <>
-              {" · "}
-              <button
-                onClick={() =>
-                  void import("@tauri-apps/plugin-opener").then((o) =>
-                    o.openUrl(`https://www.${udir}`),
-                  )
-                }
-                title="Læreplanen hos Udir (åpnes i nettleseren)"
-                className="text-aksent hover:underline"
-              >
-                {udir}
-              </button>
-            </>
+            <button
+              onClick={() =>
+                void import("@tauri-apps/plugin-opener").then((o) =>
+                  o.openUrl(`https://www.${udir}`),
+                )
+              }
+              title={`${udir} (åpnes i nettleseren)`}
+              className="text-blekk-dempet hover:text-blekk hover:underline"
+            >
+              Læreplanen hos Udir
+            </button>
           )}
         </p>
 
-        <div className="mt-[18px] grid grid-cols-[1fr_1.2fr_1.2fr] gap-3.5">
-          <Kort tittel="Timer">
-            <div className="flex items-baseline gap-2">
-              <span className="text-[calc(30px*var(--tekst-skala))] font-light leading-none tracking-[-0.02em] tabular-nums">
+        <div className="mt-6 grid grid-cols-[1fr_1.3fr_1.3fr] gap-10 border-b border-linje-medium pb-6">
+          <Bolk tittel="Timer">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-[calc(32px*var(--tekst-skala))] font-light leading-none tracking-[-0.02em] tabular-nums">
                 {Math.round(holdtMin / 60)}
               </span>
-              <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-                {fag.arstimetall
-                  ? `av ${fag.arstimetall} timer`
-                  : "timer holdt"}
+              <span className="text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+                {fag.arstimetall ? `av ${fag.arstimetall}` : "timer holdt"}
               </span>
-            </div>
-            {stolper.length > 0 && (
-              <div className="mt-2.5 flex gap-[2px]">
-                {stolper.map((s) => {
-                  // Nøytrale; perioden står i verktøytipset (20.2).
-                  const f = "var(--color-blekk-svak)";
-                  return (
-                    <span
-                      key={s.id}
-                      title={`${s.navn}: ${timer(s.planlagt * s.holdt)} av ${timer(s.planlagt)}`}
-                      className="h-2 rounded-[2px]"
-                      style={{
-                        flex: s.planlagt,
-                        background: `linear-gradient(90deg, ${f} ${s.holdt * 100}%, color-mix(in srgb, ${f} 20%, transparent) ${s.holdt * 100}%)`,
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            )}
+            </p>
             <p
-              className={`mt-2 text-[calc(12px*var(--tekst-skala))] ${t?.bak ? "text-varsel" : "text-god"}`}
+              title={stolper
+                .map(
+                  (x) =>
+                    `${x.navn}: ${timer(x.planlagt * x.holdt)} av ${timer(x.planlagt)}`,
+                )
+                .join("\n")}
+              className={`mt-2 text-[calc(14px*var(--tekst-skala))] ${t?.bak ? "text-varsel" : "text-god"}`}
             >
               {t
                 ? t.tekst
-                : "Legg inn årstimetall under Rediger fag for å se tempoet."}
+                : "Legg inn årstimetall under Innstillinger for faget for å se tempoet."}
             </p>
-          </Kort>
+          </Bolk>
 
-          <Kort tittel="Neste økter">
+          <Bolk tittel="Neste økter">
             {neste.length === 0 ? (
               <Tom>Ingen planlagte økter igjen.</Tom>
             ) : (
@@ -373,7 +370,7 @@ export function Fagoversikt({
                 <button
                   key={o.id}
                   onClick={() => ark.apneOkt(o.id)}
-                  className="grid w-full grid-cols-[74px_minmax(0,1fr)] gap-2 border-b border-linje-svak py-[5px] text-left text-[calc(13px*var(--tekst-skala))] hover:bg-flate-svak"
+                  className="grid w-full grid-cols-[80px_minmax(0,1fr)] gap-2 rounded-vanlig py-[5px] text-left text-[calc(14px*var(--tekst-skala))] hover:bg-flate-svak"
                 >
                   <span className="tabular-nums text-blekk-dempet">
                     {kortDag(o.dato)}
@@ -386,40 +383,50 @@ export function Fagoversikt({
                 </button>
               ))
             )}
-          </Kort>
+          </Bolk>
 
-          <Kort tittel="Kommende vurderinger">
+          <Bolk tittel="Kommende vurderinger">
             {kommende.length === 0 ? (
               <Tom>Ingen vurderinger med frist framover.</Tom>
             ) : (
-              <div className="flex flex-col gap-2">
-                {kommende.map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => ark.apneVurdering(v.id)}
-                    className="flex items-center gap-[9px] text-left text-[calc(13px*var(--tekst-skala))]"
-                  >
-                    <Vurderingsikon type={v.type} utkast={v.utkast === 1} />
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate font-semibold">{v.tittel}</b>
-                      <span className="block text-[calc(12px*var(--tekst-skala))] text-varsel">
-                        {[
-                          v.frist ? langDato(v.frist) : "uten frist",
-                          `${v.fort} av ${v.elever} ført`,
-                        ].join(" · ")}
-                      </span>
+              kommende.map((v) => (
+                <button
+                  key={v.id}
+                  onClick={() => ark.apneVurdering(v.id)}
+                  className="grid w-full grid-cols-[52px_minmax(0,1fr)] gap-2 rounded-vanlig py-[5px] text-left text-[calc(14px*var(--tekst-skala))] hover:bg-flate-svak"
+                >
+                  <span className="tabular-nums text-blekk-dempet">
+                    {v.frist ? kortDag(v.frist).replace(/^\S+ /, "") : "–"}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{v.tittel}</span>
+                    <span className="block text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
+                      {[v.type ? v.type : null, `${v.fort} av ${v.elever} ført`]
+                        .filter(Boolean)
+                        .join(", ")}
                     </span>
-                  </button>
-                ))}
-              </div>
+                  </span>
+                </button>
+              ))
             )}
-          </Kort>
+          </Bolk>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-3.5">
-          <Kort
-            tittel="Klassen, økt for økt"
-            under={`siste ${siste16.length || 16} økter · sortert etter snitt`}
+        <div className="mt-6 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start gap-12">
+          <Bolk
+            tittel="Klassen økt for økt"
+            under="sortert etter snitt"
+            hoyre={
+              <Bryter
+                storrelse="liten"
+                verdi={heleAret ? "aret" : "siste"}
+                settVerdi={(x: string) => setHeleAret(x === "aret")}
+                valg={[
+                  { id: "siste", navn: "Siste 15" },
+                  { id: "aret", navn: `Hele året, ${avholdte.length}` },
+                ]}
+              />
+            }
           >
             {heatmap.length === 0 || siste16.length === 0 ? (
               <Tom>
@@ -429,195 +436,181 @@ export function Fagoversikt({
               </Tom>
             ) : (
               <>
-                {heatmap.map(({ elev, ruter }) => (
+                {(visAlle ? heatmap : heatmap.slice(0, 20)).map(
+                  ({ elev, ruter }) => (
+                    <button
+                      key={elev.id}
+                      onClick={() =>
+                        ark.apneElev(elev.id, {
+                          liste: heatmap.map((h) => h.elev.id),
+                          startFag: fag.id,
+                        })
+                      }
+                      className="grid h-[30px] w-full grid-cols-[24px_170px_minmax(0,1fr)] items-center gap-x-2.5 rounded-vanlig text-left hover:bg-flate-svak"
+                    >
+                      <Elevfoto elevId={elev.id} storrelse={24} />
+                      <span className="truncate text-[calc(14px*var(--tekst-skala))]">
+                        {elev.fornavn} {elev.etternavn}
+                      </span>
+                      <span className="flex gap-[3px] overflow-hidden">
+                        {ruter.map((r, i) => (
+                          <span
+                            key={i}
+                            title={`${kortDag(siste16[i].dato)}${siste16[i].tema ? `, ${siste16[i].tema}` : ""}${r ? `: ${RUTENAVN[r]}` : ""}`}
+                          >
+                            {/* Ingen rad: eleven var ikke i faget da. */}
+                            <Skarprikk
+                              slag={r ?? "k"}
+                              storrelse={siste16.length > 20 ? 9 : 12}
+                            />
+                          </span>
+                        ))}
+                      </span>
+                    </button>
+                  ),
+                )}
+                {heatmap.length > 20 && (
                   <button
-                    key={elev.id}
-                    onClick={() =>
-                      ark.apneElev(elev.id, {
-                        liste: heatmap.map((h) => h.elev.id),
-                        startFag: fag.id,
-                      })
-                    }
-                    className="grid h-6 w-full grid-cols-[22px_150px_minmax(0,1fr)] items-center gap-x-2.5 text-left hover:bg-flate-svak"
+                    onClick={() => setVisAlle(!visAlle)}
+                    className="mt-1 text-[calc(14px*var(--tekst-skala))] text-aksent hover:underline"
                   >
-                    <Elevfoto elevId={elev.id} storrelse={22} />
-                    <span className="truncate text-[calc(13px*var(--tekst-skala))]">
-                      <span className="font-medium">{elev.fornavn}</span>{" "}
-                      {elev.etternavn}
-                    </span>
-                    <span className="flex gap-[2px]">
-                      {ruter.map((r, i) => (
-                        <span
-                          key={i}
-                          title={`${kortDag(siste16[i].dato)}${siste16[i].tema ? ` · ${siste16[i].tema}` : ""}${r ? ` · ${RUTENAVN[r]}` : ""}`}
-                        >
-                          {/* Ingen rad: eleven var ikke i faget da. */}
-                          <Skarprikk
-                            slag={r ?? "k"}
-                            form="firkant"
-                            storrelse={14}
-                          />
-                        </span>
-                      ))}
-                    </span>
+                    {visAlle ? "Vis færre" : `Vis alle ${heatmap.length}`}
                   </button>
-                ))}
-                <p className="mt-3 text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-                  Klikk en elev for elevkortet · hold over en rute for dato og
-                  tema
-                </p>
+                )}
               </>
             )}
-          </Kort>
+          </Bolk>
 
-          <div className="flex flex-col gap-3.5">
-            <Kort tittel="Elevene nå" under="siste 6 økter">
-              <div className="grid grid-cols-2 gap-4">
-                <Gruppe tittel="Går godt" farge="text-god" liste={naa.godt} />
-                <Gruppe
-                  tittel="Trenger oppfølging"
-                  farge="text-feil"
-                  liste={naa.oppfolging}
-                />
-              </div>
-              <div className="mt-3 border-t border-linje-svak pt-3">
-                <div className="mb-2 flex items-baseline gap-2">
-                  <b className="text-[calc(12px*var(--tekst-skala))] font-semibold">
-                    Fravær mot 10 %-grensen
-                  </b>
-                  {grunnlagMin && (
-                    <span className="text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-                      {timer(grunnlagMin * GRENSE)} av{" "}
-                      {timer(grunnlagMin).replace(" t", "")}
-                    </span>
-                  )}
-                </div>
-                {fraver.length === 0 ? (
-                  <Tom>Ingen fravær registrert i faget.</Tom>
-                ) : (
-                  fraver.map(({ elev, f }) => (
-                    <Fravaerslinje
-                      key={elev.id}
-                      elev={elev}
-                      f={f}
-                      onApne={() => ark.apneElev(elev.id, { startFag: fag.id })}
-                    />
-                  ))
-                )}
-                <p className="mt-1.5 text-[calc(11.5px*var(--tekst-skala))] leading-[1.45] text-blekk-svak">
-                  Udokumentert fravær over 10 % av timene i faget kan gi IV.
-                  InSchool er fasit; her regnes «ikke i økta».
-                </p>
-              </div>
-            </Kort>
+          <div className="flex flex-col gap-7">
+            <Gruppe
+              tittel="Trenger oppfølging"
+              under="siste 6 økter"
+              liste={naa.oppfolging}
+            />
+            <Gruppe tittel="Går godt" liste={naa.godt} />
 
-            <Kort tittel="Kompetansemål" under="økter som dekker målet">
+            <Bolk
+              tittel="Faktisk fravær"
+              under={
+                grunnlagMin
+                  ? `grensen på 10 % er ${timer(grunnlagMin * GRENSE)}`
+                  : undefined
+              }
+            >
+              {fraver.length === 0 ? (
+                <Tom>Ingen fravær registrert i faget.</Tom>
+              ) : (
+                fraver.map(({ elev, f }) => (
+                  <Fravaerslinje
+                    key={elev.id}
+                    elev={elev}
+                    f={f}
+                    onApne={() => ark.apneElev(elev.id, { startFag: fag.id })}
+                  />
+                ))
+              )}
+            </Bolk>
+
+            <Bolk
+              tittel="Kompetansemål"
+              under={
+                mal.some((m) => m.dekning)
+                  ? `${mal.filter((m) => m.dekning?.status === "dekket").length} av ${mal.length} dekket`
+                  : undefined
+              }
+            >
               {mal.length === 0 ? (
                 <Tom>
                   Faget har ingen kompetansemål. Legg inn Udir-kode eller mål
-                  under Rediger fag.
+                  under Innstillinger for faget.
                 </Tom>
               ) : (
-                mal.map((m, i) => (
-                  <div
-                    key={i}
-                    className="grid grid-cols-[18px_minmax(0,1fr)_120px_70px] items-center gap-x-2.5 border-b border-linje-svak py-1.5 text-[calc(12.5px*var(--tekst-skala))]"
-                  >
-                    <span className="tabular-nums text-blekk-svak">
-                      {i + 1}
-                    </span>
-                    <span className="truncate" title={m.tekst}>
-                      {m.tekst}
-                    </span>
-                    <Malstolpe okter={m.dekning?.okter ?? null} />
-                    <span
-                      className={`text-right text-[calc(12px*var(--tekst-skala))] ${
-                        m.dekning?.status === "dekket"
-                          ? "text-god"
-                          : m.dekning?.status === "pabegynt"
-                            ? "text-varsel"
-                            : "text-blekk-svak"
-                      }`}
+                mal.map((m, i) => {
+                  const n = m.dekning?.okter.length ?? 0;
+                  return (
+                    <div
+                      key={i}
+                      className="grid grid-cols-[22px_minmax(0,1fr)_72px] items-center gap-x-2.5 border-b border-linje-svak py-2 text-[calc(14px*var(--tekst-skala))] last:border-0"
                     >
-                      {m.dekning
-                        ? m.dekning.status === "dekket"
-                          ? "Dekket"
-                          : m.dekning.status === "pabegynt"
-                            ? "Påbegynt"
-                            : "Ikke ennå"
-                        : ""}
-                    </span>
-                  </div>
-                ))
+                      <span className="tabular-nums text-blekk-svak">
+                        {i + 1}
+                      </span>
+                      <span className="truncate" title={m.tekst}>
+                        {m.tekst}
+                      </span>
+                      <span className="text-[calc(13px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
+                        {m.dekning
+                          ? n === 0
+                            ? "ikke ennå"
+                            : `${n} ${n === 1 ? "økt" : "økter"}`
+                          : ""}
+                      </span>
+                    </div>
+                  );
+                })
               )}
-            </Kort>
+            </Bolk>
           </div>
         </div>
 
-        <div className="mt-3.5">
-          <Kort
+        <div className="mt-10 border-t border-linje-medium pt-6">
+          <Bolk
             tittel="Logg"
-            under="øktloggene, nyeste først · fordeling av skåringene til høyre"
+            under="øktloggene, nyeste først, med fordelingen av skåringene"
           >
             {logg.length === 0 ? (
-              <Tom>Ingen øktlogger ennå. De skrives nederst i økta.</Tom>
+              <Tom>Ingen øktlogger ennå. De skrives i økta.</Tom>
             ) : (
-              <div className="relative">
-                <span className="absolute bottom-2 left-[3.5px] top-2 w-px bg-linje" />
-                {logg.map(({ okt, fordeling }) => (
-                  <div
-                    key={okt.id}
-                    className="relative flex gap-4 pb-5 pl-[22px]"
-                  >
-                    <span
-                      className="absolute left-0 top-[5px] h-2 w-2 rounded-[2px]"
-                      style={{
-                        background: fag.farge
-                          ? fagfarge(fag.farge)
-                          : "var(--color-linje-sterk)",
-                      }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <button
-                        onClick={() => ark.apneOkt(okt.id)}
-                        className="flex items-center gap-2 text-left hover:underline"
-                      >
-                        <span className="text-[calc(12.5px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
-                          {kortDag(okt.dato)}
-                        </span>
-                        {(oktvurd.get(okt.id) ?? []).slice(0, 1).map((v) => (
-                          <Vurderingsikon
-                            key={v.id}
-                            type={v.type}
-                            utkast={v.utkast === 1}
-                          />
-                        ))}
-                        <b className="text-[calc(14px*var(--tekst-skala))] font-semibold">
-                          {okt.tema ?? "Uten tema"}
-                        </b>
-                      </button>
-                      <div className="mt-0.5 text-[calc(13.5px*var(--tekst-skala))]">
-                        <Markdown tekst={okt.logg ?? ""} />
-                      </div>
-                    </div>
-                    <span className="mt-1 flex h-2 w-[110px] shrink-0 gap-px">
-                      {fordeling.map((r, i) => (
+              logg.map(({ okt, fordeling }) => (
+                <div
+                  key={okt.id}
+                  className="flex gap-4 border-b border-linje-svak py-3 last:border-0"
+                >
+                  <div className="min-w-0 flex-1">
+                    <button
+                      onClick={() => ark.apneOkt(okt.id)}
+                      className="flex items-baseline gap-3 text-left hover:underline"
+                    >
+                      <span className="text-[calc(13px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
+                        {kortDag(okt.dato)}
+                      </span>
+                      <b className="text-[calc(14px*var(--tekst-skala))] font-semibold">
+                        {okt.tema ?? "Uten tema"}
+                      </b>
+                      {(oktvurd.get(okt.id) ?? []).slice(0, 1).map((v) => (
                         <span
-                          key={i}
-                          className="flex-1 rounded-[1px]"
-                          style={{
-                            background:
-                              r === "t" ? "var(--color-stripe)" : RUTEFARGE[r],
-                          }}
-                        />
+                          key={v.id}
+                          className="text-[calc(13px*var(--tekst-skala))] font-normal text-blekk-dempet"
+                        >
+                          {v.tittel}
+                        </span>
                       ))}
-                    </span>
+                    </button>
+                    <div className="mt-0.5 text-[calc(14px*var(--tekst-skala))]">
+                      <Markdown tekst={okt.logg ?? ""} />
+                    </div>
                   </div>
-                ))}
-              </div>
+                  <span className="mt-1.5 flex h-2 w-[110px] shrink-0 gap-px">
+                    {fordeling.map((r, i) => (
+                      <span
+                        key={i}
+                        className="flex-1 rounded-[1px]"
+                        style={{
+                          background:
+                            r === "t" ? "var(--color-stripe)" : RUTEFARGE[r],
+                        }}
+                      />
+                    ))}
+                  </span>
+                </div>
+              ))
             )}
-          </Kort>
+          </Bolk>
         </div>
+
+        <p className="mt-8 text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+          Fravær regnes fra «ikke i økta». InSchool er fasit.
+        </p>
       </div>
     </div>
   );
@@ -625,65 +618,33 @@ export function Fagoversikt({
 
 // ------------------------------------------------------------------- deler
 
-function Kort({
+/** En bolk uten kort rundt (41.3): overskrift, svak forklaring, handling. */
+function Bolk({
   tittel,
   under,
+  hoyre,
   children,
 }: {
   tittel: string;
   under?: string;
+  hoyre?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[14px] bg-ark px-[18px] py-4 shadow-[inset_0_0_0_1px_var(--color-linje-svak)]">
+    <section className="min-w-0">
       <div className="mb-2.5 flex items-baseline gap-2">
-        <h2 className="text-[calc(13px*var(--tekst-skala))] font-semibold">
+        <h2 className="text-[calc(14px*var(--tekst-skala))] font-semibold">
           {tittel}
         </h2>
         {under && (
-          <span className="text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
+          <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
             {under}
           </span>
         )}
+        {hoyre && <span className="ml-auto">{hoyre}</span>}
       </div>
       {children}
     </section>
-  );
-}
-
-/**
- * Øktene som dekker et mål: én strek per økt, fylt når den er holdt. Med
- * mange økter blir strekene for tynne til å lese; da er det én stolpe som
- * fylles med andelen som er holdt.
- */
-function Malstolpe({ okter }: { okter: boolean[] | null }) {
-  if (okter === null) return <span />;
-  const fylt = "var(--color-aksent)";
-  const tom = "color-mix(in srgb, var(--color-aksent) 14%, transparent)";
-  if (okter.length === 0)
-    return <span className="h-1.5 rounded-[2px] bg-flate" />;
-  if (okter.length > 10) {
-    const andel = okter.filter(Boolean).length / okter.length;
-    return (
-      <span
-        title={`${okter.filter(Boolean).length} av ${okter.length} økter holdt`}
-        className="h-1.5 rounded-[2px]"
-        style={{
-          background: `linear-gradient(90deg, ${fylt} ${andel * 100}%, ${tom} ${andel * 100}%)`,
-        }}
-      />
-    );
-  }
-  return (
-    <span className="flex gap-[2px]">
-      {okter.map((holdt, j) => (
-        <span
-          key={j}
-          className="h-1.5 flex-1 rounded-[2px]"
-          style={{ background: holdt ? fylt : tom }}
-        />
-      ))}
-    </span>
   );
 }
 
@@ -697,21 +658,16 @@ function Tom({ children }: { children: ReactNode }) {
 
 function Gruppe({
   tittel,
-  farge,
+  under,
   liste,
 }: {
   tittel: string;
-  farge: string;
+  under?: string;
   liste: { elev: ElevRad; ruter: Rute[] }[];
 }) {
   const ark = useArk();
   return (
-    <div className="min-w-0">
-      <div
-        className={`mb-1.5 text-[calc(12px*var(--tekst-skala))] font-semibold ${farge}`}
-      >
-        {tittel}
-      </div>
+    <Bolk tittel={tittel} under={under}>
       {liste.length === 0 ? (
         <Tom>Ingen akkurat nå.</Tom>
       ) : (
@@ -719,19 +675,18 @@ function Gruppe({
           <button
             key={elev.id}
             onClick={() => ark.apneElev(elev.id)}
-            className="flex w-full items-center gap-2 py-[3px] text-left text-[calc(13px*var(--tekst-skala))] hover:bg-flate-svak"
+            className="flex h-[30px] w-full items-center gap-2.5 rounded-vanlig text-left text-[calc(14px*var(--tekst-skala))] hover:bg-flate-svak"
           >
-            <Elevfoto elevId={elev.id} storrelse={22} />
+            <Elevfoto elevId={elev.id} storrelse={24} />
             <span className="min-w-0 flex-1 truncate">
               {elev.fornavn} {elev.etternavn}
             </span>
-            <span className="flex shrink-0 gap-[2px]">
+            <span className="flex shrink-0 gap-[3px]">
               {ruter.map((r, i) => (
                 <Skarprikk
                   key={i}
                   slag={r}
-                  form="firkant"
-                  storrelse={10}
+                  storrelse={11}
                   tittel={RUTENAVN[r]}
                 />
               ))}
@@ -739,7 +694,7 @@ function Gruppe({
           </button>
         ))
       )}
-    </div>
+    </Bolk>
   );
 }
 
@@ -759,18 +714,18 @@ function Fravaerslinje({
       ? "var(--color-lys-rod)"
       : avGrensen >= 0.5
         ? "var(--color-lys-gul)"
-        : "var(--color-blekk-svak)";
+        : "var(--color-linje-sterk)";
   return (
     <button
       onClick={onApne}
-      title={`${f.borte} av ${f.okter} økter · ${timer(f.borteMin)}`}
-      className="grid h-[26px] w-full grid-cols-[22px_108px_minmax(0,1fr)_62px_82px] items-center gap-x-2 text-left text-[calc(12.5px*var(--tekst-skala))] hover:bg-flate-svak"
+      title={`${f.borte} av ${f.okter} økter, ${timer(f.borteMin)}`}
+      className="grid h-[30px] w-full grid-cols-[24px_110px_minmax(0,1fr)_56px_72px] items-center gap-x-2.5 rounded-vanlig text-left text-[calc(14px*var(--tekst-skala))] hover:bg-flate-svak"
     >
-      <Elevfoto elevId={elev.id} storrelse={20} />
+      <Elevfoto elevId={elev.id} storrelse={24} />
       <span className="truncate">
         {elev.fornavn} {elev.etternavn.slice(0, 1)}.
       </span>
-      <span className="relative h-1.5 rounded-[3px] bg-flate">
+      <span className="relative h-1 rounded-[2px] bg-flate">
         <span
           className="absolute inset-y-0 left-0 rounded-[3px]"
           style={{
@@ -820,11 +775,4 @@ function iDag(): string {
   const d = new Date();
   const to = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${to(d.getMonth() + 1)}-${to(d.getDate())}`;
-}
-
-function langDato(dato: string): string {
-  return new Date(`${dato}T00:00:00`).toLocaleDateString("nb-NO", {
-    day: "numeric",
-    month: "long",
-  });
 }
