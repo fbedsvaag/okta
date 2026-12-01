@@ -586,9 +586,6 @@ function VurderingArk({
 
   return (
     <>
-      {vurdering && vurdering.type !== "muntlig" && (
-        <div className="shrink-0 px-8 pt-4">{sti}</div>
-      )}
       <div className="flex min-h-0 flex-1 flex-col overflow-auto">
         {vurdering?.type === "muntlig" && (
           <MuntligArk
@@ -607,6 +604,7 @@ function VurderingArk({
         {vurdering && vurdering.type !== "muntlig" && (
           <ForingArk
             key={vurdering.id}
+            sti={sti}
             vurdering={vurdering}
             onLukk={onLukk}
             onEndret={() => {

@@ -257,9 +257,12 @@ export function oktetikett(o: Oktvalg): string {
 export function Oktbrikke({
   vurdering,
   onEndret,
+  liten,
 }: {
   vurdering: Vurdering;
   onEndret: () => void;
+  /** som en del av tekstlinja i toppen (39.2), ikke en brikke */
+  liten?: boolean;
 }) {
   const [okter, setOkter] = useState<Oktvalg[]>([]);
   const [apen, setApen] = useState<{ top: number; left: number } | null>(null);
@@ -304,14 +307,20 @@ export function Oktbrikke({
         }}
         aria-expanded={!!apen}
         title="Øktene vurderingen holdes i"
-        className={`inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12.5px] ${
-          forste
-            ? "bg-flate text-blekk hover:bg-valgt"
-            : "text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
-        }`}
+        className={
+          liten
+            ? `-mx-1 rounded px-1 transition-colors duration-200 ${
+                forste ? "" : "text-aksent"
+              } ${apen ? "bg-flate text-blekk" : "hover:bg-flate hover:text-blekk"}`
+            : `inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12.5px] ${
+                forste
+                  ? "bg-flate text-blekk hover:bg-valgt"
+                  : "text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
+              }`
+        }
       >
-        {tekst}
-        <span className="text-[10px] opacity-60">⌄</span>
+        {liten ? tekst.charAt(0).toLowerCase() + tekst.slice(1) : tekst}
+        {!liten && <span className="text-[10px] opacity-60">⌄</span>}
       </button>
       {apen &&
         createPortal(

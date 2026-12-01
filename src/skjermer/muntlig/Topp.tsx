@@ -28,7 +28,10 @@ export function Vurderingstopp({
   faner,
   settFane,
   onEndret,
+  ekstra,
 }: {
+  /** mer i meta-linja, etter fristen: økta vurderingen holdes i */
+  ekstra?: ReactNode;
   vurdering: Vurdering;
   sti?: ReactNode;
   /** «0 av 32 ferdig», kopier-knappen og ⋯ */
@@ -150,6 +153,14 @@ export function Vurderingstopp({
             </label>
           )}
         </Klikkbar>
+        {ekstra && (
+          <>
+            <span aria-hidden className="text-blekk-svak">
+              ·
+            </span>
+            {ekstra}
+          </>
+        )}
       </div>
 
       <div className="mt-0.5 max-w-[720px] text-[calc(13.5px*var(--tekst-skala))] text-blekk-svak">

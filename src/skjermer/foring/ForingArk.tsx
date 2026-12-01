@@ -30,10 +30,10 @@ import {
 import { lyttVurderinger } from "../../data/endringer";
 import { iFelt } from "../../data/oktkart";
 import { taster, type Skala, type Skalaverdi } from "../../skala";
-import { Bryter, Fagfirkant } from "../../ui/felles";
+import { Bryter, Knapp } from "../../ui/felles";
+import { Vurderingstopp } from "../muntlig/Topp";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { tast as visTast } from "../../ui/taster";
-import { kortDag } from "../../data/vurderingsoversikt";
 import { Felter, Oktbrikke } from "../Vurderingsfelter";
 import { SlikVurdererDu } from "../muntlig/Planlegg";
 import { Rubrikkvelger } from "../muntlig/Rubrikkvelger";
@@ -55,11 +55,14 @@ const LEVERANSE: [Leveranse, string][] = [
  * en kolonne limt inn fra Excel. «Oppsett» har vurderingens felter.
  */
 export function ForingArk({
+  sti,
   vurdering,
   onLukk,
   onEndret,
   onApneElev,
 }: {
+  /** stien øverst: «Vurderinger og samtaler / HIS3» (39.1) */
+  sti?: React.ReactNode;
   vurdering: Vurdering;
   onLukk: () => void;
   onEndret: () => void;
@@ -202,10 +205,6 @@ export function ForingArk({
 
   if (!oppsett) return null;
   const elev = elever[valgt];
-  const dato = v.oktDato ?? v.frist;
-  const harRubrikk =
-    oppsett.form === "rubrikk" &&
-    oppsett.rubrikk.kriterier.some((k) => k.tekst.trim());
 
   const rader = elever.map((e) => {
     const r = res.get(e.elevId);
@@ -219,61 +218,50 @@ export function ForingArk({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 flex-wrap items-center gap-2.5 px-6 pb-3 pt-1">
-        <Fagfirkant farge={v.farge} storrelse={10} />
-        <span className="text-[calc(15px*var(--tekst-skala))] font-semibold">
-          {v.tittel}
-        </span>
-        <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-          {[
-            v.fagKode,
-            dato ? kortDag(dato) : null,
-            v.skalaNavn,
-            harRubrikk ? "rubrikk" : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-        <Oktbrikke vurdering={v} onEndret={onEndret} />
-        <span className="ml-2.5">
-          <Bryter
-            storrelse="liten"
-            verdi={modus}
-            settVerdi={(m) => setModus(m as Modus)}
-            valg={[
-              { id: "en", navn: "Én og én" },
-              { id: "tabell", navn: "Tabell" },
-              { id: "oppsett", navn: "Oppsett" },
-            ]}
-          />
-        </span>
-        <span className="flex-1" />
-        <span className="text-liten tabular-nums text-blekk-dempet">
-          {fort} av {elever.length} ført
-        </span>
-        <button
-          onClick={async () => {
-            await kopierKarakterliste(v.tittel, rader, true);
-            setKopiert(true);
-            window.setTimeout(() => setKopiert(false), 1500);
-          }}
-          title="Karakter og kommentar per elev, som tabell"
-          className="h-[30px] rounded-full border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
-        >
-          {kopiert ? "Kopiert ✓" : "Kopier til Teams"}
-        </button>
-        <Slettmeny
-          tekst="Slett vurderingen…"
-          onSlett={async () => {
-            if (!(await slettVurderingMedSporsmal(v))) return;
-            onLukk();
-            onEndret();
-          }}
-        />
-      </header>
+      {/* Samme topp som muntlig (39.2), med økta i meta-linja. */}
+      <Vurderingstopp
+        vurdering={v}
+        sti={sti}
+        onEndret={onEndret}
+        ekstra={<Oktbrikke vurdering={v} onEndret={onEndret} liten />}
+        faner={{
+          verdi: modus,
+          valg: [
+            { id: "en", navn: "Én og én" },
+            { id: "tabell", navn: "Tabell" },
+            { id: "oppsett", navn: "Oppsett" },
+          ],
+        }}
+        settFane={(m) => setModus(m as Modus)}
+        hoyre={
+          <>
+            <span className="text-liten tabular-nums text-blekk-svak">
+              {fort} av {elever.length} ført
+            </span>
+            <Knapp
+              tittel="Karakter og kommentar per elev, som tabell"
+              onClick={async () => {
+                await kopierKarakterliste(v.tittel, rader, true);
+                setKopiert(true);
+                window.setTimeout(() => setKopiert(false), 1500);
+              }}
+            >
+              {kopiert ? "Kopiert ✓" : "Kopier til Teams"}
+            </Knapp>
+            <Slettmeny
+              tekst="Slett vurderingen…"
+              onSlett={async () => {
+                if (!(await slettVurderingMedSporsmal(v))) return;
+                onLukk();
+                onEndret();
+              }}
+            />
+          </>
+        }
+      />
 
       {modus === "oppsett" ? (
-        <div className="min-h-0 flex-1 overflow-auto px-6 pb-6">
+        <div className="min-h-0 flex-1 overflow-auto px-8 pb-6 pt-4">
           <div className="max-w-3xl">
             <Felter
               vurdering={v}
@@ -302,10 +290,10 @@ export function ForingArk({
         </div>
       ) : modus === "tabell" ? (
         // Elevlista står også ved tabellen, som i tegningen (29.5).
-        <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)] gap-[26px] px-6">
+        <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)] gap-[26px] px-8 pt-4">
           <div className="min-h-0 overflow-auto pb-5">
             <p className="mx-1.5 mb-2.5 mt-0.5 text-liten text-blekk-svak">
-              Alfabetisk · ↑↓ bytter elev
+              Alfabetisk, ↑↓ bytter elev
             </p>
             {elevlisteRader(elever, res, verdi, status, valgt, setValgt)}
           </div>
@@ -322,10 +310,10 @@ export function ForingArk({
           </div>
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)] gap-[26px] px-6">
+        <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)] gap-[26px] px-8 pt-4">
           <div className="min-h-0 overflow-auto pb-5">
             <p className="mx-1.5 mb-2.5 mt-0.5 text-liten text-blekk-svak">
-              Alfabetisk · ↑↓ bytter elev
+              Alfabetisk, ↑↓ bytter elev
             </p>
             {elevlisteRader(elever, res, verdi, status, valgt, setValgt)}
           </div>
@@ -495,32 +483,14 @@ function EnOgEn({
       </div>
 
       <div className="mb-5 mt-[18px] flex flex-wrap items-center gap-3">
-        <span className="text-[calc(13px*var(--tekst-skala))] font-semibold text-blekk">
-          Levert
-        </span>
-        {/* Tre brikker, den valgte mørk, som i tegningen (29.5). */}
-        <span className="inline-flex gap-1.5">
-          {LEVERANSE.map(([l, navn]) => (
-            <button
-              key={l}
-              onClick={() => onLeveranse(l)}
-              aria-pressed={status === l}
-              className={`h-[30px] rounded-full px-3.5 text-[calc(13px*var(--tekst-skala))] transition-colors duration-200 ${
-                status === l
-                  ? l === "ikke"
-                    ? "bg-feil font-medium text-ark"
-                    : "bg-blekk font-medium text-ark"
-                  : "bg-ark text-blekk shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
-              }`}
-            >
-              {navn}
-            </button>
-          ))}
-        </span>
+        {/* Understrekede faner, som overalt (38.5), ikke brikker. */}
+        <Bryter
+          verdi={status ?? ""}
+          settVerdi={(l) => onLeveranse(l as Leveranse)}
+          valg={LEVERANSE.map(([id, navn]) => ({ id, navn }))}
+        />
         <span className="text-liten text-blekk-svak">
-          {borteIOkt && !res?.leveranse
-            ? "Borte i økta, hentet fra fraværet."
-            : "Borte hentes fra fraværet i økta."}
+          {borteIOkt && !res?.leveranse ? "Borte i økta, fra fraværet" : ""}
         </span>
       </div>
 
@@ -573,7 +543,7 @@ function EnOgEn({
             {nyFrase === null ? (
               <button
                 onClick={() => setNyFrase("")}
-                className="rounded-full px-2.5 py-1 text-[12px] text-aksent shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate-svak"
+                className="py-1 text-liten text-aksent hover:underline"
               >
                 + Ny frase
               </button>
@@ -598,9 +568,11 @@ function EnOgEn({
               />
             )}
           </div>
-          <p className="mt-2 text-liten text-blekk-svak">
-            Faste fraser lagres per vurdering. Klikk for å legge til.
-          </p>
+          {fraser.length === 0 && (
+            <p className="mt-2 text-liten text-blekk-svak">
+              Faste fraser lagres per vurdering. Klikk en for å legge den til.
+            </p>
+          )}
         </div>
 
         <div>
