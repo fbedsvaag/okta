@@ -430,9 +430,6 @@ export function OktPanel({
           ) : (
             <Statusord tone="dempet">{narTekst(okt, na)}</Statusord>
           )}
-          <span className="shrink-0 rounded-full bg-flate px-2 py-0.5 text-etikett text-blekk-dempet">
-            esc
-          </span>
           <button
             onClick={ferdig}
             className="flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-aksent px-3 text-[calc(13px*var(--tekst-skala))] font-medium text-ark hover:bg-aksent-mork"

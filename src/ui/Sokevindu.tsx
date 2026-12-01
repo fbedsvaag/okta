@@ -276,7 +276,7 @@ export function Sokevindu({
           />
           {taster ? (
             <div className="px-4 pb-2 pt-3">
-              <p className="pb-1.5 text-etikett uppercase tracking-etikett text-blekk-dempet">
+              <p className="pb-1.5 text-etikettfelt text-blekk-dempet">
                 Hurtigtaster
               </p>
               {TASTER.map(([t, hva]) => (
@@ -310,7 +310,7 @@ export function Sokevindu({
                 }
               >
                 {(i === 0 || gruppe(rader[i - 1]) !== gruppe(r)) && (
-                  <p className="px-4 pb-0.5 pt-2 text-etikett uppercase tracking-etikett text-blekk-dempet">
+                  <p className="px-4 pb-0.5 pt-2 text-etikettfelt text-blekk-dempet">
                     {gruppe(r)}
                   </p>
                 )}
@@ -342,10 +342,10 @@ export function Sokevindu({
                   >
                     {r.slag === "kommando" ? (
                       <>
-                        {/* Ikonet i en liten rute, som i tegningen (29.3). */}
+                        {/* Ikonet uten rute (kartleggingen, gruppe A). */}
                         <span
                           aria-hidden
-                          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-ark text-[13px] text-blekk-dempet shadow-[inset_0_0_0_1px_var(--color-linje)]"
+                          className="grid h-7 w-5 shrink-0 place-items-center text-[13px] text-blekk-svak"
                         >
                           {r.k.gruppe === "Gjør"
                             ? "＋"

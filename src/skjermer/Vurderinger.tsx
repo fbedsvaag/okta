@@ -527,10 +527,9 @@ function Typeikon({ type }: { type: Oversiktstype }) {
   return (
     <span
       aria-hidden
-      className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] ${
-        type === "mentor"
-          ? "bg-aksent/10 text-aksent"
-          : "bg-flate text-blekk-dempet"
+      // Uten rute rundt (kartleggingen, gruppe A).
+      className={`grid h-[30px] w-[30px] shrink-0 place-items-center ${
+        type === "mentor" ? "text-aksent" : "text-blekk-svak"
       }`}
     >
       <svg
@@ -842,7 +841,7 @@ function NyVurdering({
 
 function Etikett({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-1 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+    <span className="mb-1 block text-etikettfelt text-blekk-dempet">
       {children}
     </span>
   );

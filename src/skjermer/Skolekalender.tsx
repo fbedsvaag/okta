@@ -611,7 +611,7 @@ function Maned({
 
   return (
     <section>
-      <div className="grid grid-cols-[1.6rem_repeat(5,1fr)] gap-px border-b border-linje-medium pb-1 text-mikro uppercase tracking-etikett text-blekk-svak">
+      <div className="grid grid-cols-[1.6rem_repeat(5,1fr)] gap-px border-b border-linje-medium pb-1 text-etikettfelt text-blekk-svak">
         <span className="px-1" title="Ukenummer">
           uke
         </span>

@@ -31,6 +31,7 @@ import {
   Menyvalg,
   Tomtilstand,
   Filterlenke,
+  Statusord,
 } from "../ui/felles";
 import { hentForfalte } from "../data/elevnotat";
 import { useArk } from "../ui/Arkstabel";
@@ -894,12 +895,9 @@ function Elevlinje({
           <span className="text-blekk-dempet">{elev.etternavn}</span>
         </span>
         {elev.mentor && (
-          <span
-            title="Mentorelev"
-            className="inline-flex h-[18px] shrink-0 items-center rounded-[9px] bg-[color-mix(in_srgb,var(--color-aksent)_8%,var(--color-ark))] px-1.5 text-[10.5px] font-semibold tracking-[0.02em] text-aksent"
-          >
-            M
-          </span>
+          <Statusord tone="aksent" klasse="shrink-0 text-liten">
+            mentorelev
+          </Statusord>
         )}
       </span>
       <span className="text-[calc(13px*var(--tekst-skala))] tabular-nums text-blekk-dempet">

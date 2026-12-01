@@ -191,9 +191,7 @@ export function Gjennomfor({
         <div className="min-w-0">
           <Overskrift>Trukket oppgave</Overskrift>
           <div className="flex items-baseline gap-1.5 text-[15px] font-medium">
-            {samtale?.tema
-              ? `🎲 ${samtale.tema}`
-              : "Ingen oppgave trukket ennå"}
+            {samtale?.tema ? samtale.tema : "Ingen oppgave trukket ennå"}
             {data.kort.some((k) => k.tittel.trim()) && samtale && (
               <button
                 onClick={() => void trekk()}

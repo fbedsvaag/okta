@@ -297,7 +297,7 @@ export function Innstillinger({
           {MENY.map((g, gi) => (
             <div key={gi}>
               {g.gruppe ? (
-                <p className="mx-2.5 mb-1.5 mt-3.5 text-[11px] uppercase tracking-[0.06em] text-blekk-svak">
+                <p className="text-etikettfelt mx-2.5 mb-1.5 mt-3.5 text-[11px] text-blekk-svak">
                   {g.gruppe}
                 </p>
               ) : (

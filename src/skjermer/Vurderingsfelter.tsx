@@ -164,7 +164,7 @@ function Linje({
 }) {
   return (
     <label className="block w-full">
-      <span className="mb-0.5 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+      <span className="mb-0.5 block text-etikettfelt text-blekk-dempet">
         {etikett}
       </span>
       {children}
@@ -193,7 +193,7 @@ function Oktkobling({
 
   return (
     <div>
-      <span className="mb-0.5 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+      <span className="mb-0.5 block text-etikettfelt text-blekk-dempet">
         {her.length > 1 ? "Økter" : "Økt"}
       </span>
       {her.map((o) => (

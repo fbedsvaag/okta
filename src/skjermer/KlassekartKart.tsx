@@ -863,10 +863,10 @@ export function KlassekartKart({
                     return (
                       <div
                         key={d.id}
-                        className="absolute flex items-center justify-center rounded-md bg-linje-medium text-[12px] tracking-[0.06em] text-blekk-dempet"
+                        className="absolute flex items-center justify-center rounded-md bg-linje-medium text-[12px] text-blekk-dempet"
                         style={{ ...stil, minHeight: 24 }}
                       >
-                        TAVLE
+                        Tavla
                       </div>
                     );
                   if (d.type === "kateter")

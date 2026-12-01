@@ -629,7 +629,7 @@ function Tekstfelt({
   };
   return (
     <label className="block">
-      <span className="mb-1 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+      <span className="mb-1 block text-etikettfelt text-blekk-dempet">
         {etikett}
       </span>
       {/* Ny nøkkel når verdien endres utenfra, så feltet viser den. */}
@@ -1074,7 +1074,7 @@ function Skaringsskala({
     fag.skaringsskalaId ?? skalaer.find((s) => s.innebygd)?.id ?? "";
   return (
     <label className="block">
-      <span className="mb-1 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+      <span className="mb-1 block text-etikettfelt text-blekk-dempet">
         Skåringsskala
       </span>
       <Velger

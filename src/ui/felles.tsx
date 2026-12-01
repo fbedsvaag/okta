@@ -236,7 +236,7 @@ export function Felt({
   return (
     <label className={`block ${bredde}`}>
       {etikett && (
-        <span className="mb-1 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+        <span className="mb-1 block text-etikettfelt text-blekk-dempet">
           {etikett}
         </span>
       )}

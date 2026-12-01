@@ -267,7 +267,7 @@ export function LimInn({
 
         <table className="mt-4 w-full text-brod">
           <thead>
-            <tr className="border-b border-linje text-left text-etikett uppercase tracking-etikett text-blekk-dempet">
+            <tr className="border-b border-linje text-left text-etikettfelt text-blekk-dempet">
               <th className="py-1 font-normal">Navn</th>
               <th className="py-1 font-normal">Klasse</th>
               <th className="py-1 font-normal">Kjønn</th>
@@ -390,7 +390,7 @@ export function LimInn({
 
       <div className="mt-4 flex gap-3">
         <label className="block w-1/2">
-          <span className="mb-1 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+          <span className="mb-1 block text-etikettfelt text-blekk-dempet">
             Fag
           </span>
           <Velger

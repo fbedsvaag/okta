@@ -714,7 +714,7 @@ function Tabell({
       </p>
       <table className="w-full border-collapse text-[13px]">
         <thead>
-          <tr className="text-left text-[11px] uppercase tracking-[.06em] text-blekk-svak">
+          <tr className="text-etikettfelt text-left text-[11px] text-blekk-svak">
             <th className="py-1.5 pr-3 font-medium">Elev</th>
             <th className="w-[100px] py-1.5 pr-3 font-medium">Levert</th>
             <th className="w-[80px] py-1.5 pr-3 font-medium">Karakter</th>

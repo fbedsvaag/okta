@@ -92,7 +92,7 @@ export function Fag({
             <div className="mt-5 rounded-vanlig border border-linje bg-ark px-3">
               <table className="tabell-fast w-full text-brod">
                 <thead>
-                  <tr className="border-b border-linje text-left text-etikett uppercase tracking-etikett text-blekk-dempet">
+                  <tr className="border-b border-linje text-left text-etikettfelt text-blekk-dempet">
                     <th className="w-6 py-1 font-normal"></th>
                     <th className="w-28 py-1 font-normal">Kode</th>
                     <th className="py-1 font-normal">Navn</th>

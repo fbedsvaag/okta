@@ -110,7 +110,7 @@ export function Alfabetisk({
   return (
     <table className="w-full text-brod">
       <thead>
-        <tr className="border-b border-linje text-left text-etikett uppercase tracking-etikett text-blekk-dempet">
+        <tr className="border-b border-linje text-left text-etikettfelt text-blekk-dempet">
           <th className="py-1">Navn</th>
           {medTema && <th className="py-1">Oppgave</th>}
           <th className="py-1">Tid</th>

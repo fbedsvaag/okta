@@ -1756,7 +1756,7 @@ function NyOkt({
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3 border border-linje bg-flate p-3">
       <label className="block">
-        <span className="mb-1 block text-etikett uppercase tracking-etikett text-blekk-dempet">
+        <span className="mb-1 block text-etikettfelt text-blekk-dempet">
           Fag
         </span>
         <Velger

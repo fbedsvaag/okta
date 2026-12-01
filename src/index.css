@@ -2418,17 +2418,12 @@ textarea,
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
-  background: var(--color-flate);
-  color: var(--color-blekk-dempet);
-  transition:
-    background 260ms,
-    color 260ms;
+  color: var(--color-blekk-svak);
+  transition: color 260ms;
 }
+/* Valgt punkt: ikonet i aksent, uten rute rundt (kartleggingen, A). */
 .inn-meny-knapp[aria-current="page"] .inn-meny-ikon {
-  --inn-ikonbunn: var(--color-aksent);
-  background: var(--color-aksent);
-  color: var(--color-ark);
+  color: var(--color-aksent);
 }
 /* Markøren glir rolig fra punkt til punkt: 360 ms, ingen sprett. */
 .inn-meny-markor {
@@ -2843,4 +2838,15 @@ textarea,
   .navnekort {
     transition: none !important;
   }
+}
+
+/*
+ * Etiketter over felt, kolonner og grupper (kartleggingen, gruppe A): vanlig
+ * skrift, 13 px og vekt 500, ikke VERSALER med sperring (UnslopRetning).
+ */
+.text-etikettfelt {
+  font-size: var(--text-liten);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }

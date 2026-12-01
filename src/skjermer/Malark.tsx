@@ -115,7 +115,7 @@ export function Malark({
         </p>
 
         <div className="mt-4 overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_var(--color-linje-medium)]">
-          <div className="malrad bg-flate-svak text-[11px] uppercase tracking-[0.05em] text-blekk-svak">
+          <div className="text-etikettfelt malrad bg-flate-svak text-[11px] text-blekk-svak">
             <span>Periode</span>
             <span>I fjor</span>
             <span>I år</span>
@@ -159,7 +159,7 @@ export function Malark({
           )}
         </div>
 
-        <div className="mb-2 mt-[18px] text-[11px] uppercase tracking-[0.06em] text-blekk-svak">
+        <div className="text-etikettfelt mb-2 mt-[18px] text-[11px] text-blekk-svak">
           Ta med
         </div>
         <div className="grid grid-cols-2 gap-x-[18px] gap-y-1.5">

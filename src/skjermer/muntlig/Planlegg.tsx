@@ -661,7 +661,7 @@ export function SlikVurdererDu({
                   ny.nivaer[i].navn = e.target.value;
                   endre(ny);
                 }}
-                className="min-w-0 rounded-md bg-transparent px-1.5 py-1 text-etikett uppercase tracking-[.05em] text-blekk-svak outline-none hover:bg-ark focus:bg-ark focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+                className="min-w-0 rounded-md bg-transparent px-1.5 py-1 text-etikettfelt text-blekk-svak outline-none hover:bg-ark focus:bg-ark focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
               />
             ))}
             <span />

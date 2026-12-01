@@ -205,7 +205,7 @@ export function Skalaer() {
           { navn: "Dine", liste: skalaer.filter((s) => !s.innebygd) },
         ].map((g) => (
           <div key={g.navn}>
-            <p className="mx-3 mb-1 mt-3.5 text-[11px] uppercase tracking-[0.06em] text-blekk-svak">
+            <p className="text-etikettfelt mx-3 mb-1 mt-3.5 text-[11px] text-blekk-svak">
               {g.navn}
             </p>
             {g.liste.map((s) => (
@@ -277,7 +277,7 @@ export function Skalaer() {
           </div>
 
           <div className="inn-grp py-1">
-            <div className="skala-rad h-[34px] whitespace-normal border-b border-linje-medium text-[11px] uppercase leading-tight tracking-[0.05em] text-blekk-svak">
+            <div className="text-etikettfelt skala-rad h-[34px] whitespace-normal border-b border-linje-medium text-[11px] leading-tight text-blekk-svak">
               <span />
               <span>Tast</span>
               <span>Verdi</span>
@@ -699,7 +699,7 @@ function Rubrikkmaler() {
   useEffect(last, []);
   return (
     <div data-k="rubrikker">
-      <p className="mx-3 mb-1 mt-5 text-[11px] uppercase tracking-[0.06em] text-blekk-svak">
+      <p className="text-etikettfelt mx-3 mb-1 mt-5 text-[11px] text-blekk-svak">
         Rubrikker
       </p>
       {maler.length === 0 && (

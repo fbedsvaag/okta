@@ -204,9 +204,7 @@ function Feltvelger({
 
   const gruppe = (g: "hode" | "kolonne" | "papir", tittel: string) => (
     <div>
-      <p className="mb-1 text-etikett uppercase tracking-etikett text-blekk-dempet">
-        {tittel}
-      </p>
+      <p className="mb-1 text-etikettfelt text-blekk-dempet">{tittel}</p>
       {ARKFELT.filter((f) => f.gruppe === g).map((f) => (
         <label
           key={f.id}

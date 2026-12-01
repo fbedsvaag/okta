@@ -486,10 +486,10 @@ export function Romdel({
     return (
       <div
         {...felles}
-        className="absolute flex cursor-grab touch-none items-center justify-center rounded-[4px] bg-blekk-svak text-[10px] tracking-[0.06em] text-ark"
+        className="absolute flex cursor-grab touch-none items-center justify-center rounded-[4px] bg-blekk-svak text-[11px] text-ark"
         style={{ ...plass, boxShadow: ring }}
       >
-        TAVLE
+        Tavla
       </div>
     );
 

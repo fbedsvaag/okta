@@ -109,7 +109,7 @@ export function Rubrikkvelger({
             {r.nivaer.map((n) => (
               <span
                 key={n.id}
-                className="px-2 py-1 text-[11px] uppercase tracking-[.05em] text-blekk-svak"
+                className="text-etikettfelt px-2 py-1 text-[11px] text-blekk-svak"
               >
                 {n.navn}
               </span>

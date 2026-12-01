@@ -235,10 +235,10 @@ function Rommet({
             return (
               <div
                 key={d.id}
-                className="absolute grid place-items-center rounded-md bg-flate text-[10.5px] tracking-[.08em] text-blekk-dempet"
+                className="absolute grid place-items-center rounded-md bg-flate text-[11.5px] text-blekk-dempet"
                 style={stil}
               >
-                {fraKateteret ? "TAVLE · du står her" : "TAVLE"}
+                {fraKateteret ? "Tavla, du står her" : "Tavla"}
               </div>
             );
           if (d.type === "kateter")

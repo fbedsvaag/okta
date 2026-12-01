@@ -397,7 +397,7 @@ export function NyElev({
 
         {laget.length > 0 && (
           <div className="flex flex-col gap-1.5 border-t border-linje-medium pb-0.5 pt-2.5">
-            <div className="text-[11px] uppercase tracking-[0.06em] text-blekk-svak">
+            <div className="text-etikettfelt text-[11px] text-blekk-svak">
               Lagt til nå · {laget.length}
             </div>
             {laget.map((l) => (

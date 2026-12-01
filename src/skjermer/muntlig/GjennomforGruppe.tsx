@@ -189,7 +189,7 @@ export function GjennomforGruppe({
 
       <Overskrift>Trukket oppgave</Overskrift>
       <div className="flex items-baseline gap-1.5 text-[15px] font-medium">
-        {tema ? `🎲 ${tema}` : "Ingen oppgave trukket ennå"}
+        {tema ?? "Ingen oppgave trukket ennå"}
         {data.kort.some((k) => k.tittel.trim()) && forste && (
           <button
             onClick={() => void trekk()}

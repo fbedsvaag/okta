@@ -106,7 +106,7 @@ export const HJELP: Hjelp[] = [
   },
   {
     sporsmal: "Hvordan setter jeg opp en muntlig vurdering?",
-    svar: "+ Ny → Muntlig vurdering. Under Planlegg legger du til dager, minutter per elev og pause, og trykker 🎲 Trekk rekkefølge. Oppgavekort og rubrikk står under.",
+    svar: "+ Ny → Muntlig vurdering. Under Planlegg legger du til dager, minutter per elev og pause i kolonnen til høyre; tidsplanen lages med en gang. Velg Alfabetisk eller Trukket under Hvem. Oppgaver og rubrikk står under.",
     knapp: "Åpne vurderinger",
     kommando: "ga:vurderinger",
     ord: "muntlig samtale tidsplan trekk rekkefølge rubrikk oppgave",
