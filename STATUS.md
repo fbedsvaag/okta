@@ -1,6 +1,6 @@
 # Status
 
-Pr. 2026-11-30 (§28–35, 38.1–38.7 og §39 bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
+Pr. 2026-12-01 (§28–35, 38.1–38.7, §39–40 og kartleggingens gruppe A og B bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
 **915 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
@@ -8,6 +8,17 @@ den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Kartleggingen, gruppe A og B (01.12)
+
+- Alle skjermer er gått gjennom med skjermbilde mot dummybasen
+  (`docs/kartlegging/`, ikke i git). C-sidene er tegnet som §41.
+- A, felles: etiketter i vanlig skrift, ikoner uten ruter, fagfiltre som
+  tekst, knapper med radius 6, ingen emoji eller esc-pille.
+- B, side for side: I dag, Økter, Kalender, Elever, Vurderinger, Føring
+  (samme topp som muntlig), muntlig Resultater, Karakterer, Klassekartet,
+  Plasser og grupper, det store elevkortet, Samarbeid, Ny elev, Lim inn,
+  Året, Klassen, Skalaer og Skoleruta. Én commit per side.
 
 ## Elevkortet i økta (30.11, ARBEIDSLISTE §40)
 

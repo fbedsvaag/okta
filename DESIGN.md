@@ -671,6 +671,13 @@ Prøvd eller vurdert, og valgt bort. Står her så det ikke dukker opp igjen.
 - **Initialer som erstatning for elevbilde** (byttet til illustrasjon 06.10)
 - **Grå for passert tid** (byttet til dempede fagfarger 06.10)
 - **Emoji for muntlig/skriftlig** (egne ikoner)
+- **Versal-etiketter over felt, kolonner og menygrupper** (`.text-etikettfelt`
+  er 13 px/500 i vanlig skrift; 01.12)
+- **Ikoner i ruter** (⌘K, Innstillinger-menyen, Vurderinger; 01.12)
+- **Piller for status og filtre**: status er et farget ord, filtre er tekst
+  med fagfirkant, dempet og streket over når de er av (01.12)
+- **Avlange knapper i pilleform**: radius 6 som andre kontroller (01.12)
+- **Prikk (·) mellom ord** i løpende tekst: komma (01.12)
 
 ## 13. Ikke bygget ennå
 
