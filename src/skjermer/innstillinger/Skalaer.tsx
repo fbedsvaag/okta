@@ -249,9 +249,7 @@ export function Skalaer() {
             />
             {innebygd ? (
               <>
-                <span className="rounded-md bg-flate px-2 py-[3px] text-etikett text-blekk-dempet">
-                  Innebygd · kan ikke endres
-                </span>
+                <span className="text-liten text-blekk-svak">innebygd</span>
                 <Knapp
                   onClick={async () =>
                     skala &&
@@ -487,10 +485,8 @@ export function Skalaer() {
                 Slik ser det ut når du fører
               </div>
               <div className="mb-2.5 flex items-center gap-2.5 text-liten">
-                <span className="h-[26px] w-[26px] rounded-full bg-valgt" />
                 <b className="font-medium">Ada L.</b>
                 <span className="text-blekk-svak">
-                  ·{" "}
                   {medTast
                     ? "trykk en tast eller klikk"
                     : "skriv verdien eller klikk"}
@@ -525,23 +521,21 @@ export function Skalaer() {
               <div className="mt-2.5 min-h-4 text-etikett text-blekk-dempet">
                 {forh >= 0 && verdier[forh]
                   ? `${verdier[forh].etikett || verdier[forh].kode}${
-                      verdier[forh].teller_ikke
-                        ? " · telles ikke i snittet"
-                        : ""
+                      verdier[forh].teller_ikke ? ", telles ikke i snittet" : ""
                     }${
                       verdier[forh].bestatt === 1
-                        ? " · bestått"
+                        ? ", bestått"
                         : verdier[forh].bestatt === 0
-                          ? " · ikke bestått"
+                          ? ", ikke bestått"
                           : ""
                     }`
                   : "Klikk en verdi for å se hvordan den registreres."}
               </div>
             </div>
-            <div className="flex items-start gap-2.5 rounded-[10px] bg-flate-svak px-3 py-2.5 text-[calc(12.5px*var(--tekst-skala))] leading-normal text-blekk-dempet">
-              <span className="text-[15px]">ⓘ</span>
-              <span>{info}</span>
-            </div>
+            {/* Én forklaring som vanlig tekst, ikke en infoboks. */}
+            <p className="pt-4 text-liten leading-normal text-blekk-dempet">
+              {info}
+            </p>
           </div>
         </div>
       )}
