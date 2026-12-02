@@ -344,3 +344,8 @@ export async function slettFagHelt(fagId: string): Promise<void> {
 
   await slett("fag", fagId);
 }
+
+/** Fagnavnet der det er trangt (SPEC §3.2.1): «MFL2 Gruppe 1» → «MFL2 G1». */
+export function kortFagkode(kode: string): string {
+  return kode.replace(/\bGruppe\s+(\S+)/g, "G$1");
+}

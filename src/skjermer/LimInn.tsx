@@ -1,3 +1,5 @@
+import { confirm as bekreft } from "@tauri-apps/plugin-dialog";
+import { annenGruppe } from "../data/grupper";
 import { useState } from "react";
 import { parseListe } from "../import/parser";
 import { erFullereNavn, vurderImport } from "../import/duplikat";
@@ -151,6 +153,30 @@ export function LimInn({
     if (!rader) return;
     setJobber(true);
     try {
+      // Høyst én gruppe per fag (SPEC §3.2.1): elever som alt står i en
+      // annen gruppe av faget, flyttes hit hvis du sier ja. Ellers står de
+      // der de er og hoppes over her.
+      if (fagId) {
+        const iAnnen: { elevId: string; fra: { id: string; navn: string } }[] =
+          [];
+        for (const rad of rader)
+          if (!rad.hopp && rad.valgt !== "ny") {
+            const fra = await annenGruppe(rad.valgt, fagId);
+            if (fra) iAnnen.push({ elevId: rad.valgt, fra });
+          }
+        if (iAnnen.length > 0) {
+          const grupper = [...new Set(iAnnen.map((x) => x.fra.navn))];
+          if (
+            await bekreft(
+              `${iAnnen.length} ${iAnnen.length === 1 ? "elev står" : "elever står"} alt i ${grupper.join(" og ")}. Flytte ${iAnnen.length === 1 ? "eleven" : "dem"} hit?\n\nSier du nei, blir de stående der de er.`,
+            )
+          )
+            for (const x of iAnnen) await frakobleFag(x.elevId, x.fra.id);
+          else
+            for (const rad of rader)
+              if (iAnnen.some((x) => x.elevId === rad.valgt)) rad.hopp = true;
+        }
+      }
       const r = await utforImport(rader, skolearId, fagId || null, somMentor);
       const utIder =
         erstatt && fagId

@@ -1,3 +1,4 @@
+import { kortFagkode } from "../data/fag";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Okt } from "../data/okter";
 import { Ikon } from "../ui/felles";
@@ -549,7 +550,7 @@ function Blokk({
           className="min-w-0 truncate font-semibold"
           style={{ color: okt.farge ? fagfarge(okt.farge) : undefined }}
         >
-          {okt.fagKode}
+          {kortFagkode(okt.fagKode)}
         </span>
         {okt.klokkeslett && (
           <span className="shrink-0 tabular-nums text-blekk-dempet">

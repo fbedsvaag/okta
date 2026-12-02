@@ -38,11 +38,23 @@ import {
 import { hentOkter, type Okt } from "../data/okter";
 import { hentVurderingsskalaer } from "../data/vurderinger";
 import { fasteTider, oppramsing } from "../data/fagside";
+import {
+  annenGruppe,
+  endreGruppe,
+  hentGrupper,
+  kopierPlan,
+  leggTilGruppe,
+  settFellesPlan,
+  type Gruppe,
+} from "../data/grupper";
+import { visToast } from "../ui/Toast";
 import { idag } from "../db";
 import {
   frakobleFag,
   hentElever,
+  hentKlasser,
   koblePaFag,
+  type Klasse,
   opprettElev,
   tellSkaringerIFag,
   type ElevRad,
@@ -80,7 +92,10 @@ export function FagPanel({
   onApneVurdering,
   onApneVurderinger,
   onLimInn,
+  onApneGruppe,
 }: {
+  /** en annen gruppe i samme fag: dens egen side */
+  onApneGruppe?: (skolearFagId: string) => void;
   fag: FagIAr;
   skolearId: string;
   onLukk: () => void;
@@ -104,13 +119,19 @@ export function FagPanel({
   const [laererNavn, setLaererNavn] = useState<string | null>(null);
   const [endrerGruppe, setEndrerGruppe] = useState(false);
   const [vurderingsskalaer, setVurderingsskalaer] = useState<Skala[]>([]);
-  const [okterIFag, setOkterIFag] = useState<Okt[]>([]);
+  const [alleOkter, setAlleOkter] = useState<Okt[]>([]);
+  const okterIFag = alleOkter.filter((x) => x.skolearFagId === fag.id);
+  // Gruppene i faget (SPEC §3.2.1) og klassene de kan være i.
+  const [grupper, setGrupper] = useState<Gruppe[]>([]);
+  const [klasseliste, setKlasseliste] = useState<Klasse[]>([]);
+  const [gruppeversjon, setGruppeversjon] = useState(0);
   useEffect(() => {
     void hentVurderingsskalaer().then(setVurderingsskalaer);
-    void hentOkter(skolearId).then((o) =>
-      setOkterIFag(o.filter((x) => x.skolearFagId === fag.id)),
-    );
-  }, [skolearId, fag.id]);
+    void hentOkter(skolearId).then(setAlleOkter);
+    void hentGrupper(fag.id).then(setGrupper);
+    void hentKlasser(skolearId).then(setKlasseliste);
+  }, [skolearId, fag.id, gruppeversjon]);
+  useEffect(() => lyttElever(() => setGruppeversjon((v) => v + 1)), []);
   // Dagene faget faktisk har økter, når ingenting er satt.
   const fraOkter = [
     ...new Set(
@@ -119,7 +140,6 @@ export function FagPanel({
       ),
     ),
   ];
-  const tider = fasteTider(okterIFag, idag());
   // Telles opp når en elev endres et annet sted, så elevlista hentes på nytt.
   const [elevversjon, setElevversjon] = useState(0);
 
@@ -244,7 +264,7 @@ export function FagPanel({
             hint="Står i menyen, på øktene og i kalenderen."
           >
             <Skrivefelt
-              verdi={fag.kode}
+              verdi={fag.grunnkode}
               bredde="w-[140px]"
               lagre={async (v) => {
                 if (!v) return;
@@ -300,94 +320,267 @@ export function FagPanel({
         </Seksjon>
 
         {/*
-          Grupper (41.5): faget i én gruppe. Flere grupper samme år (SPEC
-          §3.2.1) kommer med datamodellen; da får denne tabellen én rad per
-          gruppe og «Legg til en gruppe til».
+          Grupper (41.5, SPEC §3.2.1): én rad per klasse eller gruppe, med
+          elever, dager og tid, rom og årsplan. «Endre» på denne gruppa
+          åpner feltene her; på en annen åpner den gruppas egen side.
         */}
         <Seksjon tittel="Grupper">
-          <div className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1.4fr)_100px_70px] items-center gap-4 border-b border-linje-medium pb-2 text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
+          <div className="grid grid-cols-[minmax(0,1fr)_64px_minmax(0,1.3fr)_80px_minmax(0,1fr)_70px] items-center gap-4 border-b border-linje-medium pb-2 text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
             <span>Gruppe</span>
             <span>Elever</span>
             <span>Dager og tid</span>
             <span>Rom</span>
+            <span>Årsplan</span>
             <span />
           </div>
-          <div className="grid min-h-[48px] grid-cols-[minmax(0,1fr)_80px_minmax(0,1.4fr)_100px_70px] items-center gap-4 border-b border-linje-svak text-[calc(14px*var(--tekst-skala))]">
-            <span className="font-medium">
-              {klasser.length ? oppramsing(klasser) : fag.kode}
-            </span>
-            <span className="tabular-nums">{elever.length}</span>
-            <span className="text-blekk-dempet">{tider || "–"}</span>
-            <span className="text-blekk-dempet">{fag.rom ?? "–"}</span>
-            <button
-              onClick={() => setEndrerGruppe(!endrerGruppe)}
-              className="justify-self-end text-aksent hover:underline"
-            >
-              {endrerGruppe ? "Ferdig" : "Endre"}
-            </button>
-          </div>
-          {endrerGruppe && (
-            <div className="border-b border-linje-svak py-3">
-              <Linje etikett="Dager">
-                <span className="flex gap-1">
-                  {DAGER.map((d, i) => {
-                    const pa = dager.includes(i + 1);
-                    return (
-                      <button
-                        key={d}
-                        aria-pressed={pa}
-                        onClick={() =>
+          {grupper.map((gr) => {
+            const her = gr.id === fag.id;
+            const t = fasteTider(
+              alleOkter.filter((o) => o.skolearFagId === gr.id),
+              idag(),
+            );
+            const folger = grupper.find((x) => x.id === gr.fellesPlanId);
+            return (
+              <div key={gr.id}>
+                <div
+                  className={`grid min-h-[48px] grid-cols-[minmax(0,1fr)_64px_minmax(0,1.3fr)_80px_minmax(0,1fr)_70px] items-center gap-4 border-b border-linje-svak text-[calc(14px*var(--tekst-skala))] ${
+                    her && grupper.length > 1 ? "bg-flate-svak" : ""
+                  }`}
+                >
+                  <span className="truncate font-medium">
+                    {gr.gruppe ||
+                      (klasser.length ? oppramsing(klasser) : fag.grunnkode)}
+                  </span>
+                  <span className="tabular-nums">{gr.elever}</span>
+                  <span className="truncate text-blekk-dempet">{t || "–"}</span>
+                  <span className="text-blekk-dempet">{gr.rom ?? "–"}</span>
+                  <span className="truncate text-blekk-dempet">
+                    {folger ? `følger ${folger.gruppe}` : "egen"}
+                  </span>
+                  <button
+                    onClick={() =>
+                      her
+                        ? setEndrerGruppe(!endrerGruppe)
+                        : onApneGruppe?.(gr.id)
+                    }
+                    className="justify-self-end text-aksent hover:underline"
+                  >
+                    {her && endrerGruppe ? "Ferdig" : "Endre"}
+                  </button>
+                </div>
+                {her && endrerGruppe && (
+                  <div className="border-b border-linje-svak py-3">
+                    {grupper.length > 1 && (
+                      <Linje etikett="Navn på gruppa">
+                        <Skrivefelt
+                          verdi={gr.gruppe}
+                          bredde="w-[200px]"
+                          lagre={async (v) => {
+                            if (!v || v === gr.gruppe) return;
+                            if (grupper.some((x) => x.gruppe === v)) {
+                              visToast(
+                                `Faget har alt en gruppe som heter ${v}.`,
+                              );
+                              return;
+                            }
+                            await endreGruppe(gr.id, { gruppe: v });
+                            onEndret();
+                          }}
+                        />
+                      </Linje>
+                    )}
+                    <Linje
+                      etikett="Klasse"
+                      hint="Har du faget i en klasse, står klassen alltid i navnet: «ENG 1STA»."
+                    >
+                      <Velger
+                        verdi={gr.klasseId ?? ""}
+                        settVerdi={async (v) => {
+                          const k = klasseliste.find((x) => x.id === v);
+                          const navn =
+                            k &&
+                            !grupper.some(
+                              (x) => x.id !== gr.id && x.gruppe === k.navn,
+                            )
+                              ? k.navn
+                              : gr.gruppe;
+                          await endreGruppe(gr.id, {
+                            klasse_id: v || null,
+                            gruppe: navn,
+                          });
+                          onEndret();
+                        }}
+                        valg={[
+                          {
+                            verdi: "",
+                            tekst: "Ingen, en gruppe",
+                            dempet: true,
+                          },
+                          ...klasseliste.map((k) => ({
+                            verdi: k.id,
+                            tekst: k.navn,
+                          })),
+                        ]}
+                      />
+                    </Linje>
+                    <Linje etikett="Dager">
+                      <span className="flex gap-1">
+                        {DAGER.map((d, i) => {
+                          const pa = dager.includes(i + 1);
+                          return (
+                            <button
+                              key={d}
+                              aria-pressed={pa}
+                              onClick={() =>
+                                void lagreIAr({
+                                  ukedager: pa
+                                    ? dager.filter((x) => x !== i + 1)
+                                    : [...dager, i + 1],
+                                })
+                              }
+                              className={`h-9 w-11 rounded-vanlig text-[calc(14px*var(--tekst-skala))] ${
+                                pa
+                                  ? "bg-valgt font-medium text-aksent"
+                                  : "text-blekk-dempet hover:bg-flate"
+                              }`}
+                            >
+                              {d}
+                            </button>
+                          );
+                        })}
+                      </span>
+                    </Linje>
+                    <Linje etikett="Lengde på øktene">
+                      <Velger
+                        verdi={String(fag.standardVarighetMin ?? "")}
+                        settVerdi={(v) =>
                           void lagreIAr({
-                            ukedager: pa
-                              ? dager.filter((x) => x !== i + 1)
-                              : [...dager, i + 1],
+                            standard_varighet_min: v ? Number(v) : null,
                           })
                         }
-                        className={`h-9 w-11 rounded-vanlig text-[calc(14px*var(--tekst-skala))] ${
-                          pa
-                            ? "bg-valgt font-medium text-aksent"
-                            : "text-blekk-dempet hover:bg-flate"
-                        }`}
+                        valg={[
+                          {
+                            verdi: "",
+                            tekst: "Som i innstillingene",
+                            dempet: true,
+                          },
+                          ...[
+                            ...new Set([
+                              ...LENGDER,
+                              ...(fag.standardVarighetMin
+                                ? [fag.standardVarighetMin]
+                                : []),
+                            ]),
+                          ]
+                            .sort((a, b) => a - b)
+                            .map((m) => ({
+                              verdi: String(m),
+                              tekst: `${m} min`,
+                            })),
+                        ]}
+                      />
+                    </Linje>
+                    <Linje
+                      etikett="Rom"
+                      hint="Brukes av klassekartet og nye økter."
+                    >
+                      <Skrivefelt
+                        verdi={fag.rom}
+                        plassholder="R204"
+                        bredde="w-[140px]"
+                        lagre={(v) => lagreIAr({ rom: v })}
+                      />
+                    </Linje>
+                    {grupper.length > 1 && (
+                      <Linje
+                        etikett="Årsplan"
+                        hint="«Følger» betyr at temaene og øktene kopieres fra den andre gruppa når du henter dem. Du skårer, logger og vurderer hver gruppe for seg."
                       >
-                        {d}
-                      </button>
-                    );
-                  })}
-                </span>
-              </Linje>
-              <Linje etikett="Lengde på øktene">
-                <Velger
-                  verdi={String(fag.standardVarighetMin ?? "")}
-                  settVerdi={(v) =>
-                    void lagreIAr({
-                      standard_varighet_min: v ? Number(v) : null,
-                    })
-                  }
-                  valg={[
-                    { verdi: "", tekst: "Som i innstillingene", dempet: true },
-                    ...[
-                      ...new Set([
-                        ...LENGDER,
-                        ...(fag.standardVarighetMin
-                          ? [fag.standardVarighetMin]
-                          : []),
-                      ]),
-                    ]
-                      .sort((a, b) => a - b)
-                      .map((m) => ({ verdi: String(m), tekst: `${m} min` })),
-                  ]}
-                />
-              </Linje>
-              <Linje etikett="Rom" hint="Brukes av klassekartet og nye økter.">
-                <Skrivefelt
-                  verdi={fag.rom}
-                  plassholder="R204"
-                  bredde="w-[140px]"
-                  lagre={(v) => lagreIAr({ rom: v })}
-                />
-              </Linje>
-            </div>
-          )}
+                        <span className="flex flex-wrap items-center gap-3">
+                          <Velger
+                            verdi={gr.fellesPlanId ?? ""}
+                            settVerdi={async (v) => {
+                              try {
+                                await settFellesPlan(gr.id, v || null);
+                              } catch (e) {
+                                visToast((e as Error).message);
+                                return;
+                              }
+                              setGruppeversjon((x) => x + 1);
+                              onEndret();
+                            }}
+                            valg={[
+                              { verdi: "", tekst: "Egen" },
+                              ...grupper
+                                .filter(
+                                  (x) => x.id !== gr.id && !x.fellesPlanId,
+                                )
+                                .map((x) => ({
+                                  verdi: x.id,
+                                  tekst: `Følger ${x.gruppe}`,
+                                })),
+                            ]}
+                          />
+                          {folger && (
+                            <Knapp
+                              onClick={async () => {
+                                const r = await kopierPlan(folger.id, gr.id);
+                                visToast(
+                                  `Hentet fra ${folger.gruppe}: ${r.okter} økter, ${r.perioder} perioder, ${r.vurderinger} vurderinger` +
+                                    (r.igjen
+                                      ? `. ${r.igjen} økter fikk ikke plass`
+                                      : ""),
+                                );
+                                onEndret();
+                              }}
+                            >
+                              Hent endringene fra {folger.gruppe}
+                            </Knapp>
+                          )}
+                        </span>
+                      </Linje>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[calc(14px*var(--tekst-skala))]">
+            <button
+              onClick={async () => {
+                const id = await leggTilGruppe(fag.id);
+                const forste = grupper[0];
+                const navnNa = (await hentGrupper(fag.id)).find(
+                  (x) => x.id === id,
+                )?.gruppe;
+                const forsteNavn = (await hentGrupper(fag.id)).find(
+                  (x) => x.id === forste?.id,
+                )?.gruppe;
+                // Spør én gang om felles årsplan (36.5).
+                if (
+                  forste &&
+                  (await bekreft(
+                    `Skal ${navnNa} følge samme årsplan som ${forsteNavn}?\n\nPerioder, temaer og vurderinger kopieres når ${navnNa} har økter. Skåring, logg og elever er alltid hver gruppes egne.`,
+                  ))
+                ) {
+                  await settFellesPlan(id, forste.id);
+                  await kopierPlan(forste.id, id);
+                }
+                setGruppeversjon((x) => x + 1);
+                onEndret();
+              }}
+              className="text-aksent hover:underline"
+            >
+              + Legg til en gruppe til
+            </button>
+            {grupper.length <= 1 && (
+              <span className="text-blekk-dempet">
+                Har du faget med flere elevgrupper samme år, for eksempel Gruppe
+                1 og Gruppe 2 eller 1STA og 1STB? Hver gruppe får egne elever,
+                dager, rom og økter.
+              </span>
+            )}
+          </p>
         </Seksjon>
 
         <Seksjon tittel="Timer og økter">
@@ -731,6 +924,17 @@ function Klasseliste({
   const kanOpprette = ord.length >= 2 && treff.length === 0;
 
   async function leggTil(elevId: string) {
+    // Høyst én gruppe per fag per år (SPEC §3.2.1): spør om eleven flyttes.
+    const fra = await annenGruppe(elevId, fag.id);
+    if (fra) {
+      if (
+        !(await bekreft(
+          `Eleven står alt i ${fra.navn}. Flytte eleven hit til ${fag.kode}?\n\nSkåringene i ${fra.navn} blir liggende der.`,
+        ))
+      )
+        return;
+      await frakobleFag(elevId, fra.id);
+    }
     await koblePaFag(elevId, fag.id);
     setSok("");
     setMarkert(0);

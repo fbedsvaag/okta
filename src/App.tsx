@@ -893,6 +893,10 @@ export default function App() {
                         onApneVurdering={(id) => ark.current?.apneVurdering(id)}
                         onApneVurderinger={() => ga("vurderinger")}
                         onLimInn={() => ga("liminn", apneId)}
+                        onApneGruppe={(id) => {
+                          setOktFag(id);
+                          ga("fagside", id);
+                        }}
                       />
                     </div>
                   )}

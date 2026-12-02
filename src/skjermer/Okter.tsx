@@ -1,3 +1,4 @@
+import { kortFagkode } from "../data/fag";
 import {
   useEffect,
   useLayoutEffect,
@@ -1368,7 +1369,10 @@ function Liste({
                   {visFag && (
                     <span className="flex min-w-0 items-center gap-1.5">
                       <Fagfirkant farge={o.farge} />
-                      <Kappet verdi={o.fagKode} klasse="font-medium" />
+                      <Kappet
+                        verdi={kortFagkode(o.fagKode)}
+                        klasse="font-medium"
+                      />
                     </span>
                   )}
                   {/*

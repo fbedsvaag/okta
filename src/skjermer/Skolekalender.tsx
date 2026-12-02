@@ -1,3 +1,4 @@
+import { kortFagkode } from "../data/fag";
 import {
   Fragment,
   useEffect,
@@ -826,7 +827,7 @@ function Dag({
                 className="min-w-0 truncate font-semibold"
                 style={{ color: o.farge ? fagfarge(o.farge) : undefined }}
               >
-                {o.fagKode}
+                {kortFagkode(o.fagKode)}
               </span>
               {o.klokkeslett && (
                 <span className="shrink-0 tabular-nums text-blekk-dempet">
