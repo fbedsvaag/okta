@@ -96,7 +96,7 @@ export async function hentInnsatslinjer(
     rod: number;
   }>(
     `SELECT sf.id AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS kode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS kode,
             f.farge,
             o.dato,
             SUM(CASE WHEN sv.farge = 'gronn' THEN 1 ELSE 0 END) AS gronn,
@@ -266,7 +266,7 @@ export async function hentTimeregnskap(
     }
   >(
     `SELECT sf.id                                   AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS kode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS kode,
             f.navn                                  AS navn,
             f.farge                                 AS farge,
             sf.arstimetall                          AS arstimetall,
@@ -416,7 +416,7 @@ export async function hentKommendeVurderinger(
        SELECT v.id     AS vurderingId,
               v.tittel AS tittel,
               v.frist  AS frist,
-              COALESCE(NULLIF(f.alias, ''), f.kode) AS kode,
+              (SELECT kode FROM fagvisning WHERE id = sf.id) AS kode,
               f.farge  AS farge,
               (SELECT COUNT(*) FROM vurderingsresultat vr
                 WHERE vr.vurdering_id = v.id AND vr.slettet IS NULL

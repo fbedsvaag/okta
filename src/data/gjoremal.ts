@@ -133,7 +133,7 @@ export async function hentGjoremal(skolearId: string): Promise<Gjoremal[]> {
     dato: string;
     logg: string;
   }>(
-    `SELECT o.id, COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+    `SELECT o.id, (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             o.dato, o.logg
        FROM okt o
        JOIN skolear_fag sf ON sf.id = o.skolear_fag_id
@@ -300,7 +300,7 @@ export async function hentLogg(
     endret: string;
   }>(
     `SELECT n.id AS notatId, n.elev_id AS elevId, e.fornavn, e.etternavn,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             n.tekst, n.lukket AS dato, n.endret
        FROM elevnotat n
        JOIN elev e ON e.id = n.elev_id AND e.slettet IS NULL

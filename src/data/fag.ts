@@ -12,8 +12,21 @@ export type FagIAr = {
   id: string;
   /** fag.id — banken */
   fagId: string;
-  /** det faget kalles: aliaset hvis det finnes, ellers koden */
+  /**
+   * det faget kalles, med klassen eller gruppa (SPEC §3.2.1): «ENG 1STA»,
+   * «MFL2 Gruppe 1», eller bare «MFL2» når faget har én gruppe
+   */
   kode: string;
+  /** som `kode`, forkortet der det er trangt: «MFL2 G1» */
+  kortkode: string;
+  /** fagets navn uten gruppa: aliaset, ellers koden */
+  grunnkode: string;
+  /** gruppas navn: «1STA», «Gruppe 2»; '' = faget har bare én */
+  gruppe: string;
+  /** klassen faget er i, eller null for en gruppe */
+  klasseId: string | null;
+  /** gruppa hvis årsplan denne følger (36.5), eller null */
+  fellesPlanId: string | null;
   /** fagets egen kode i banken, f.eks. SAM3045 — uansett alias */
   fagkode: string;
   navn: string;
@@ -78,7 +91,12 @@ export async function hentFagIAr(
             f.id             AS fagId,
             -- Det læreren kaller faget: aliaset, ellers koden. Den offisielle
             -- koden står i fagkode, der den trengs (øktkoder, redigering).
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS kode,
+            v.kode           AS kode,
+            v.kortkode       AS kortkode,
+            v.grunnkode      AS grunnkode,
+            sf.gruppe        AS gruppe,
+            sf.klasse_id     AS klasseId,
+            sf.felles_plan_id AS fellesPlanId,
             f.kode           AS fagkode,
             f.navn           AS navn,
             f.farge          AS farge,
@@ -94,9 +112,10 @@ export async function hentFagIAr(
             sf.arkivert
        FROM skolear_fag sf
        JOIN fag f ON f.id = sf.fag_id AND f.slettet IS NULL
+       JOIN fagvisning v ON v.id = sf.id
       WHERE sf.skolear_id = $1 AND sf.slettet IS NULL
         AND ($2 = 1 OR sf.arkivert IS NULL)
-      ORDER BY f.kode`,
+      ORDER BY f.kode, sf.gruppe`,
     [skolearId, medArkiverte ? 1 : 0],
   );
   return rader.map((r) => ({

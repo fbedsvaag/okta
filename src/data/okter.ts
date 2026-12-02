@@ -86,7 +86,7 @@ export async function hentOkter(skolearId: string): Promise<Okt[]> {
     `SELECT o.id,
             o.kode,
             o.skolear_fag_id AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             f.navn           AS fagNavn,
             f.farge          AS farge,
             o.periode_id     AS periodeId,
@@ -213,7 +213,12 @@ async function lagOktkode(
   dato: string,
 ): Promise<string> {
   const [ar, maned] = dato.split("-");
-  const prefiks = `${ar.slice(2)}${maned}-${fagKode}-`;
+  // «ENG 1STA» blir «ENG-1STA», «MFL2 Gruppe 1» blir «MFL2-G1» (§3.2.1).
+  const kode = fagKode
+    .replace(/Gruppe\s+/g, "G")
+    .trim()
+    .replace(/\s+/g, "-");
+  const prefiks = `${ar.slice(2)}${maned}-${kode}-`;
   const koder = await hent<{ kode: string | null }>(
     `SELECT kode FROM okt
       WHERE skolear_fag_id = $1 AND dato LIKE $2`,

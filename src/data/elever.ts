@@ -185,7 +185,7 @@ export async function hentElever(skolearId: string): Promise<ElevRad[]> {
     skolearFagId: string;
     kode: string;
   }>(
-    `SELECT ef.elev_id AS elevId, sf.id AS skolearFagId, COALESCE(NULLIF(f.alias, ''), f.kode) AS kode
+    `SELECT ef.elev_id AS elevId, sf.id AS skolearFagId, (SELECT kode FROM fagvisning WHERE id = sf.id) AS kode
        FROM elev_fag ef
        JOIN skolear_fag sf ON sf.id = ef.skolear_fag_id
                           AND sf.slettet IS NULL AND sf.skolear_id = $1

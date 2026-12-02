@@ -108,7 +108,7 @@ export async function hentHeatmap(
     }
   >(
     `SELECT sf.id   AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             f.navn  AS fagNavn,
             f.farge AS farge,
             o.id    AS oktId,
@@ -175,7 +175,7 @@ export async function hentElevFag(
   }[]
 > {
   return hent(
-    `SELECT sf.id AS skolearFagId, COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode, f.navn AS fagNavn, f.farge
+    `SELECT sf.id AS skolearFagId, (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode, f.navn AS fagNavn, f.farge
        FROM elev_fag ef
        JOIN skolear_fag sf ON sf.id = ef.skolear_fag_id
                           AND sf.slettet IS NULL AND sf.skolear_id = $2
@@ -193,7 +193,7 @@ export async function hentElevVurderinger(
   return hent<ElevVurdering>(
     `SELECT vu.id AS vurderingId,
             sf.id AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             vu.tittel, vu.type, vu.frist, vu.utkast,
             sv.kode AS resultat,
             COALESCE(r.levert, 0) AS levert,

@@ -274,6 +274,12 @@ fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/042_maal_status.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 43,
+            description: "flere klasser og grupper i samme fag",
+            sql: include_str!("../migrations/043_grupper_i_fag.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

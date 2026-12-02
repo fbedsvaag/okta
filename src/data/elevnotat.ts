@@ -60,7 +60,7 @@ export async function hentElevnotater(elevId: string): Promise<Elevnotat[]> {
             n.elev_id          AS elevId,
             n.skolear_id       AS skolearId,
             n.skolear_fag_id   AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             n.dato, n.tekst, n.frist, n.lukket,
             n.samtale_id       AS samtaleId,
             n.skal_folges_opp  AS skalFolgesOpp
@@ -264,7 +264,7 @@ export type Oktnotat = {
 export async function hentOktnotater(elevId: string): Promise<Oktnotat[]> {
   return hent<Oktnotat>(
     `SELECT n.id, o.id AS oktId, o.dato,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             f.farge AS fagFarge,
             o.tema, n.tekst, sv.farge, sv.kode AS verdi
        FROM oktnotat n

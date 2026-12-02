@@ -319,7 +319,7 @@ export async function hentElevoversikt(
     ),
     hent<{ fagKode: string; farge: string | null; n: number }>(
       `SELECT fagKode, farge, n FROM (
-         SELECT COALESCE(NULLIF(fa.alias, ''), fa.kode) AS fagKode,
+         SELECT (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
                 sv.farge,
                 ROW_NUMBER() OVER (PARTITION BY o.skolear_fag_id
                                    ORDER BY o.dato DESC, o.klokkeslett DESC) AS n

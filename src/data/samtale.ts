@@ -802,7 +802,7 @@ export async function hentSamtaledager(
     `SELECT d.id,
             d.skolear_id     AS skolearId,
             d.skolear_fag_id AS skolearFagId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             d.vurdering_id   AS vurderingId,
             d.samtalerunde_id AS samtalerundeId,
             o.id             AS oktId,

@@ -353,7 +353,7 @@ export async function hentKart(
   }>(
     `SELECT k.id, k.endret, k.skolear_id AS skolearId, k.kilde_type AS kildeType,
             k.kilde_id AS kildeId,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode, f.farge,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode, f.farge,
             kl.navn AS klasse, r.id AS romId, r.navn AS romNavn,
             k.innstillinger
        FROM klassekart k

@@ -200,7 +200,7 @@ async function samle(skolearId: string) {
   // elevnotat, §4.10). Notatene fra mentorsamtalene er holdt utenfor.
   const notater = await hent<NotatRad>(
     `SELECT n.elev_id AS elevId, e.fornavn, e.etternavn, n.dato,
-            COALESCE(NULLIF(f.alias, ''), f.kode) AS fagKode,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
             n.tekst, n.skal_folges_opp AS skalFolgesOpp, n.frist, n.lukket,
             (n.samtale_id IS NOT NULL) AS fraSamtale
        FROM elevnotat n
