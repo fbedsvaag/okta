@@ -10,7 +10,7 @@ import {
   type Samtaledag,
 } from "../../data/samtale";
 import { type Elevnotat } from "../../data/elevnotat";
-import { Ikon, Kappet } from "../../ui/felles";
+import { Kappet } from "../../ui/felles";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { Ticker } from "../../ui/Ticker";
 import { Temarute, langDato } from "./deler";
@@ -152,15 +152,16 @@ export function Timeplan({
         <section key={d.dag.id}>
           {/* Dagen i Light (DESIGN.md §10), med tid og antall ved siden av. */}
           <div className="flex flex-wrap items-baseline gap-x-3 border-b border-linje pb-2">
-            <h2 className="text-[calc(26px*var(--tekst-skala))] font-light leading-tight tracking-overskrift first-letter:uppercase">
+            {/* Dagen som liten overskrift (41.7), ikke større enn tittelen. */}
+            <h2 className="text-[calc(15px*var(--tekst-skala))] font-semibold first-letter:uppercase">
               {langDato(d.dag.dato)}
             </h2>
-            <span className="text-liten tabular-nums text-blekk-dempet">
-              {d.dag.fra}–{d.dag.til} ·{" "}
+            <span className="text-[calc(14px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
+              {d.dag.fra}–{d.dag.til},{" "}
               {d.rader.reduce((n, r) => n + r.medlemmer.length, 0)} elever
               {d.rader.some((r) => r.medlemmer.length > 1) &&
                 ` i ${d.rader.length} grupper`}
-              {d.dag.oktId && " · økt"}
+              {d.dag.oktId && ", i økta"}
             </span>
           </div>
 
@@ -273,7 +274,7 @@ export function Timeplan({
                   <div
                     data-dra-innhold={r.elevId}
                     style={stil(dagIdx, radIdx)}
-                    className={`flex min-w-0 flex-1 items-center gap-3 ${
+                    className={`group/rad flex min-w-0 flex-1 items-center gap-3 ${
                       erDratt(dagIdx, radIdx)
                         ? "relative z-20 -my-2 -ml-2 rounded-vanlig bg-ark py-2 pl-2 shadow-[var(--shadow-ark)]"
                         : ""
@@ -344,65 +345,54 @@ export function Timeplan({
                     <span className="hidden w-28 shrink-0 text-right text-liten text-blekk-dempet @3xl:block">
                       {r.motte ? notis : "møtte ikke"}
                     </span>
-                    {r.samtaleId && r.medlemmer.length === 1 ? (
+                    {/* Notat, Lås og Møtte ikke som ord (41.7), ikke
+                        ikoner. De står når raden er under pekeren, eller
+                        når de er slått på. */}
+                    <span className="flex shrink-0 items-center gap-1 text-[calc(13px*var(--tekst-skala))]">
+                      {r.samtaleId && r.medlemmer.length === 1 && (
+                        <button
+                          data-ikke-dra
+                          onClick={() => onApneNotat(r, d.dag)}
+                          className={`h-8 rounded-vanlig px-2 hover:bg-flate ${
+                            notater.has(r.elevId)
+                              ? "text-aksent"
+                              : "text-blekk-dempet opacity-0 hover:text-blekk focus:opacity-100 group-hover/rad:opacity-100"
+                          }`}
+                        >
+                          {notater.has(r.elevId) ? "Notat ✓" : "Notat"}
+                        </button>
+                      )}
                       <button
                         data-ikke-dra
-                        onClick={() => onApneNotat(r, d.dag)}
+                        onClick={() => onLas(r.elevId)}
                         title={
-                          notater.has(r.elevId)
-                            ? "Notatet fra samtalen"
-                            : "Ta notat fra samtalen"
+                          erLast
+                            ? "Eleven trekkes om igjen"
+                            : "Eleven beholder plass og oppgave når du trekker på nytt"
                         }
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-vanlig ${
-                          notater.has(r.elevId)
-                            ? "text-aksent hover:bg-flate"
-                            : "text-blekk-svakest hover:bg-flate hover:text-blekk"
+                        className={`h-8 rounded-vanlig px-2 hover:bg-flate ${
+                          erLast
+                            ? "text-blekk"
+                            : "text-blekk-dempet opacity-0 hover:text-blekk focus:opacity-100 group-hover/rad:opacity-100"
                         }`}
                       >
-                        <Ikon
-                          navn={notater.has(r.elevId) ? "notat-fylt" : "notat"}
-                        />
+                        {erLast ? "Lås opp" : "Lås"}
                       </button>
-                    ) : (
-                      <span className="w-7 shrink-0" />
-                    )}
-                    <button
-                      data-ikke-dra
-                      onClick={() => onLas(r.elevId)}
-                      title={
-                        erLast
-                          ? "Lås opp: eleven trekkes om igjen"
-                          : "Lås: eleven beholder plass og tema"
-                      }
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-vanlig ${
-                        erLast
-                          ? "text-blekk"
-                          : "text-blekk-svakest hover:bg-flate hover:text-blekk"
-                      }`}
-                    >
-                      <Ikon navn={erLast ? "las-fylt" : "apen-las"} />
-                    </button>
-                    {r.samtaleId && r.medlemmer.length === 1 ? (
-                      <button
-                        data-ikke-dra
-                        onClick={() => onMotte(r)}
-                        aria-pressed={!r.motte}
-                        title={
-                          r.motte
-                            ? "Møtte ikke: raden blir stående med klokkeslettet sitt"
-                            : "Møtte likevel"
-                        }
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-vanlig ${
-                          r.motte
-                            ? "text-blekk-svakest hover:bg-flate hover:text-blekk"
-                            : "text-feil"
-                        }`}
-                      >
-                        <Ikon navn="motte-ikke" />
-                      </button>
-                    ) : (
-                      <span className="w-7 shrink-0" />
-                    )}
+                      {r.samtaleId && r.medlemmer.length === 1 && (
+                        <button
+                          data-ikke-dra
+                          onClick={() => onMotte(r)}
+                          aria-pressed={!r.motte}
+                          className={`h-8 rounded-vanlig px-2 hover:bg-flate ${
+                            r.motte
+                              ? "text-blekk-dempet opacity-0 hover:text-blekk focus:opacity-100 group-hover/rad:opacity-100"
+                              : "text-feil"
+                          }`}
+                        >
+                          {r.motte ? "Møtte ikke" : "Møtte likevel"}
+                        </button>
+                      )}
+                    </span>
                   </div>
                 </div>
               </Fragment>,

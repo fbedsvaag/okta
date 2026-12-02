@@ -53,7 +53,7 @@ import {
 import { invoke } from "@tauri-apps/api/core";
 import { mentorStatus, publiserMentor } from "../data/caldav";
 import { hentNotatPerElev, type Elevnotat } from "../data/elevnotat";
-import { Bryter, Fagfirkant, Ikon, Tomtilstand } from "../ui/felles";
+import { Bryter, Fagfirkant, Ikon, Mermeny, Tomtilstand } from "../ui/felles";
 import { blokkering, rodekart, type Fridag } from "../data/kalender";
 import { hentFridager } from "../data/skolear";
 import { IVerktoylinja } from "../ui/Verktoylinje";
@@ -1373,35 +1373,47 @@ export function Samtaler({
                     "Kopier til Teams"
                   )}
                 </Verktoyknapp>
-                <Verktoyknapp onKlikk={() => void tilMarkdown()}>
-                  {kopiert === "md" ? (
-                    <>
-                      <Ikon navn="hake" /> Kopiert
-                    </>
-                  ) : (
-                    "Markdown"
-                  )}
-                </Verktoyknapp>
-                <Verktoyknapp onKlikk={() => void invoke("skriv_ut")}>
-                  Skriv ut …
-                </Verktoyknapp>
               </>
             )}
-            {dager.length > 0 && (
-              <Verktoyknapp
-                farlig
-                onKlikk={() =>
-                  void slettPlan(
-                    dager,
-                    modus === "mentor"
-                      ? "mentorsamtalene"
-                      : (fag.find((f) => f.id === fagId)?.kode ?? "faget"),
-                  )
-                }
-              >
-                Slett planen
-              </Verktoyknapp>
-            )}
+            {/* Markdown, Skriv ut og Slett i ⋯ (41.7, 41.9). */}
+            <Mermeny
+              tittel="Mer for samtaleplanen"
+              valg={[
+                ...(trekning !== null
+                  ? [
+                      {
+                        tekst:
+                          kopiert === "md"
+                            ? "Kopiert ✓"
+                            : "Kopier som Markdown",
+                        onKlikk: () => void tilMarkdown(),
+                      },
+                      {
+                        tekst: "Skriv ut …",
+                        tast: "⌘P",
+                        onKlikk: () => void invoke("skriv_ut"),
+                      },
+                    ]
+                  : []),
+                ...(dager.length > 0
+                  ? [
+                      "skille" as const,
+                      {
+                        tekst: "Slett planen…",
+                        farlig: true,
+                        onKlikk: () =>
+                          void slettPlan(
+                            dager,
+                            modus === "mentor"
+                              ? "mentorsamtalene"
+                              : (fag.find((f) => f.id === fagId)?.kode ??
+                                  "faget"),
+                          ),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </span>
         </IVerktoylinja>
 
@@ -1411,18 +1423,12 @@ export function Samtaler({
               verdi={visning}
               settVerdi={(v) => setVisning(v as Visning)}
               valg={[
-                { id: "timeplan", navn: "Timeplan" },
+                { id: "timeplan", navn: "Tidsplan" },
                 { id: "fordeling", navn: "Fordeling" },
                 { id: "alfabetisk", navn: "Alfabetisk" },
                 // Fordelingen handler om temaene, og mentorsamtalen har ingen.
               ].filter((v) => !(v.id === "fordeling" && modus === "mentor"))}
             />
-            {visning === "timeplan" && (
-              <span className="text-liten text-blekk-svak">
-                Klikk på et navn for å ta notat fra samtalen. Dra en rad for å
-                flytte; nederste halvdel = etter denne.
-              </span>
-            )}
           </div>
         )}
 
