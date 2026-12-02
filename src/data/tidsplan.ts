@@ -120,6 +120,56 @@ export function leggUtTidsplan(
   pause: number,
 ): Utlagtdag[] {
   const antall = fordelPaTidsplan(rekkefolge.length, dager, perElev, pause);
+  return leggUtMedAntall(rekkefolge, dager, antall, perElev, pause);
+}
+
+/**
+ * Mentortidsplanen (41.6): dagene fylles i rekkefølge, og en dag med
+ * slutttid (`til` etter `fra`) tar ikke flere enn det er tid til. De som
+ * ikke får plass, står i `utenTid` til det legges til en dag.
+ */
+export function leggUtMedSlutt(
+  rekkefolge: string[],
+  dager: Tidsplandag[],
+  perElev: number,
+  pause: number,
+): { dager: Utlagtdag[]; utenTid: string[] } {
+  let igjen = rekkefolge.length;
+  const antall = dager.map((d) => {
+    const kap =
+      d.til && tilMin(d.til) > tilMin(d.fra)
+        ? kapasitet(
+            {
+              fra: d.fra,
+              til: d.til,
+              lunsjFra:
+                d.lunsjFra && tilMin(d.lunsjFra) > tilMin(d.fra)
+                  ? d.lunsjFra
+                  : null,
+              lunsjMin: d.lunsjMin,
+            },
+            perElev,
+            pause,
+          )
+        : Infinity;
+    const n = Math.min(kap, igjen);
+    igjen -= n;
+    return n;
+  });
+  const brukt = antall.reduce((a, b) => a + b, 0);
+  return {
+    dager: leggUtMedAntall(rekkefolge, dager, antall, perElev, pause),
+    utenTid: rekkefolge.slice(brukt),
+  };
+}
+
+function leggUtMedAntall(
+  rekkefolge: string[],
+  dager: Tidsplandag[],
+  antall: number[],
+  perElev: number,
+  pause: number,
+): Utlagtdag[] {
   let i = 0;
   return dager.map((dag, d) => {
     const elever = rekkefolge.slice(i, i + antall[d]);
@@ -342,8 +392,13 @@ export async function skrivTidsplan(
   min: number,
   pause: number,
   tema: (elevId: string) => string | null,
+  /** mentortidsplanen (41.6): dager med slutttid tar ikke flere */
+  medSlutt = false,
 ): Promise<void> {
-  for (const d of leggUtTidsplan(rekke, dager, min, pause)) {
+  const utlagt = medSlutt
+    ? leggUtMedSlutt(rekke, dager, min, pause).dager
+    : leggUtTidsplan(rekke, dager, min, pause);
+  for (const d of utlagt) {
     await lagreTrekning(
       d.dag.id,
       d.rader.flatMap((r) =>
@@ -355,8 +410,10 @@ export async function skrivTidsplan(
         })),
       ),
     );
-    // En dag i en økt beholder øktas slutt.
-    if (!d.dag.oktId)
+    // En dag i en økt beholder øktas slutt, og en mentordag sin egen.
+    const fastSlutt =
+      medSlutt && !!d.dag.til && tilMin(d.dag.til) > tilMin(d.dag.fra);
+    if (!d.dag.oktId && !fastSlutt)
       await endreSamtaledag(d.dag.id, { til: d.slutt ?? d.dag.fra });
   }
 }

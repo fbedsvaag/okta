@@ -6,6 +6,7 @@ import {
   flyttMedlem,
   iGrupper,
   leggUtTidsplan,
+  leggUtMedSlutt,
   oppsummering,
   rekkefolgeIDagene,
   type Tidsplandag,
@@ -104,5 +105,35 @@ describe("gruppesamtaler (34.2)", () => {
     ]);
     // En som alt står alene, blir stående.
     expect(flyttMedlem(["a", "b"], "a", null)).toEqual(["a", "b"]);
+  });
+});
+
+describe("leggUtMedSlutt (41.6)", () => {
+  const dag = (id: string, fra: string, til?: string) => ({
+    id,
+    dato: "2026-10-28",
+    fra,
+    til,
+    lunsjFra: null,
+    lunsjMin: null,
+  });
+  const elever = Array.from({ length: 16 }, (_, i) => `e${i + 1}`);
+
+  it("fyller dagen til slutttida, og resten venter på en dag", () => {
+    const r = leggUtMedSlutt(elever, [dag("d1", "08:30", "11:45")], 20, 5);
+    expect(r.dager[0].rader).toHaveLength(8);
+    expect(r.dager[0].rader[7]).toMatchObject({ fra: "11:25", til: "11:45" });
+    expect(r.utenTid).toEqual(elever.slice(8));
+  });
+
+  it("en dag uten slutttid tar resten", () => {
+    const r = leggUtMedSlutt(
+      elever,
+      [dag("d1", "08:30", "11:45"), dag("d2", "08:30", "08:30")],
+      20,
+      5,
+    );
+    expect(r.dager.map((d) => d.rader.length)).toEqual([8, 8]);
+    expect(r.utenTid).toEqual([]);
   });
 });

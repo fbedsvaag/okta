@@ -82,6 +82,7 @@ export function usePlanoppsett({
   trekk,
   okter,
   gruppe,
+  sluttFor,
 }: Planoppsett) {
   const tp = () => tilTidsplandager(k.dager);
   const storrelse = gruppe?.storrelse ?? 1;
@@ -130,7 +131,13 @@ export function usePlanoppsett({
     const siste = k.dager[k.dager.length - 1];
     const dato = siste?.dato ? plussDag(siste.dato) : standardDato;
     const fra = siste?.fra ?? "08:30";
-    const ny = { dato, fra, lunsjFra, lunsjMin: lunsjFra ? lunsjMin : null };
+    const ny = {
+      dato,
+      fra,
+      lunsjFra,
+      lunsjMin: lunsjFra ? lunsjMin : null,
+      ...(sluttFor ? { til: sluttFor(fra) } : {}),
+    };
     const id = await opprettDag(ny);
     // Første dag: elevene legges ut i rekkefølgen som står, alfabetisk.
     await skriv([...tp(), { id, ...ny }]);
@@ -241,6 +248,8 @@ export function Generator({
    * enkeltvis. Utelates for mentorsamtaler.
    */
   gruppe?: { storrelse: number; sett: (n: number) => Promise<void> };
+  /** slutttida en ny dag får (mentortidsplanen, 41.6); ellers ingen */
+  sluttFor?: (fra: string) => string;
   /** «Planlegg mentorsamtaler», «Planlegg samtalene» */
   tittel: string;
   kilde: Plankilde;

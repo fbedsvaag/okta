@@ -12,7 +12,10 @@ export function useLagrePlan({
   pause,
   vis,
   etter,
+  medSlutt = false,
 }: {
+  /** mentortidsplanen: dager med slutttid (41.6) */
+  medSlutt?: boolean;
   dager: Tidsplandag[];
   min: number;
   pause: number;
@@ -27,7 +30,14 @@ export function useLagrePlan({
     const dagene = d ?? f.dager;
     f.vis(rekke, dagene.length > 0);
     ko.current = ko.current.then(async () => {
-      await skrivTidsplan(rekke, dagene, m ?? f.min, p ?? f.pause, tema);
+      await skrivTidsplan(
+        rekke,
+        dagene,
+        m ?? f.min,
+        p ?? f.pause,
+        tema,
+        medSlutt,
+      );
       await fersk.current.etter();
     });
     return ko.current;

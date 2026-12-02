@@ -10,6 +10,7 @@ import { Skarprikk } from "../../ui/Skarprikk";
 import { Slettmeny, slettRundeMedSporsmal } from "../Slettmeny";
 import {
   hentSamtaledager,
+  endreSamtaledag,
   opprettSamtaledag,
   settMotte,
   type Samtaledag,
@@ -42,7 +43,7 @@ import {
 } from "../../data/samtalerunde";
 import {
   framdrift,
-  leggUtTidsplan,
+  leggUtMedSlutt,
   dagrekkefolge,
   lesTidsplan,
   type Lesttidsplan,
@@ -155,14 +156,19 @@ export function MentorArk({
   const min = runde?.samtaleMin ?? plan?.tider?.minutter ?? 20;
   const pause = runde?.pauseMin ?? plan?.tider?.pause ?? 5;
   const tp = useMemo(() => tilTidsplandager(dager), [dager]);
-  const utlagt = useMemo(
-    () => (plan ? leggUtTidsplan(plan.rekke, tp, min, pause) : []),
+  // Dagene har slutttid; de som ikke får plass, venter på en dag (41.6).
+  const { dager: utlagt, utenTid } = useMemo(
+    () =>
+      plan
+        ? leggUtMedSlutt(plan.rekke, tp, min, pause)
+        : { dager: [], utenTid: [] as string[] },
     [plan, tp, min, pause],
   );
   const lagrePlan = useLagrePlan({
     dager: tp,
     min,
     pause,
+    medSlutt: true,
     vis: (rekke, harPlan) => setPlan((p) => (p ? { ...p, rekke, harPlan } : p)),
     etter: async () => {
       varsleVurderinger();
@@ -381,6 +387,43 @@ export function MentorArk({
             }}
             onFlytt={(rekke) => void lagrePlan(rekke, () => null)}
           />
+          {plan.harPlan && utenTid.length > 0 && (
+            <section className="mt-4 rounded-vanlig bg-[color-mix(in_srgb,var(--color-lys-rod)_7%,var(--color-ark))] px-3 pb-2 pt-3">
+              <div className="flex flex-wrap items-center gap-3 pb-2 text-[calc(14px*var(--tekst-skala))]">
+                <span>
+                  {utenTid.length}{" "}
+                  {utenTid.length === 1 ? "elev har" : "elever har"} ikke fått
+                  tid ennå
+                </span>
+                <Knapp
+                  onClick={() =>
+                    void mentoroppsett({
+                      runde,
+                      dager,
+                      elever,
+                      plan,
+                      min,
+                      pause,
+                      lagrePlan,
+                      last,
+                      skolearId,
+                    }).nyDag()
+                  }
+                >
+                  Legg til dag
+                </Knapp>
+              </div>
+              {utenTid.map((id) => (
+                <div
+                  key={id}
+                  className="flex h-11 items-center gap-3 border-t border-[color-mix(in_srgb,var(--color-lys-rod)_18%,transparent)] pl-[118px] text-[calc(14px*var(--tekst-skala))]"
+                >
+                  <Elevfoto elevId={id} storrelse={28} navn={navn.get(id)} />
+                  {navn.get(id)}
+                </div>
+              ))}
+            </section>
+          )}
         </div>
         <div className="min-h-0 overflow-auto pb-5">
           {modus === "plan" && (
@@ -513,27 +556,16 @@ function Planlegg({
     }, 500);
   }
   // Samme handlinger som muntlig vurdering (41.6), uten karakter og økter.
-  const h = usePlanoppsett({
-    kilde: {
-      dager,
-      elever,
-      rekke: plan.rekke,
-      harPlan: plan.harPlan,
-      min,
-      pause,
-      tema: () => null,
-    },
+  const h = mentoroppsett({
+    runde,
+    dager,
+    elever,
+    plan,
+    min,
+    pause,
     lagrePlan,
     last,
-    opprettDag: (d) =>
-      opprettSamtaledag(skolearId, {
-        skolearFagId: null,
-        samtalerundeId: runde.id,
-        til: d.fra,
-        ...d,
-      }),
-    settTider: (m, p) => endreRunde(runde.id, { samtaleMin: m, pauseMin: p }),
-    standardDato: iDag(),
+    skolearId,
   });
   const fornavn = new Map(elever.map((e) => [e.elevId, e.fornavn]));
   const ider = plan.rekke;
@@ -572,19 +604,50 @@ function Planlegg({
               >
                 <Dagmeny d={d} endreDag={h.endreDag} fjernDag={h.fjernDag} />
               </Klikkbar>
-              <small className="ml-2 text-[13px] tabular-nums text-blekk-dempet">
-                fra {d.fra}
-              </small>
+              <span className="ml-3 inline-flex items-center gap-1.5 tabular-nums">
+                <input
+                  type="time"
+                  defaultValue={d.fra}
+                  key={`f${d.fra}`}
+                  aria-label="Fra"
+                  onBlur={(e) =>
+                    e.target.value &&
+                    e.target.value !== d.fra &&
+                    void h.endreDag(d.id, { fra: e.target.value })
+                  }
+                  className="felt !h-9 w-[88px] !px-2"
+                />
+                –
+                <input
+                  type="time"
+                  defaultValue={tilMin(d.til) > tilMin(d.fra) ? d.til : ""}
+                  key={`t${d.til}`}
+                  aria-label="Til"
+                  onBlur={async (e) => {
+                    const til = e.target.value || d.fra;
+                    if (til === d.til) return;
+                    await endreSamtaledag(d.id, { til });
+                    await lagrePlan(
+                      plan.rekke,
+                      () => null,
+                      tilTidsplandager(
+                        dager.map((x) => (x.id === d.id ? { ...x, til } : x)),
+                      ),
+                    );
+                  }}
+                  className="felt !h-9 w-[88px] !px-2"
+                />
+              </span>
             </span>
             <span className="tabular-nums text-blekk-dempet">
               {(() => {
                 const n = plan.harPlan
-                  ? (leggUtTidsplan(
+                  ? (leggUtMedSlutt(
                       plan.rekke,
                       tilTidsplandager(dager),
                       min,
                       pause,
-                    ).find((x) => x.dag.id === d.id)?.rader.length ?? 0)
+                    ).dager.find((x) => x.dag.id === d.id)?.rader.length ?? 0)
                   : 0;
                 return `${n} ${n === 1 ? "samtale" : "samtaler"}`;
               })()}
@@ -1310,4 +1373,43 @@ function Oppsummering({
       </table>
     </div>
   );
+}
+
+/** Handlingene i mentortidsplanen: dager, tider, lunsj og rekkefølge. */
+function mentoroppsett(a: {
+  runde: Samtalerunde;
+  dager: Samtaledag[];
+  elever: Mentorelev[];
+  plan: Lesttidsplan;
+  min: number;
+  pause: number;
+  lagrePlan: ReturnType<typeof useLagrePlan>;
+  last: () => Promise<void>;
+  skolearId: string;
+}) {
+  return usePlanoppsett({
+    kilde: {
+      dager: a.dager,
+      elever: a.elever,
+      rekke: a.plan.rekke,
+      harPlan: a.plan.harPlan,
+      min: a.min,
+      pause: a.pause,
+      tema: () => null,
+    },
+    lagrePlan: a.lagrePlan,
+    last: a.last,
+    // En ny dag går fra start til tre timer og et kvarter etter, så den
+    // har en slutt (41.6). Tida kan endres i Når.
+    sluttFor: (fra) => tilKlokke(tilMin(fra) + 195),
+    opprettDag: (d) =>
+      opprettSamtaledag(a.skolearId, {
+        skolearFagId: null,
+        samtalerundeId: a.runde.id,
+        til: d.fra,
+        ...d,
+      }),
+    settTider: (m, p) => endreRunde(a.runde.id, { samtaleMin: m, pauseMin: p }),
+    standardDato: iDag(),
+  });
 }
