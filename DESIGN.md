@@ -678,6 +678,9 @@ Prøvd eller vurdert, og valgt bort. Står her så det ikke dukker opp igjen.
   med fagfirkant, dempet og streket over når de er av (01.12)
 - **Avlange knapper i pilleform**: radius 6 som andre kontroller (01.12)
 - **Prikk (·) mellom ord** i løpende tekst: komma (01.12)
+- **Løse grå slett-lenker nederst**: Slett ligger i ⋯ og høyreklikk (41.9)
+- **Skjemafelt med hvit flate og kant i ro**: grå flate uten kant, kant ved
+  hover, hvitt med blå ring ved fokus (`.felt`, 41.5)
 
 ## 13. Ikke bygget ennå
 

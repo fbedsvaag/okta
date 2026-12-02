@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Øktkortet, planlegging</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.hode{padding:20px 32px 0;flex:none}
+.hode .l1{display:flex;align-items:center;gap:12px}
+.hode h1{margin:0;font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:30px}
+.hode .meta{color:var(--t2);margin-top:4px;display:flex;align-items:center;gap:16px}
+.hode .l3{display:flex;align-items:center;gap:24px;margin-top:16px;border-bottom:1px solid var(--linje)}
+.stripe{display:flex;align-items:center;gap:16px;padding:16px 32px;flex:none}
+.stripe .bane{flex:1;position:relative;height:28px}
+.seg{position:absolute;top:10px;height:8px;border-radius:2px;background:#dcdcd7}
+.seg.ferdig{background:#b9b9b2}.seg.na{background:var(--blekk-svak);box-shadow:inset 0 0 0 1.5px var(--blekk)}
+.nal{position:absolute;top:2px;bottom:0;width:1.5px;background:var(--blekk)}
+.stripe .mono{color:var(--t3)}
+.kropp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;padding:0 32px}
+.liste{overflow:auto;padding-bottom:16px}
+.lh{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.lh .stort{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.el{display:grid;grid-template-columns:16px 32px minmax(0,1fr) 48px;align-items:center;gap:12px;height:44px;padding:0 8px;border-radius:6px;cursor:pointer}
+.el:hover{background:var(--hevet)}.el.v{background:var(--blekk-svak)}
+.el .lys{display:flex;gap:8px}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+.el.borte .foto{opacity:.45}
+.el .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.el .n small{color:var(--t2);font-size:13px;margin-left:12px}
+.el.borte .n{color:var(--t3)}
+.el .mono{color:var(--t3);text-align:right}
+.hk{overflow:auto;padding-bottom:16px}
+.pl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;font-size:14px}
+.pl .mono{color:var(--t3)}
+.pl.ferdig span:nth-child(2){color:var(--t3)}
+.pl.na span:nth-child(2){font-weight:500}.pl.na .mono:last-child{color:var(--blekk)}
+.logg{margin-top:8px;font-size:14px;line-height:22px;outline:none;min-height:120px}
+.logg p{margin:0 0 6px}
+.logg .sj{display:flex;gap:8px;align-items:center}
+.fot{display:flex;align-items:center;gap:20px;height:44px;padding:0 32px;border-top:1px solid var(--linje);flex:none;color:var(--t2);font-size:13px}
+.fot span{display:inline-flex;align-items:center;gap:6px}
+
+.kropp{grid-template-columns:minmax(0,1fr) 320px;gap:0;padding:0}
+.hovedk{overflow:auto;padding:4px 40px 32px 32px}
+.sidek{border-left:1px solid var(--linje);overflow:auto;padding:4px 28px 24px}
+.igjen{color:var(--blekk);font-weight:500}
+.blk{margin-bottom:32px;max-width:760px}
+.blk .lab{display:flex;align-items:baseline;gap:8px}
+.blk .lab small{margin-left:0}
+.blk .lab .hoyre{margin-left:auto}
+.felter{display:grid;grid-template-columns:150px 150px 110px minmax(0,220px);gap:12px}
+.felt2 span{display:block;font-size:13px;color:var(--t2);margin-bottom:4px}
+.inn{display:flex;align-items:center;height:36px;padding:0 10px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);background:var(--flate);font-size:14px;font-variant-numeric:tabular-nums;cursor:text}
+.inn.velg{cursor:pointer;justify-content:space-between}
+.inn.velg::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(45deg) translateY(-2px)}
+.boksfelt{border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);background:var(--flate)}
+.boksfelt .lin{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:9px 12px;font-size:14px;line-height:20px}
+.boksfelt .lin+.lin{border-top:1px solid var(--linje)}
+.boksfelt .lin>span:first-child{color:var(--t2)}
+.boksfelt [contenteditable]{outline:none}
+.akt{display:grid;grid-template-columns:20px 52px minmax(0,1fr) auto 28px;align-items:center;gap:8px;height:40px;border-top:1px solid var(--linje)}
+.akt:first-child{border-top:0}
+.akt .grep{color:var(--t3);opacity:0;cursor:grab}.akt:hover .grep{opacity:1}
+.akt .num{color:var(--t3)}
+.akt .tt{outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.akt.pause .tt{color:var(--t2)}
+.akt.na2 .tt{font-weight:500}.akt.na2 .num{color:var(--blekk)}
+.akt.luft .tt{color:var(--t3)}
+.akt .x{all:unset;cursor:pointer;color:var(--t3);width:24px;height:24px;display:grid;place-items:center;border-radius:4px;opacity:0}.akt:hover .x{opacity:1}.akt .x:hover{background:var(--hevet);color:var(--t1)}
+.steg{display:inline-flex;align-items:center;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2)}
+.steg button{all:unset;cursor:pointer;width:24px;height:28px;display:grid;place-items:center;color:var(--t2)}.steg button:hover{color:var(--t1);background:var(--hevet)}
+.steg button:first-child{border-radius:6px 0 0 6px}.steg button:last-child{border-radius:0 6px 6px 0}
+.steg .v{min-width:52px;text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums}
+.nyrad{display:grid;grid-template-columns:20px 52px minmax(0,1fr) auto;align-items:center;gap:8px;height:40px;border-top:1px solid var(--linje)}
+.nyrad input{all:unset;font-size:14px}.nyrad input::placeholder{color:var(--t3)}
+.nyrad .t3{font-size:13px}
+.kladd{min-height:96px;padding:10px 12px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);font-size:14px;line-height:21px;outline:none;color:var(--t1)}
+.kladd:empty::before{content:attr(data-p);color:var(--t3)}
+.mal{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--linje);font-size:14px;line-height:20px;align-items:start}
+.mal:first-of-type{border-top:0}
+.mal .boks{margin-top:2px;width:16px;height:16px;border-radius:4px;background:var(--blekk);display:grid;place-items:center}
+.lenke{all:unset;cursor:pointer;color:var(--blekk);font-size:13.5px;font-weight:400}.lenke:hover{text-decoration:underline}
+.sidek .blk{margin-bottom:28px}
+.sidek p{margin:0;font-size:14px;line-height:21px}
+.frad{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.frad small{color:var(--t2);font-size:13px}
+.seg.pause{background:repeating-linear-gradient(90deg,#dcdcd7 0 2px,transparent 2px 5px)}.stripe .igjen{margin-left:8px}</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv">Økter</div><div class="nv under"><span class="fk" style="background:#3f6f8f"></span>MFL1</div><div class="nv under"><span class="fk" style="background:#9b6a3c"></span>MFL2</div><div class="nv under"><span class="fk" style="background:#4f7d5c"></span>ENG1</div><div class="nv under on"><span class="fk" style="background:#8a5f86"></span>HIS3</div><div class="nv">Elever</div><div class="nv">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="hode"><div class="l1"><span class="fk" style="background:#8a5f86;width:10px;height:10px"></span><span class="mono t2">HIS3</span><span style="flex:1"></span><button class="knapp tekst">Klassekart <kbd class="k">K</kbd></button><button class="knapp tekst">Vurdering <kbd class="k">V</kbd></button><button class="knapp tekst" aria-label="Mer: vis i Økter, slett økta">&#8943;</button><button class="knapp pri">Ferdig <kbd class="k">&#8984;&#8629;</kbd></button></div>
+<h1 style="margin-top:6px">Kildeoppgave: industribyen</h1>
+<div class="meta">Mandag 30. november, 12:30–14:00, rom 118</div>
+<div class="l3"><button class="fane" data-t="Skåring og logg"><span>Skåring og logg</span></button><button class="fane on" data-t="Planlegging"><span>Planlegging</span></button></div></div>
+<div class="stripe"><span class="mono">12:30</span><div class="bane"><sc-for list="{{segs}}" as="s" hint-placeholder-count="5"><div class="{{s.kl}}" style="{{s.st}}" title="{{s.t}}"></div></sc-for><div class="nal" style="left:55.5%"></div></div><span class="mono">14:00</span><span class="num igjen">40 min igjen</span></div>
+<div class="kropp"><div class="hovedk">
+
+<div class="blk"><div class="felter">
+<label class="felt2"><span>Dato</span><div class="inn">man 30.11.2026</div></label>
+<label class="felt2"><span>Tid</span><div class="inn">12:30–14:00</div></label>
+<label class="felt2"><span>Rom</span><div class="inn">118</div></label>
+<label class="felt2"><span>Periode</span><div class="inn velg">Industrialisering</div></label>
+</div></div>
+
+<div class="blk"><div class="lab">Kompetansemål<small>2 valgt, fra perioden Industrialisering</small><span class="hoyre"><button class="lenke">Velg fra alle 17</button></span></div>
+<div class="mal"><span class="boks"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>utforske fortiden ved å formulere problemstillinger og vurdere kilder</span></div>
+<div class="mal"><span class="boks"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>drøfte i hvilken grad utviklingen i et samfunn kan forklares med industrialiseringen</span></div></div>
+
+<div class="blk"><div class="lab">Til elevene<small>går til kalenderen og årsplanen</small><span class="hoyre"><button class="lenke">Kopier til Teams</button></span></div>
+<div class="boksfelt"><div class="lin"><span>Agenda</span><div contenteditable="true">Repetisjon, kilde fra Manchester, gruppearbeid om kildekritikk</div></div>
+<div class="lin"><span>Lekse</span><div contenteditable="true">Les s. 112–118 og noter to spørsmål til kilden</div></div></div></div>
+
+<div class="blk"><div class="lab">Plan<small>bare for deg</small><span class="hoyre num" style="font-weight:400;color:var(--t2);font-size:13px">{{brukt}} av 90 min, {{luft}}</span></div>
+<div><sc-for list="{{akt}}" as="a" hint-placeholder-count="5"><div class="{{a.kl}}"><svg class="grep" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.2"/><circle cx="9" cy="3" r="1.2"/><circle cx="5" cy="7" r="1.2"/><circle cx="9" cy="7" r="1.2"/><circle cx="5" cy="11" r="1.2"/><circle cx="9" cy="11" r="1.2"/></g></svg><span class="num">{{a.t}}</span><span class="tt" contenteditable="true">{{a.n}}</span><span class="steg"><button onClick="{{a.minus}}" aria-label="Kortere">&#8722;</button><span class="v">{{a.m}} min</span><button onClick="{{a.pluss}}" aria-label="Lengre">+</button></span><button class="x" onClick="{{a.fjern}}" aria-label="Fjern">&#215;</button></div></sc-for>
+<div class="nyrad"><span></span><span class="num t3">{{nyT}}</span><input class="ny" placeholder="Ny aktivitet, f.eks. «Oppsummering 10»"><span class="t3"><kbd class="k">&#8629;</kbd> legg til, <button class="lenke" onClick="{{pause}}">legg til pause</button></span></div></div></div>
+
+<div class="blk"><div class="lab">Kladd<small>bare for deg</small></div>
+<div class="kladd" contenteditable="true" data-p="Det du vil huske i økta"></div></div>
+
+
+
+</div><aside class="sidek">
+<div class="blk"><div class="lab">Fra forrige økt<small>ons 25.11</small></div><p>Halve klassen ble ikke ferdig med kildene. Start med ti minutter oppsummering.</p></div>
+<div class="blk"><div class="lab">Følg opp i økta</div>
+<div class="frad"><span class="sk r"></span><span>Filip Dahl <small>rød to økter på rad</small></span></div>
+<div class="frad"><span class="sk b"></span><span>Nora Vik <small>ikke i økta sist</small></span></div></div>
+<div class="blk"><div class="lab">Vurdering</div><p class="t2">Ingen i denne økta. <button class="lenke">Legg til <kbd class="k">V</kbd></button></p></div>
+</aside></div>
+<div class="fot"><span><kbd class="k">&#8984;</kbd><kbd class="k">&#8592;</kbd><kbd class="k">&#8594;</kbd>forrige og neste økt</span><span><kbd class="k">&#8629;</kbd>ny aktivitet</span><span><kbd class="k">&#8997;</kbd><kbd class="k">&#8593;</kbd><kbd class="k">&#8595;</kbd>flytt aktivitet</span><span><kbd class="k">Esc</kbd>lukk</span><span style="flex:1"></span><span class="t3">Alt lagres med en gang</span></div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+var PLAN0 = [["Repetisjon fra sist", 10, ""], ["Kilde: fabrikkbyen Manchester", 25, ""], ["Pause", 10, "pause"], ["Gruppearbeid: kildekritikk", 30, ""]];
+function hm(m) { var t = 750 + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { plan: PLAN0.map(function (a) { return a.slice(); }) }; }
+  componentDidMount() { var self = this; this._k = function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('ny')) { var v = e.target.value.trim(); if (!v) return; var m = v.match(/\s(\d+)\s*(min)?$/); var min = m ? +m[1] : 10; var n = m ? v.slice(0, m.index) : v; e.target.value = ''; self.setState({ plan: self.state.plan.concat([[n, min, '']]) }); } }; window.addEventListener('keydown', this._k); }
+  componentWillUnmount() { window.removeEventListener('keydown', this._k); }
+  renderVals() { var self = this, P = this.state.plan, t = 0, o = {};
+    o.akt = P.map(function (a, i) { var st = t; t += a[1]; var na = st <= 55 && t > 55;
+      return { n: a[0], m: a[1], t: hm(st), kl: 'akt' + (a[2] ? ' ' + a[2] : '') + (na ? ' na2' : ''),
+        minus: function () { var q = P.map(function (x) { return x.slice(); }); q[i][1] = Math.max(5, q[i][1] - 5); self.setState({ plan: q }); },
+        pluss: function () { var q = P.map(function (x) { return x.slice(); }); q[i][1] += 5; self.setState({ plan: q }); },
+        fjern: function () { self.setState({ plan: P.filter(function (_, j) { return j !== i; }) }); } }; });
+    o.brukt = t; o.luft = t > 90 ? (t - 90) + ' min for mye' : (90 - t) + ' min ledig'; o.nyT = hm(Math.min(t, 90));
+    var x = 0; o.segs = P.map(function (a) { var s = { kl: 'seg' + (x + a[1] <= 55 ? ' ferdig' : x < 55 ? ' na' : '') + (a[2] === 'pause' ? ' pause' : ''), st: 'left:' + (x / 90 * 100).toFixed(2) + '%;width:calc(' + (Math.min(a[1], 90 - x) / 90 * 100).toFixed(2) + '% - 3px)', t: a[0] }; x += a[1]; return s; }).filter(function (s, i) { return true; });
+    o.pause = function () { self.setState({ plan: P.concat([['Pause', 10, 'pause']]) }); };
+    return o; } }
+</script></body></html>

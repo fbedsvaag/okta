@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Følg opp, uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.topp2{padding:16px 32px 0;border-bottom:1px solid var(--linje);flex:none}
+.sti{font-size:13px;color:var(--t3);display:flex;gap:6px}.sti a{color:var(--t2);cursor:pointer}
+.tl{display:flex;align-items:baseline;gap:12px;margin-top:4px}
+.tl .t2{font-variant-numeric:tabular-nums}
+.tl .knapp{align-self:center}
+.velgk::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(45deg) translateY(-3px);margin-left:4px}
+.topp2 .faner{margin-top:12px}
+.fane small{font-weight:400;color:var(--t3);margin-left:6px;font-variant-numeric:tabular-nums}
+.fane.tom{color:var(--t3);cursor:default}
+.liste2{flex:1;min-height:0;overflow:auto;padding:8px 32px 24px}
+.rad2{display:grid;grid-template-columns:24px 32px 220px minmax(0,1fr) 64px 72px 190px;align-items:center;gap:14px;min-height:60px;padding:0 12px;border-top:1px solid var(--linje);border-radius:6px;cursor:pointer;max-width:1180px}
+.rad2:first-child{border-top-color:transparent}
+.rad2:hover{background:var(--papir)}
+.rad2.v{background:var(--blekk-svak);border-top-color:transparent}
+.rad2.v+.rad2{border-top-color:transparent}
+.cb{all:unset;cursor:pointer;width:18px;height:18px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2);display:grid;place-items:center;background:var(--flate)}
+.cb:hover{box-shadow:inset 0 0 0 1.5px var(--t3)}
+.cb.ok{background:var(--blekk);box-shadow:none}
+.hvem2{min-width:0}.hvem2 b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvem2 small{display:flex;align-items:center;gap:6px;color:var(--t2);font-size:13px}
+.hvorfor{min-width:0;font-size:14px;line-height:20px}
+.hvorfor .ord{font-weight:500;margin-right:4px}
+.ord.rod{color:var(--rod)}.ord.borte{color:var(--t1)}.ord.avtale{color:var(--blekk)}.ord.frist{color:var(--gul)}.ord.ikke{color:var(--t2)}
+.hvorfor .tx{color:var(--t2)}
+.merker{display:flex;gap:4px}
+.merker .sk{width:10px;height:10px}.merker .sk.r::after,.merker .sk.b::after{inset:2.5px}
+.nar{color:var(--t3);text-align:right}
+.hand2{display:flex;gap:2px;justify-content:flex-end;opacity:0}
+.rad2:hover .hand2,.rad2.v .hand2{opacity:1}
+.hand2 .knapp{height:32px}
+.ferdig2 .hvem2 b,.ferdig2 .hvorfor{color:var(--t3)}
+.ferdig2 .hvem2 b{text-decoration:line-through}
+.ferdig2 .ord{color:var(--t3)!important}
+.ferdig2 .merker{opacity:.4}
+.seksjon{max-width:1180px;margin:28px 0 6px;padding:0 12px;display:flex;align-items:baseline;gap:8px}
+.tomt{max-width:1180px;padding:40px 12px;color:var(--t2)}
+.fot{display:flex;align-items:center;gap:20px;height:44px;padding:0 32px;border-top:1px solid var(--linje);flex:none;color:var(--t2);font-size:13px}
+.fot span{display:inline-flex;align-items:center;gap:6px}
+</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv on">I dag</div><div class="nv">Økter</div><div class="nv">Elever</div><div class="nv">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp2">
+<div class="sti"><a>I dag</a><span>/</span></div>
+<div class="tl"><span class="tittel">Følg opp</span><span class="t2">{{igjen}} igjen</span><span style="flex:1"></span><button class="knapp tekst velgk">Alle fag</button><button class="knapp tekst velgk">Nyeste først</button></div>
+<div class="faner"><sc-for list="{{fil}}" as="f" hint-placeholder-count="6"><button class="{{f.kl}}" data-t="{{f.dt}}" onClick="{{f.k}}"><span>{{f.n}}<small>{{f.a}}</small></span></button></sc-for></div>
+</div>
+<div class="liste2">
+<sc-for list="{{rader}}" as="r" hint-placeholder-count="12"><div class="{{r.kl}}" onClick="{{r.velg}}"><button class="{{r.cb}}" onClick="{{r.ferdig}}" aria-label="Fulgt opp"><sc-if value="{{r.ok}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if></button>
+<span class="foto"><sc-if value="{{r.harFoto}}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="{{r.bg}}"/><circle cx="16" cy="13.5" r="6" fill="{{r.hud}}"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="{{r.har}}"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="{{r.klaer}}"/></svg></sc-if><sc-if value="{{r.ini}}" hint-placeholder-val="{{ false }}">{{r.ini}}</sc-if></span>
+<span class="hvem2"><b>{{r.n}}</b><small><span class="fk" style="background:{{r.fc}}"></span>{{r.f}}</small></span>
+<span class="hvorfor"><span class="{{r.okl}}">{{r.ord}}</span><span class="tx">{{r.h}}</span></span>
+<span class="merker"><sc-for list="{{r.sk}}" as="s" hint-placeholder-count="4"><span class="{{s}}"></span></sc-for></span>
+<span class="nar num">{{r.nar}}</span>
+<span class="hand2"><button class="knapp tekst" onClick="{{r.notat}}">Notat <kbd class="k">N</kbd></button><button class="knapp tekst" onClick="{{r.samt}}">Til samtale <kbd class="k">S</kbd></button></span></div></sc-for>
+<sc-if value="{{tomt}}" hint-placeholder-val="{{ false }}"><div class="tomt">Ingen å følge opp her. Elever havner her når de er røde, borte, ikke skåret, har en frist som er passert eller en avtale fra en samtale.</div></sc-if>
+<sc-if value="{{harFerdig}}" hint-placeholder-val="{{ true }}"><div class="seksjon"><span class="lab" style="margin:0">Fulgt opp i dag</span><span class="t3 num">{{antFerdig}}</span></div>
+<sc-for list="{{ferdige}}" as="r" hint-placeholder-count="1"><div class="{{r.kl}}" onClick="{{r.velg}}"><button class="{{r.cb}}" onClick="{{r.ferdig}}" aria-label="Fulgt opp"><sc-if value="{{r.ok}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if></button>
+<span class="foto"><sc-if value="{{r.harFoto}}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="{{r.bg}}"/><circle cx="16" cy="13.5" r="6" fill="{{r.hud}}"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="{{r.har}}"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="{{r.klaer}}"/></svg></sc-if><sc-if value="{{r.ini}}" hint-placeholder-val="{{ false }}">{{r.ini}}</sc-if></span>
+<span class="hvem2"><b>{{r.n}}</b><small><span class="fk" style="background:{{r.fc}}"></span>{{r.f}}</small></span>
+<span class="hvorfor"><span class="{{r.okl}}">{{r.ord}}</span><span class="tx">{{r.h}}</span></span>
+<span class="merker"><sc-for list="{{r.sk}}" as="s" hint-placeholder-count="4"><span class="{{s}}"></span></sc-for></span>
+<span class="nar num">{{r.nar}}</span>
+<span class="hand2"><button class="knapp tekst" onClick="{{r.notat}}">Notat <kbd class="k">N</kbd></button><button class="knapp tekst" onClick="{{r.samt}}">Til samtale <kbd class="k">S</kbd></button></span></div></sc-for></sc-if>
+</div>
+<div class="fot"><span><kbd class="k">&#8593;</kbd><kbd class="k">&#8595;</kbd>velg elev</span><span><kbd class="k">Mellomrom</kbd>fulgt opp</span><span><kbd class="k">N</kbd>notat</span><span><kbd class="k">S</kbd>til samtale</span><span><kbd class="k">&#8629;</kbd>åpne elevkortet</span><span><kbd class="k">&#8984;Z</kbd>angre</span><span style="flex:1"></span><span class="t3">Hver lærer ser bare sine egne fag</span></div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+var R = [["Filip Dahl", "HIS3", "rod", "Rød to økter på rad", "i dag", "gyrr"], ["Nora Vik", "HIS3", "borte", "Borte man 30.11, ikke meldt", "i dag", "ggyb"], ["Sigurd Aas", "MFL2", "avtale", "Avtale fra mentorsamtalen 3.11: levere én innlevering før fristen", "4 uker", "gygg"], ["Kristian Haugland", "MFL2", "rod", "Rød i siste økt", "2 dager", "ggyr"], ["Ada Lie", "ENG1", "ikke", "Ikke sett på tre økter", "1 uke", "---"], ["Vegard Solli", "MFL2", "rod", "Rød i siste økt", "1 uke", "gggr"], ["Andreas Solheim", "MFL2", "borte", "Borte tir 24.11", "1 uke", "gygb"], ["Thea Bakke", "HIS3", "frist", "Frist passert 27.11, kildeanalysen er ikke levert", "4 dager", "gggy"], ["Emil Strand", "ENG1", "rod", "Rød i siste økt", "2 uker", "yggr"], ["Ida Moe", "MFL1", "borte", "Borte ons 18.11", "2 uker", "ggyb"], ["Maja Lund", "MFL1", "borte", "Borte ons 18.11", "2 uker", "gyyb"], ["Henrik Aas", "HIS3", "rod", "Rød i siste økt", "3 uker", "ggyr"]], FAG = {"MFL1": "#3f6f8f", "MFL2": "#9b6a3c", "ENG1": "#4f7d5c", "HIS3": "#8a5f86"};
+var ORD = { rod: 'Rød', borte: 'Borte', avtale: 'Avtale', frist: 'Frist', ikke: 'Ikke sett' };
+var FIL = [['alle', 'Alle'], ['rod', 'Rød sist'], ['borte', 'Borte'], ['ikke', 'Ikke sett'], ['frist', 'Frist'], ['avtale', 'Avtale']];
+function ut(i) { var h = i * 7 + 3; return { bg: ['#e9e6e0','#e3e6e8','#e8e3e3','#e4e7e1'][h % 4], hud: ['#e8c9ae','#d9b08f','#c69273','#f0d6c0','#a87556'][h % 5], har: ['#3b2a20','#8a6a42','#c9a46a','#1f1a18','#6b4a32'][(h * 3) % 5], klaer: ['#6b7a8c','#8c6b5a','#5a6b5e','#7a7470','#4f5a73'][(h * 2) % 5], harFoto: i !== 4 && i !== 9, ini: (i === 4 || i === 9) ? R[i][0].split(' ').map(function (w) { return w[0]; }).join('') : '' }; }
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'alle', ok: { 11: true }, v: 0 }; }
+  synlige() { var st = this.state; return R.map(function (r, i) { return i; }).filter(function (i) { return !st.ok[i] && (st.f === 'alle' || R[i][2] === st.f); }); }
+  componentDidMount() { var self = this; this._k = function (e) { var s = self.synlige(), st = self.state, p = s.indexOf(st.v);
+    if (e.key === 'ArrowDown') { e.preventDefault(); self.setState({ v: s[Math.min(s.length - 1, p + 1)] }); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); self.setState({ v: s[Math.max(0, p - 1)] }); }
+    else if (e.key === ' ') { e.preventDefault(); self.ferdig(st.v); }
+    else if ((e.metaKey || e.ctrlKey) && e.key === 'z') { var k = self._sist; if (k != null) { var o = Object.assign({}, st.ok); delete o[k]; self.setState({ ok: o, v: k }); self._sist = null; } } };
+    window.addEventListener('keydown', this._k); }
+  componentWillUnmount() { window.removeEventListener('keydown', this._k); }
+  ferdig(i) { var st = this.state, o = Object.assign({}, st.ok); if (o[i]) { delete o[i]; this.setState({ ok: o }); return; }
+    var s = this.synlige(), p = s.indexOf(i); o[i] = true; this._sist = i; var neste = s[p + 1] != null ? s[p + 1] : s[p - 1]; this.setState({ ok: o, v: neste }); }
+  renderVals() { var self = this, st = this.state, o = {};
+    function rad(i) { var r = R[i], ok = !!st.ok[i];
+      return Object.assign(ut(i), { n: r[0], f: r[1], fc: FAG[r[1]], ord: r[3].split(' ').slice(0, r[2] === 'ikke' || r[2] === 'frist' ? 2 : 1).join(' '), okl: 'ord ' + r[2], h: r[3].split(' ').slice(r[2] === 'ikke' || r[2] === 'frist' ? 2 : 1).join(' '), nar: r[4], ok: ok,
+        sk: r[5] === '---' ? ['sk tom', 'sk tom', 'sk tom'] : r[5].split('').map(function (c) { return 'sk ' + c; }),
+        kl: 'rad2' + (i === st.v && !ok ? ' v' : '') + (ok ? ' ferdig2' : ''), cb: 'cb' + (ok ? ' ok' : ''),
+        velg: function () { self.setState({ v: i }); }, ferdig: function (e) { if (e && e.stopPropagation) e.stopPropagation(); self.ferdig(i); },
+        notat: function (e) { if (e && e.stopPropagation) e.stopPropagation(); }, samt: function (e) { if (e && e.stopPropagation) e.stopPropagation(); } }); }
+    var s = this.synlige(); o.rader = s.map(rad); o.tomt = s.length === 0;
+    var fer = R.map(function (r, i) { return i; }).filter(function (i) { return st.ok[i]; });
+    o.ferdige = fer.map(rad); o.harFerdig = fer.length > 0; o.antFerdig = fer.length;
+    o.igjen = R.length - fer.length;
+    o.fil = FIL.map(function (f) { var a = R.filter(function (r, i) { return !st.ok[i] && (f[0] === 'alle' || r[2] === f[0]); }).length;
+      return { n: f[1], a: a, dt: f[1] + ' ' + a, kl: 'fane' + (st.f === f[0] ? ' on' : '') + (a === 0 && f[0] !== 'alle' ? ' tom' : ''), k: function () { if (a || f[0] === 'alle') self.setState({ f: f[0] }); } }; });
+    return o; } }
+</script></body></html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Fagside, uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.topp2{padding:16px 32px 0;border-bottom:1px solid var(--linje);flex:none}
+.sti{font-size:13px;color:var(--t3);display:flex;gap:6px}.sti a{color:var(--t2);cursor:pointer}
+.tl{display:flex;align-items:center;gap:12px;margin-top:4px;min-height:36px}
+.tl .tittel{display:flex;align-items:center;gap:10px}
+.meta{color:var(--t2);font-size:13.5px;margin-top:2px}
+.meta a{color:var(--blekk);text-decoration:none}
+.topp2 .faner{margin-top:12px}
+.velgk::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(45deg) translateY(-3px);margin-left:4px}
+.lenke{all:unset;cursor:pointer;color:var(--blekk);font-size:13.5px}.lenke:hover{text-decoration:underline}
+.cbx{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2);flex:none;display:inline-grid;place-items:center;background:var(--flate)}
+.cbx.ok{background:var(--blekk);box-shadow:none}
+.sk.s{width:10px;height:10px}.sk.s.r::after,.sk.s.b::after{inset:2.5px}
+.steg{display:inline-flex;align-items:center;height:32px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);width:max-content}
+.steg button{all:unset;cursor:pointer;width:30px;height:32px;display:grid;place-items:center;color:var(--t2)}.steg button:hover{color:var(--t1);background:var(--hevet)}
+.steg button:first-child{border-radius:6px 0 0 6px}.steg button:last-child{border-radius:0 6px 6px 0}
+.steg .v{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.inn{display:flex;align-items:center;height:36px;padding:0 10px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);background:var(--flate);font-size:14px;font-variant-numeric:tabular-nums}
+.inn.velg{justify-content:space-between;cursor:pointer}
+.inn.velg::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(45deg) translateY(-2px)}
+.inn.tom{color:var(--t3)}
+.fot{display:flex;align-items:center;gap:20px;height:44px;padding:0 32px;border-top:1px solid var(--linje);flex:none;color:var(--t2);font-size:13px}
+.fot span{display:inline-flex;align-items:center;gap:6px}
+
+.setn2{margin:0;font-size:14px;line-height:44px;color:var(--t2)}
+.if{display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:6px;background:#f5f5f3;color:var(--t1);cursor:text;line-height:32px;vertical-align:middle;transition:box-shadow 120ms ease-out}
+.if:hover{box-shadow:inset 0 0 0 1px var(--linje2)}.if.tom{color:var(--t3)}
+
+/* felt: rolig flate, ring først ved hover og fokus */
+.side2 .inn{height:38px;padding:0 12px;border-radius:6px;background:#f5f5f3;box-shadow:none;transition:box-shadow 120ms ease-out,background 120ms ease-out;cursor:text}
+.side2 .inn:hover{background:#f1f1ee;box-shadow:inset 0 0 0 1px var(--linje2)}
+.side2 .inn.fokus{background:var(--flate);box-shadow:inset 0 0 0 1px var(--blekk),0 0 0 3px var(--blekk-svak)}
+.side2 .inn.fokus::after{content:"";width:1.5px;height:18px;background:var(--t1);margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.side2 .inn.tom{color:var(--t3)}
+.side2 .inn.velg{cursor:pointer}
+.side2 .ta{background:#f5f5f3;box-shadow:none;border-radius:6px;padding:10px 12px}
+.fr2{grid-template-columns:200px minmax(0,1fr);padding:7px 0}
+.fl{padding-top:9px}
+
+.side2{flex:1;min-height:0;overflow:auto;padding:8px 32px 40px}
+.del2{max-width:860px;padding:24px 0;border-bottom:1px solid var(--linje)}
+.del2:last-child{border:0}
+.del2 h3{font-size:14px;font-weight:600;margin:0 0 14px;display:flex;align-items:baseline;gap:8px}
+.del2 h3 small{font-weight:400;color:var(--t3);font-size:13px}
+.fr2{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:start;padding:6px 0}
+.fl{color:var(--t2);padding-top:8px}
+.fr2 .inn{max-width:320px}
+.par{display:flex;gap:12px;align-items:center}
+.hint2{color:var(--t3);font-size:13px;margin-top:6px;line-height:19px;max-width:560px}
+.sw{display:inline-block;width:24px;height:24px;border-radius:6px;margin-right:6px;cursor:pointer;vertical-align:middle}
+.sw.on{box-shadow:0 0 0 2px var(--flate),0 0 0 4px var(--t1)}
+.grp{border-top:1px solid var(--linje)}
+.gh2,.gr2{display:grid;grid-template-columns:140px 80px minmax(0,1fr) 80px 140px 60px;gap:12px;align-items:center;min-height:40px;border-bottom:1px solid var(--linje);font-size:14px}
+.gh2{min-height:32px;color:var(--t3);font-size:13px}
+.EN .gr2{grid-template-columns:140px 90px minmax(0,1fr) 80px 60px}
+.gnv{font-weight:500}
+.ta{min-height:72px;padding:9px 10px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:14px;max-width:560px}
+.mbar{height:4px;border-radius:2px;background:var(--hevet);position:relative;max-width:560px;margin-top:6px}.mbar i{position:absolute;left:0;top:0;bottom:0;width:76%;border-radius:2px;background:var(--blekk)}
+.el2{display:grid;grid-template-columns:24px minmax(0,1fr) 60px;gap:10px;align-items:center;height:34px;border-bottom:1px solid var(--linje);max-width:560px;font-size:14px}
+.arkiv{all:unset;cursor:pointer;color:var(--t3);font-size:13.5px}.arkiv:hover{color:var(--rod)}
+.eksempel{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--t3)}
+.eksempel button{all:unset;cursor:pointer;padding:2px 6px;border-radius:4px;color:var(--t2)}.eksempel button.on{background:var(--hevet);color:var(--t1)}
+</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv">Økter</div><div class="nv under"><span class="fk" style="background:#3f6f8f"></span>MFL1</div><div class="nv under on"><span class="fk" style="background:#9b6a3c"></span>MFL2</div><div class="nv under"><span class="fk" style="background:#4f7d5c"></span>ENG1</div><div class="nv under"><span class="fk" style="background:#8a5f86"></span>HIS3</div><div class="nv">Elever</div><div class="nv">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp2"><div class="tl"><span class="tittel"><span class="fk" style="background:#9b6a3c;width:10px;height:10px"></span>Markedsføring og ledelse 2</span><span style="flex:1"></span>
+<span class="eksempel">Tegningen viser: <button class="{{e1}}" onClick="{{v1}}">én gruppe</button><button class="{{e2}}" onClick="{{v2}}">to grupper</button></span></div>
+<div class="meta">MFL2, vg2, {{metatekst}}</div>
+<div class="faner"><button class="fane" data-t="Oversikt"><span>Oversikt</span></button><button class="fane" data-t="Året"><span>Året</span></button><button class="fane" data-t="Økter"><span>Økter</span></button><button class="fane" data-t="Kalender"><span>Kalender</span></button><button class="fane" data-t="Karakterer"><span>Karakterer</span></button><button class="fane" data-t="Klassen"><span>Klassen</span></button><span style="flex:1"></span><button class="fane on" data-t="Innstillinger for faget"><span>Innstillinger for faget</span></button></div></div>
+<div class="side2">
+<div class="del2"><h3>Faget</h3>
+<div class="fr2"><span class="fl">Navn</span><div><div class="inn fokus" style="max-width:420px">Markedsføring og ledelse 2</div></div></div>
+<div class="fr2"><span class="fl">Kort navn</span><div><div class="inn" style="max-width:120px">MFL2</div><div class=hint2>Står i menyen, på øktene og i kalenderen.</div></div></div>
+<div class="fr2"><span class="fl">Fagkode hos Udir</span><div><div class="par"><div class="inn" style="width:140px">MOK1002</div><span class="t2">Kompetansemålene er hentet, 17 mål</span></div></div></div>
+<div class="fr2"><span class="fl">Farge</span><div><span class="sw" style="background:#3f6f8f"></span><span class="sw on" style="background:#9b6a3c"></span><span class="sw" style="background:#4f7d5c"></span><span class="sw" style="background:#8a5f86"></span><span class="sw" style="background:#a34a3f"></span><span class="sw" style="background:#5d6b7a"></span><span class="sw" style="background:#7a6a2f"></span><span class="sw" style="background:#2f6f6a"></span></div></div>
+</div>
+<div class="del2"><h3>{{gtittel}}</h3>
+<sc-if value="{{en}}" hint-placeholder-val="{{ true }}"><div class="EN"><div class="grp"><div class="gr2"><span class="gnv">3STA</span><span class="num">28 elever</span><span class="num t2">man 08:30–10:00, tor 12:30–14:00</span><span class="num t2">rom 214</span><button class="lenke">Endre</button></div></div>
+<button class="lenke" style="margin-top:10px">+ Legg til en gruppe til</button><div class="hint2">Har du faget med flere elevgrupper samme år, for eksempel Gruppe 1 og Gruppe 2 eller 1STA og 1STB? Hver gruppe får egne elever, dager, rom og økter.</div></div></sc-if>
+<sc-if value="{{to}}" hint-placeholder-val="{{ false }}"><div class="grp"><div class="gh2"><span>Gruppe</span><span>Elever</span><span>Dager og tid</span><span>Rom</span><span>Årsplan</span><span></span></div>
+<div class="gr2"><span class="gnv">Gruppe 1</span><span class="num">15</span><span class="num t2">man 08:30, tor 12:30</span><span class="num t2">214</span><span>egen</span><button class="lenke">Endre</button></div>
+<div class="gr2"><span class="gnv">Gruppe 2</span><span class="num">14</span><span class="num t2">tir 10:15, fre 08:30</span><span class="num t2">216</span><span class="t2">følger Gruppe 1</span><button class="lenke">Endre</button></div></div>
+<button class="lenke" style="margin-top:10px">+ Legg til en gruppe til</button><div class="hint2">«Følger Gruppe 1» betyr at temaene og øktene kopieres fra Gruppe 1. Du skårer, logger og vurderer hver gruppe for seg.</div></sc-if>
+</div>
+<div class="del2"><h3>Timer og økter</h3>
+<p class="setn2">Faget har <span class="if num">140</span> timer i året per gruppe.</p>
+<p class="setn2">Etter <span class="if num">45</span> minutter har øktene <span class="if num">10</span> minutter pause.</p>
+<p class="setn2">Hver økt teller <span class="if num tom">hele økta</span> mot årstimene.</p>
+<div class="hint2">Klikk et felt for å endre. Tøm pausefeltene hvis faget ikke har pause.</div>
+</div>
+<div class="del2"><h3>Vurdering</h3>
+<div class="fr2"><span class="fl">Skåring i øktene</span><div><div class="inn velg" style="width:220px">Trafikklys</div></div></div>
+<div class="fr2"><span class="fl">Ny vurdering får</span><div><div class="inn velg" style="width:220px">Karakter 1–6</div></div></div>
+</div>
+<div class="del2"><h3>Årsplanen</h3>
+<div class="fr2"><span class="fl">Faglærer</span><div><div class="inn" style="max-width:320px">Fredrik Bedsvaag</div></div></div>
+<div class="fr2"><span class="fl">Tekst på årsplanen</span><div><div class="ta">Vurderingsordning, lærebok, beskjeder til elevene</div></div></div>
+<div class="fr2"><span class="fl">Kompetansemål</span><div><div><span class="num">13 av 17</span> <span class="t2">er planlagt i øktene.</span> <button class="lenke" style="margin-left:8px">Vis de 4 som mangler</button><div class="mbar"><i></i></div></div></div></div>
+</div>
+<div class="del2"><h3>Elever<small>{{elevtekst}}</small></h3>
+<div class="fr2"><span class="fl"></span><div><div class="el2"><span class="foto" style="width:24px;height:24px"><svg width="24" height="24" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e4e7e1"/><circle cx="16" cy="13.5" r="6" fill="#f0d6c0"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="#6b4a32"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="#8c6b5a"/></svg></span><span>Amalie Berg</span><span class="t3">3STA</span></div><div class="el2"><span class="foto" style="width:24px;height:24px"><svg width="24" height="24" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e8e3e3"/><circle cx="16" cy="13.5" r="6" fill="#e8c9ae"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="#3b2a20"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="#6b7a8c"/></svg></span><span>Aron Dahl</span><span class="t3">3STA</span></div><div class="el2"><span class="foto" style="width:24px;height:24px"><svg width="24" height="24" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e3e6e8"/><circle cx="16" cy="13.5" r="6" fill="#c69273"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="#8a6a42"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="#4f5a73"/></svg></span><span>Ask Eide</span><span class="t3">3STA</span></div><div class="el2"><span class="foto" style="width:24px;height:24px"><svg width="24" height="24" viewBox="0 0 32 32"><rect width="32" height="32" fill="#e9e6e0"/><circle cx="16" cy="13.5" r="6" fill="#a87556"/><path d="M9.6 12.2c.4-4.4 3.1-6.7 6.4-6.7s6 2.3 6.4 6.7c-1.6-1.9-3.8-2.9-6.4-2.9s-4.8 1-6.4 2.9z" fill="#c9a46a"/><path d="M5 33c.8-6.4 5.4-10.2 11-10.2S26.2 26.6 27 33z" fill="#7a7470"/></svg></span><span>Benedikte Fjell</span><span class="t3">3STA</span></div><div style="display:flex;gap:16px;margin-top:10px"><button class="lenke">Vis alle</button><button class="lenke">Lim inn ny liste</button></div></div></div>
+</div>
+<div class="del2"><button class="arkiv">Arkiver faget</button><div class="hint2">Faget og øktene blir liggende i skoleåret, men forsvinner fra menyen.</div></div>
+</div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { to: true }; }
+  renderVals() { var self = this, to = this.state.to;
+    return { to: to, en: !to, e1: to ? '' : 'on', e2: to ? 'on' : '', v1: function () { self.setState({ to: false }); }, v2: function () { self.setState({ to: true }); },
+      gtittel: to ? 'Grupper' : 'Klasse og timeplan', elevtekst: to ? '29 i to grupper' : '28', metatekst: to ? '29 elever i to grupper' : '28 elever' }; } }
+</script></body></html>

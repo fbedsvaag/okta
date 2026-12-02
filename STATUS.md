@@ -3,11 +3,26 @@
 Pr. 2026-12-01 (§28–35, 38.1–38.7, §39–40 og kartleggingens gruppe A og B bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
-**915 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
-`tsc --noEmit` er ren. `npm run build` går gjennom. 41 migrasjoner.** Testene kjører på GitHub ved hver push (`tester.yml`, Mac).
+**945 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
+`tsc --noEmit` er ren. `npm run build` går gjennom. 42 migrasjoner.** Testene kjører på GitHub ved hver push (`tester.yml`, Mac).
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Sju sider uten slop, §41 (02.12)
+
+- Bygget etter tegningene i `docs/lerret/Unslop*.dc.html`, sammenlignet
+  bilde mot bilde i WebKit mot dummybasen.
+- Felles: skjemafeltet `.felt` og `Setningsfelt`, ⋯-menyen (`Mermeny`),
+  faner med antall, tidsstripa i øktkortet (`Okttidsstripe`).
+- Øktkortets Planlegging, Følg opp, Fagoversikt, Grupper, fagsiden
+  («Innstillinger for faget», erstatter Rediger fag, Fag i år og arket med
+  faginnstillinger), mentorsamtalene som side, Teams-malen under
+  Innstillinger › Kopiering til Teams.
+- Migrasjon 042: `samtalemal.status` (Nådd / Pågår / Ikke nådd).
+- Gjenstår: flere grupper per fag (SPEC §3.2.1), samtaletrekkeren med
+  samme tidsplan som muntlig, «ikke fått tid»-feltet i mentortidsplanen,
+  lagrede grupper i ny vurdering.
 
 ## Kartleggingen, gruppe A og B (01.12)
 

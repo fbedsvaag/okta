@@ -121,7 +121,7 @@ kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:
 </style></helmet>
 <div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv">Økter</div><div class="nv">Elever</div><div class="nv on">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp2">
 <div class="sti"><a>Vurderinger og samtaler</a><span>/</span><span>HIS3</span></div>
-<div class="tlinje"><span class="tittel"><span class="fk" style="background:#8a5f86"></span>Den kalde krigen</span><span style="flex:1"></span><span class="num t3">0 av 32 ferdig</span><button class="knapp sek">Kopier tidsplan til Teams</button><button class="knapp tekst" aria-label="Mer">&#8943;</button></div>
+<div class="tlinje"><span class="tittel"><span class="fk" style="background:#8a5f86"></span>Den kalde krigen</span><span style="flex:1"></span><span class="num t3">0 av 32 ferdig</span><button class="knapp sek">Kopier tidsplan til Teams</button><button class="knapp tekst" aria-label="Mer: Slett vurderingen og tidsplanen" title="Slett vurderingen og tidsplanen">&#8943;</button></div>
 <div class="meta"><span class="ed">Muntlig</span><span class="sep">,</span><span class="ed">karakter 1–6</span><span class="sep">,</span><span class="ed">frist ons 16.9</span></div>
 <div class="besk">Legg til en beskrivelse</div>
 <div class="faner"><button class="fane on" data-t="Planlegg"><span>Planlegg</span></button><button class="fane" data-t="Gjennomfør"><span>Gjennomfør</span></button><button class="fane" data-t="Resultater"><span>Resultater</span></button></div>
@@ -194,7 +194,6 @@ function tegnInnst() {
     '<div class="krit"><span class="boks" style="width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2)"></span><input placeholder="Skriv et kriterium"></div>' +
     '<div class="hint">Krysses av for hver elev under samtalen. Velg Rubrikk for å beskrive nivåer.</div>' +
     '<div class="lagre"><button class="knapp tekst">Hent lagret</button><button class="knapp tekst">Lagre som mal</button></div></div>';
-  h += '<div class="del"><button class="slett">Slett vurderingen og tidsplanen</button></div>';
   INNST.innerHTML = h;
 }
 function tegn() { tegnPlan(); tegnInnst(); }
