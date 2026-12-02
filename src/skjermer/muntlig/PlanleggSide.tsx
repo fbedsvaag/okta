@@ -20,8 +20,6 @@ export function PlanleggSide({
   lagrePlan,
   last,
   tidsplan,
-  onLukk,
-  onEndret,
 }: {
   data: Muntligdata;
   utlagt: Utlagtdag[];
@@ -29,8 +27,6 @@ export function PlanleggSide({
   last: () => Promise<void>;
   /** tidsplanen, med streken som skal stå der økta slutter */
   tidsplan: (grense: (d: Utlagtdag) => ReactNode) => ReactNode;
-  onLukk: () => void;
-  onEndret: () => void;
 }) {
   const h = useMuntligOppsett(data, lagrePlan, last);
   const grupper = h.storrelse > 1;
@@ -78,7 +74,7 @@ export function PlanleggSide({
         {tidsplan(grense)}
       </div>
       <div className="min-h-0 overflow-auto border-l border-linje-svak px-7 pb-10 pt-5">
-        <Planlegg data={data} h={h} onLukk={onLukk} onEndret={onEndret} />
+        <Planlegg data={data} h={h} />
       </div>
     </div>
   );

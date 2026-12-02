@@ -22,7 +22,6 @@ import {
 } from "../../data/muntlig";
 import { nyId } from "../../db";
 import { eleveneI } from "../../data/tidsplan";
-import { slettVurderingMedSporsmal } from "../Slettmeny";
 import { hentOktvalg, type Oktvalg } from "../../data/vurderinger";
 import { Bryter, Steg } from "../../ui/felles";
 import { Klikkbar } from "../../ui/Klikkbar";
@@ -133,13 +132,9 @@ export type MuntligOppsett = ReturnType<typeof useMuntligOppsett>;
 export function Planlegg({
   data,
   h,
-  onLukk,
-  onEndret,
 }: {
   data: Muntligdata;
   h: MuntligOppsett;
-  onLukk: () => void;
-  onEndret: () => void;
 }) {
   const okterValg = h.okterValg;
   const min = data.oppsett.samtaleMin;
@@ -339,7 +334,6 @@ export function Planlegg({
           smal
         />
       </Del>
-      <Slett data={data} onLukk={onLukk} onEndret={onEndret} />
     </div>
   );
 }
@@ -373,35 +367,6 @@ function Del({
 const felt =
   "mt-3.5 grid grid-cols-[110px_auto] items-center gap-y-2.5 [&>span:nth-child(odd)]:text-blekk-dempet";
 const hint = "mt-2 text-[13px] leading-[19px] text-blekk-svak";
-
-/**
- * Nederst i Planlegg. Tittel, type, skala, frist og beskrivelse endres i
- * toppen (39.2).
- */
-function Slett({
-  data,
-  onLukk,
-  onEndret,
-}: {
-  data: Muntligdata;
-  onLukk: () => void;
-  onEndret: () => void;
-}) {
-  return (
-    <section>
-      <button
-        onClick={async () => {
-          if (!(await slettVurderingMedSporsmal(data.vurdering))) return;
-          onLukk();
-          onEndret();
-        }}
-        className="text-[calc(13.5px*var(--tekst-skala))] text-blekk-svak hover:text-feil"
-      >
-        Slett vurderingen og tidsplanen
-      </button>
-    </section>
-  );
-}
 
 // ------------------------------------------------------ slik vurderer du
 

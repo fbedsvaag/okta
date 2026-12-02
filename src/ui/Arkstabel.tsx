@@ -64,7 +64,9 @@ type Ark =
  * flaten ved siden av sidemenyen, uten glass og uten slør, og sidemenyen
  * virker som før. Ark over den (et elevkort) legger seg som vanlig.
  */
-const erSide = (a: { type: Ark["type"] }) => a.type === "vurdering";
+// Vurderinger og mentorrunder er sider med sti, ikke ark (39.1, 41.6).
+const erSide = (a: { type: Ark["type"] }) =>
+  a.type === "vurdering" || a.type === "runde";
 
 /** Arket uten løpenummer — fordelt over hver variant, så feltene beholdes. */
 type UtenN<T> = T extends unknown ? Omit<T, "n"> : never;
@@ -279,15 +281,12 @@ export function Arkstabel({
                     onApneElev={(id) => api.apneElev(id)}
                   />
                 ) : ark.type === "runde" ? (
-                  <>
-                    <Arkhode underst={i === 0} onLukk={lukk} />
-                    <MentorArk
-                      rundeId={ark.id}
-                      skolearId={skolearId}
-                      onLukk={lukk}
-                      onApneElev={(id) => api.apneElev(id)}
-                    />
-                  </>
+                  <MentorArk
+                    rundeId={ark.id}
+                    skolearId={skolearId}
+                    onLukk={lukk}
+                    onApneElev={(id) => api.apneElev(id)}
+                  />
                 ) : ark.type === "fag" ? (
                   <FagArk
                     fagId={ark.id}

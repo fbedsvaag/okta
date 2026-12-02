@@ -199,14 +199,35 @@ export type Samtalemal = {
   tekst: string;
   /** datoen målet ble nådd, eller null */
   nadd: string | null;
+  /** når det ikke er nådd: pågår eller ikke nådd (41.6); null = ikke vurdert */
+  status?: Malstatus | null;
   /** datoen samtalen var, når målet ble satt i en */
   dato: string | null;
 };
 
+export type Malstatus = "nadd" | "pagar" | "ikke";
+
+/** Nådd / Pågår / Ikke nådd (41.6). Ikke nådd og pågår står i Følg opp. */
+export function malstatus(m: Samtalemal): Malstatus | null {
+  if (m.nadd) return "nadd";
+  return m.status === "pagar" || m.status === "ikke" ? m.status : null;
+}
+
+export async function settMalstatus(
+  id: string,
+  status: Malstatus | null,
+): Promise<void> {
+  await oppdater("samtalemal", id, {
+    nadd: status === "nadd" ? idag() : null,
+    status: status === "nadd" ? null : status,
+  });
+  varsleElever();
+}
+
 export async function hentMal(elevId: string): Promise<Samtalemal[]> {
   return hent<Samtalemal>(
     `SELECT m.id, m.elev_id AS elevId, m.samtale_id AS samtaleId, m.tekst,
-            m.nadd, d.dato
+            m.nadd, m.status, d.dato
        FROM samtalemal m
        LEFT JOIN samtale s ON s.id = m.samtale_id
        LEFT JOIN samtaledag d ON d.id = s.samtaledag_id

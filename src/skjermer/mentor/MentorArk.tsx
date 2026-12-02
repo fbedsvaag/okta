@@ -1,10 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Skarprikk } from "../../ui/Skarprikk";
 import { Slettmeny, slettRundeMedSporsmal } from "../Slettmeny";
 import {
   hentSamtaledager,
   opprettSamtaledag,
   settMotte,
   type Samtaledag,
+  tilKlokke,
+  tilMin,
 } from "../../data/samtale";
 import {
   delMal,
@@ -20,7 +30,9 @@ import {
   leggTilMal,
   settForesatt,
   settGuideStilt,
-  settNadd,
+  settMalstatus,
+  malstatus,
+  type Malstatus,
   hentMentorklasse,
   slettMal,
   type Elevoversikt,
@@ -45,12 +57,20 @@ import {
 } from "../../data/onsker";
 import { lyttVurderinger, varsleVurderinger } from "../../data/endringer";
 import { idag } from "../../db";
-import { Bryter } from "../../ui/felles";
+import { Bryter, Knapp, Setningsfelt, Steg, Sti } from "../../ui/felles";
+import { Redigerbartnavn } from "../../ui/Redigerbartnavn";
 import { Elevfoto } from "../../ui/Elevfoto";
 import { Notat } from "../../ui/Notat";
 import { tast as visTast } from "../../ui/taster";
 import { kortDag, MENTORORD } from "../../data/vurderingsoversikt";
-import { Generator, iDag, tilTidsplandager } from "../tidsplan/Generator";
+import {
+  Dagmeny,
+  iDag,
+  oktdato,
+  tilTidsplandager,
+  usePlanoppsett,
+} from "../tidsplan/Generator";
+import { Klikkbar } from "../../ui/Klikkbar";
 import { Tidsplanliste } from "../tidsplan/Tidsplanliste";
 import { useLagrePlan } from "../tidsplan/bruk";
 import { Ferdigkort, ferdiglinje } from "../tidsplan/Ferdigkort";
@@ -241,17 +261,64 @@ export function MentorArk({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 flex-wrap items-center gap-2.5 px-6 pb-3 pt-1">
-        <span className="h-[11px] w-[11px] rounded-[3px] bg-aksent" />
-        <span className="text-[calc(15px*var(--tekst-skala))] font-semibold">
-          {runde.navn}
-        </span>
-        <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
-          {[klasse, spenn, "ikke en vurdering"].filter(Boolean).join(" · ")}
-        </span>
-        <span className="ml-2.5">
+      {/*
+        Samme topp som muntlig (41.6, lerretet UnslopMentorPlanlegg): sti,
+        tittel, én meta-linje, «n av m holdt», Kopier tidsplan og ⋯; fanene
+        under.
+      */}
+      <header className="shrink-0 border-b border-linje-svak px-8 pt-4">
+        <Sti
+          deler={[
+            {
+              tekst: "Vurderinger og samtaler",
+              onKlikk: () => ark.gaTil("vurderinger"),
+            },
+            { tekst: klasse ?? MENTORORD.gruppe },
+          ]}
+        />
+        <div className="mt-1.5 flex items-center gap-4">
+          <span className="flex min-w-0 items-center gap-2.5 text-[calc(22px*var(--tekst-skala))] font-medium tracking-[-.01em]">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-aksent" />
+            <Redigerbartnavn
+              verdi={runde.navn}
+              klasse="min-w-0 truncate"
+              tittel="Klikk for å endre navnet"
+              onLagre={async (n) => {
+                await endreRunde(runde.id, { navn: n });
+                await last();
+              }}
+            />
+          </span>
+          <span className="flex-1" />
+          <span className="text-liten tabular-nums text-blekk-svak">
+            {antHoldt} av {elever.length} holdt
+          </span>
+          <Knapp
+            tittel="Bare navn og tider"
+            disabled={!plan.harPlan}
+            onClick={() => void kopierTidsplan()}
+          >
+            {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
+          </Knapp>
+          <Slettmeny
+            tekst="Slett runden…"
+            under="Notatene og målene blir stående på elevene"
+            onSlett={async () => {
+              if (await slettRundeMedSporsmal(runde)) onLukk();
+            }}
+          />
+        </div>
+        <p className="mt-1 text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+          {[
+            `${MENTORORD.gruppe} ${klasse ?? ""}`.trim(),
+            `${min} min per samtale`,
+            spenn,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        </p>
+        <div className="mt-3">
           <Bryter
-            storrelse="liten"
             verdi={modus}
             settVerdi={(m) => setModus(m as Modus)}
             valg={[
@@ -261,26 +328,7 @@ export function MentorArk({
               { id: "sum", navn: "Oppsummering" },
             ]}
           />
-        </span>
-        <span className="flex-1" />
-        <span className="text-liten tabular-nums text-blekk-dempet">
-          {antHoldt} av {elever.length} holdt
-        </span>
-        <button
-          onClick={() => void kopierTidsplan()}
-          disabled={!plan.harPlan}
-          title="Bare navn og tider"
-          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:opacity-40"
-        >
-          {kopiert ? "Kopiert ✓" : "Kopier tidsplan til Teams"}
-        </button>
-        <Slettmeny
-          tekst="Slett runden…"
-          under="Notatene og målene blir stående på elevene"
-          onSlett={async () => {
-            if (await slettRundeMedSporsmal(runde)) onLukk();
-          }}
-        />
+        </div>
       </header>
 
       {modus === "not" && (
@@ -299,7 +347,7 @@ export function MentorArk({
         />
       )}
       <div
-        className={`grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)] gap-[26px] px-6 ${
+        className={`grid min-h-0 flex-1 grid-cols-[minmax(0,480px)_minmax(0,1fr)] gap-10 px-8 pt-4 ${
           modus === "not" ? "hidden" : ""
         }`}
       >
@@ -333,12 +381,6 @@ export function MentorArk({
             }}
             onFlytt={(rekke) => void lagrePlan(rekke, () => null)}
           />
-          {modus === "gj" && (
-            <p className="mx-1.5 my-3 text-liten text-blekk-svak">
-              Dagene, tidene og rekkefølgen lages i Planlegg, med samme
-              generator som muntlig vurdering.
-            </p>
-          )}
         </div>
         <div className="min-h-0 overflow-auto pb-5">
           {modus === "plan" && (
@@ -347,14 +389,12 @@ export function MentorArk({
               dager={dager}
               elever={elever}
               plan={plan}
-              utlagt={utlagt}
               min={min}
               pause={pause}
               lagrePlan={lagrePlan}
               last={last}
               skolearId={skolearId}
-              onSlettet={onLukk}
-              detaljer={detaljer}
+              klasse={klasse}
             />
           )}
           {modus === "gj" && ferdig && (
@@ -425,13 +465,14 @@ export function MentorArk({
               holdt={holdt}
             />
           )}
-          <p className="mt-[22px] max-w-[620px] text-liten leading-relaxed text-blekk-svak">
-            {MENTORORD.samtaler} er ikke vurderinger. Notatene er bare dine og
-            vises aldri i fagene, i eksport eller i kalenderen. Kalenderen får
-            bare fornavn og klokkeslett.
-          </p>
         </div>
       </div>
+      {/* Personvernet én gang, nederst (41.6). */}
+      <p className="shrink-0 border-t border-linje-svak px-8 py-2.5 text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+        {MENTORORD.samtaler} er ikke vurderinger. Notatene er bare dine og vises
+        aldri i fagene, i eksport eller i kalenderen. Kalenderen får bare
+        fornavn og klokkeslett.
+      </p>
     </div>
   );
 }
@@ -443,33 +484,25 @@ function Planlegg({
   dager,
   elever,
   plan,
-  utlagt,
   min,
   pause,
   lagrePlan,
   last,
   skolearId,
-  onSlettet,
-  detaljer,
+  klasse,
 }: {
-  detaljer: Map<string, Samtaledetaljer>;
   runde: Samtalerunde;
   dager: Samtaledag[];
   elever: Mentorelev[];
   plan: Lesttidsplan;
-  utlagt: Utlagtdag[];
   min: number;
   pause: number;
   lagrePlan: ReturnType<typeof useLagrePlan>;
   last: () => Promise<void>;
   skolearId: string;
-  onSlettet: () => void;
+  klasse: string | null;
 }) {
   const [guide, setGuide] = useState(runde.guide);
-  const foresatt = [...plan.samtale.values()].filter(
-    (x) => detaljer.get(x.id)?.medForesatt,
-  ).length;
-  const alene = elever.length - foresatt;
   const venter = useRef<number | null>(null);
   function endreGuide(ny: string[]) {
     setGuide(ny);
@@ -479,65 +512,218 @@ function Planlegg({
       void endreRunde(runde.id, { guide: ny });
     }, 500);
   }
+  // Samme handlinger som muntlig vurdering (41.6), uten karakter og økter.
+  const h = usePlanoppsett({
+    kilde: {
+      dager,
+      elever,
+      rekke: plan.rekke,
+      harPlan: plan.harPlan,
+      min,
+      pause,
+      tema: () => null,
+    },
+    lagrePlan,
+    last,
+    opprettDag: (d) =>
+      opprettSamtaledag(skolearId, {
+        skolearFagId: null,
+        samtalerundeId: runde.id,
+        til: d.fra,
+        ...d,
+      }),
+    settTider: (m, p) => endreRunde(runde.id, { samtaleMin: m, pauseMin: p }),
+    standardDato: iDag(),
+  });
+  const fornavn = new Map(elever.map((e) => [e.elevId, e.fornavn]));
+  const ider = plan.rekke;
+  const alfabetisk = ider.every(
+    (id, i) =>
+      i === 0 ||
+      (fornavn.get(ider[i - 1]) ?? "").localeCompare(
+        fornavn.get(id) ?? "",
+        "nb",
+      ) <= 0,
+  );
+  const del = "mb-6 border-b border-linje-svak pb-6";
+  const tittel = "mb-3 font-semibold";
+
   return (
-    <div>
-      <Generator
-        tittel={`Planlegg ${MENTORORD.samtalerSmaa}`}
-        kilde={{
-          dager,
-          elever,
-          rekke: plan.rekke,
-          harPlan: plan.harPlan,
-          min,
-          pause,
-          tema: () => null,
-        }}
-        utlagt={utlagt}
-        lagrePlan={lagrePlan}
-        last={last}
-        opprettDag={(d) =>
-          opprettSamtaledag(skolearId, {
-            skolearFagId: null,
-            samtalerundeId: runde.id,
-            til: d.fra,
-            ...d,
-          })
-        }
-        settTider={(m, p) =>
-          endreRunde(runde.id, { samtaleMin: m, pauseMin: p })
-        }
-        standardDato={iDag()}
-        tom={
-          elever.length === 0
-            ? `Du har ingen ${MENTORORD.elever} ennå. Kryss dem av under Elever.`
-            : `Legg til en dag, så legges de ${elever.length} ${MENTORORD.elevene} ut med tider.`
-        }
-      />
-      <section className="mb-4 rounded-[14px] bg-flate-svak px-[18px] py-4 shadow-[inset_0_0_0_1px_var(--color-linje-svak)]">
-        <h3 className="mb-2.5 text-[13px] font-semibold">Hvem deltar</h3>
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            [`Eleven alene · ${alene}`, true],
-            [`Med foresatt · ${foresatt}`, foresatt > 0],
-          ].map(([t, pa]) => (
-            <span
-              key={String(t)}
-              className="inline-flex h-[26px] items-center gap-1.5 rounded-vanlig bg-ark px-2.5 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-linje-svak)]"
-            >
-              {pa && <span className="text-lys-gronn">✓</span>}
-              {t}
+    <div className="max-w-[620px] text-[calc(14px*var(--tekst-skala))]">
+      <section className={del}>
+        <h3 className={tittel}>Når</h3>
+        {dager.map((d) => (
+          <div
+            key={d.id}
+            className="flex h-11 items-center gap-3 border-b border-linje-svak"
+          >
+            <span className="min-w-0 flex-1 truncate">
+              <Klikkbar
+                liten
+                tekst={
+                  d.dato ? (
+                    <span className="inline-block font-medium first-letter:uppercase">
+                      {oktdato(d.dato)}
+                    </span>
+                  ) : (
+                    "Uten dato"
+                  )
+                }
+              >
+                <Dagmeny d={d} endreDag={h.endreDag} fjernDag={h.fjernDag} />
+              </Klikkbar>
+              <small className="ml-2 text-[13px] tabular-nums text-blekk-dempet">
+                fra {d.fra}
+              </small>
             </span>
-          ))}
-        </div>
-        <p className="mt-2.5 text-liten text-blekk-svak">
-          Merk «med foresatt» på eleven under Gjennomfør.
+            <span className="tabular-nums text-blekk-dempet">
+              {(() => {
+                const n = plan.harPlan
+                  ? (leggUtTidsplan(
+                      plan.rekke,
+                      tilTidsplandager(dager),
+                      min,
+                      pause,
+                    ).find((x) => x.dag.id === d.id)?.rader.length ?? 0)
+                  : 0;
+                return `${n} ${n === 1 ? "samtale" : "samtaler"}`;
+              })()}
+            </span>
+            <button
+              onClick={() => void h.fjernDag(d.id)}
+              aria-label="Fjern dagen"
+              title="Fjern dagen"
+              className="grid h-7 w-7 place-items-center rounded text-blekk-svak hover:bg-flate hover:text-blekk"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <button
+          onClick={() => void h.nyDag()}
+          className="mt-2 text-aksent hover:underline"
+        >
+          + Legg til dag
+        </button>
+        {dager.length === 0 && (
+          <p className="mt-2 text-[13px] text-blekk-svak">
+            {elever.length === 0
+              ? `Du har ingen ${MENTORORD.elever} ennå. Kryss dem av under Elever.`
+              : `Legg til en dag, så legges de ${elever.length} ${MENTORORD.elevene} ut med tider.`}
+          </p>
+        )}
+        <p className="mt-4 leading-[2.4]">
+          Samtalene varer
+          <Setningsfelt
+            etikett="Minutter per samtale"
+            verdi={min}
+            enhet="min"
+            settVerdi={(v) =>
+              v && v > 0 && void h.settTider(Math.round(v), pause)
+            }
+          />
+          med
+          <Setningsfelt
+            etikett="Pause mellom, minutter"
+            verdi={pause}
+            enhet="min"
+            settVerdi={(v) =>
+              void h.settTider(min, Math.max(0, Math.round(v ?? 0)))
+            }
+          />
+          pause mellom.
+          {dager.length > 0 &&
+            (h.lunsjFra ? (
+              <>
+                <span className="ml-2 inline-flex items-center gap-2">
+                  Lunsj
+                  <Steg
+                    verdi={h.lunsjFra}
+                    onMinus={() =>
+                      void h.settLunsj(
+                        tilKlokke(tilMin(h.lunsjFra!) - 5),
+                        h.lunsjMin,
+                      )
+                    }
+                    onPluss={() =>
+                      void h.settLunsj(
+                        tilKlokke(tilMin(h.lunsjFra!) + 5),
+                        h.lunsjMin,
+                      )
+                    }
+                  />
+                  <Steg
+                    verdi={`${h.lunsjMin} min`}
+                    minus={h.lunsjMin > 5}
+                    onMinus={() =>
+                      void h.settLunsj(h.lunsjFra, Math.max(5, h.lunsjMin - 5))
+                    }
+                    onPluss={() => void h.settLunsj(h.lunsjFra, h.lunsjMin + 5)}
+                  />
+                </span>
+                <button
+                  onClick={() => void h.settLunsj(null, h.lunsjMin)}
+                  className="ml-1 text-[13px] text-blekk-svak hover:text-feil"
+                >
+                  Ingen lunsj
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => void h.settLunsj("11:30", 30)}
+                className="ml-2 text-aksent hover:underline"
+              >
+                + Lunsj
+              </button>
+            ))}
         </p>
       </section>
-      <section className="mb-4 rounded-[14px] bg-flate-svak px-[18px] py-4 shadow-[inset_0_0_0_1px_var(--color-linje-svak)]">
-        <h3 className="mb-2 text-[13px] font-semibold">Samtaleguide</h3>
+
+      <section className={del}>
+        <h3 className={tittel}>Hvem</h3>
+        <p>
+          {`${MENTORORD.gruppe} ${klasse ?? ""}`.trim()}, {elever.length}{" "}
+          {elever.length === 1 ? "elev" : "elever"}
+        </p>
+        <p className="mt-1 text-[13px] text-blekk-svak">
+          Merk «med foresatt» på eleven under Gjennomfør.
+        </p>
+        <div className="mt-3 flex items-center gap-4">
+          <span className="text-blekk-dempet">Rekkefølge</span>
+          <Bryter
+            verdi={alfabetisk ? "alfa" : "trukket"}
+            settVerdi={(x) =>
+              x === "alfa" ? h.alfabetisk() : h.trekkRekkefolge()
+            }
+            valg={[
+              { id: "alfa", navn: "Alfabetisk" },
+              { id: "trukket", navn: "Trukket" },
+            ]}
+          />
+          {!alfabetisk && (
+            <button
+              onClick={h.trekkRekkefolge}
+              className="text-aksent hover:underline"
+            >
+              Trekk på nytt
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="mb-6">
+        <h3 className={tittel}>
+          Samtaleguide
+          <span className="ml-2 font-normal text-blekk-dempet">
+            gjelder alle samtalene i runden
+          </span>
+        </h3>
         {guide.map((q, i) => (
-          <div key={i} className="group flex items-center gap-1.5">
-            <span className="h-4 w-4 shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]" />
+          <div
+            key={i}
+            className="group flex h-10 items-center gap-3 border-b border-linje-svak"
+          >
+            <span className="w-4 tabular-nums text-blekk-svak">{i + 1}</span>
             <input
               value={q}
               data-guide={i}
@@ -561,12 +747,12 @@ function Planlegg({
                   30,
                 );
               }}
-              className="min-w-0 flex-1 rounded-md bg-transparent px-1.5 py-[3px] text-[13px] outline-none placeholder:text-blekk-svakest hover:bg-ark focus:bg-ark focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+              className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-blekk-svakest"
             />
             <button
               onClick={() => endreGuide(guide.filter((_, j) => j !== i))}
               title="Fjern"
-              className="px-1 text-[15px] text-blekk-svakest opacity-0 hover:text-feil group-hover:opacity-100"
+              className="px-1 text-blekk-svak opacity-0 hover:text-blekk group-hover:opacity-100"
             >
               ×
             </button>
@@ -574,37 +760,11 @@ function Planlegg({
         ))}
         <button
           onClick={() => endreGuide([...guide, ""])}
-          className="ml-[22px] mt-1.5 text-[12.5px] text-aksent hover:underline"
+          className="mt-2 text-aksent hover:underline"
         >
           + Spørsmål
         </button>
-        <p className="ml-[22px] mt-1 text-liten text-blekk-svak">
-          Krysses av under samtalen. Gjelder alle samtalene i runden.
-        </p>
       </section>
-      <p className="mx-0.5 mb-5 text-liten text-blekk-svak">
-        Tidsplanen vises til venstre og kan kopieres til Teams. Bytt til
-        Gjennomfør når samtalene starter.
-      </p>
-      <label className="mb-3 flex items-center gap-2.5">
-        <span className="text-liten text-blekk-dempet">Navn</span>
-        <input
-          defaultValue={runde.navn}
-          onBlur={(e) => {
-            const n = e.target.value.trim();
-            if (n && n !== runde.navn) void endreRunde(runde.id, { navn: n });
-          }}
-          className="min-w-0 flex-1 rounded-md bg-transparent px-1.5 py-1 text-[15px] font-medium outline-none hover:bg-flate-svak focus:bg-ark focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
-        />
-      </label>
-      <button
-        onClick={async () => {
-          if (await slettRundeMedSporsmal(runde)) onSlettet();
-        }}
-        className="text-liten text-blekk-svak hover:text-feil"
-      >
-        Slett runden
-      </button>
     </div>
   );
 }
@@ -728,9 +888,16 @@ function Gjennomfor({
     alleNavn.map((e) => [e.id, `${e.fornavn} ${e.etternavn}`]),
   );
 
+  const lys: Record<string, "g" | "y" | "r" | "o"> = {
+    gronn: "g",
+    gul: "y",
+    rod: "r",
+  };
+
   return (
-    <div>
-      <div className="flex items-center gap-3.5">
+    <div className="max-w-[1000px]">
+      {/* Eleven, tida og hvem som er med; Møtte ikke og Neste elev. */}
+      <div className="flex items-center gap-4">
         <button onClick={onApneElev} title="Åpne elevkortet">
           <Elevfoto
             elevId={elev.elevId}
@@ -739,31 +906,34 @@ function Gjennomfor({
           />
         </button>
         <div className="min-w-0">
-          <div className="truncate text-[24px] font-light tracking-[-.01em]">
+          <div className="truncate text-[calc(24px*var(--tekst-skala))] font-medium tracking-[-.01em]">
             {elev.fornavn} {elev.etternavn}
           </div>
-          <div className="flex items-center gap-1.5 text-[13px] tabular-nums text-blekk-svak">
+          <div className="flex items-center gap-1 text-[calc(14px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
             {!motte
               ? "Møtte ikke"
               : rad
                 ? `${rad.fra}–${rad.til}` +
                   (p !== null
-                    ? ` · pågår · ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} av ${tilMinutter(rad)}:00`
+                    ? `, pågår ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")}`
                     : "")
                 : ""}
             {motte && (
-              <button
-                onClick={async () => {
-                  const ny = !foresatt;
-                  setForesattState(ny);
-                  await settForesatt(samtaleId, ny);
-                  await last();
-                }}
-                title="Bytt"
-                className="rounded-vanlig bg-flate px-2 py-px text-liten text-blekk-dempet hover:text-blekk"
-              >
-                {foresatt ? "med foresatt" : "eleven alene"}
-              </button>
+              <>
+                ,{" "}
+                <button
+                  onClick={async () => {
+                    const ny = !foresatt;
+                    setForesattState(ny);
+                    await settForesatt(samtaleId, ny);
+                    await last();
+                  }}
+                  title="Bytt mellom eleven alene og med foresatt"
+                  className="rounded hover:text-blekk hover:underline"
+                >
+                  {foresatt ? "med foresatt" : "eleven alene"}
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -775,152 +945,192 @@ function Gjennomfor({
             await last();
             if (motte) onNeste();
           }}
-          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+          className="h-9 rounded-vanlig px-3 text-brod text-blekk-dempet hover:bg-flate hover:text-blekk"
         >
           {motte ? "Møtte ikke" : "Møtte likevel"}
         </button>
         <button
           onClick={onNeste}
-          className="flex h-[30px] items-center gap-1.5 rounded-vanlig bg-aksent px-3.5 text-[13px] font-medium text-ark hover:bg-aksent-mork"
+          className="flex h-9 items-center gap-2 rounded-vanlig bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
         >
           Neste elev
-          <span className="text-[11px] opacity-60">{visTast("⌘↵")}</span>
+          <span className="text-[12px] opacity-70">{visTast("⌘↵")}</span>
         </button>
       </div>
-      <div className="mb-[18px] mt-3.5 h-1.5 overflow-hidden rounded-[3px] bg-flate">
-        <span
-          className="block h-full rounded-[3px] bg-aksent/70 transition-[width] duration-1000 ease-linear"
-          style={{ width: `${Math.round((p ?? 0) * 100)}%` }}
-        />
-      </div>
-
-      <div className="grid grid-cols-[minmax(0,1fr)_290px] gap-6">
-        <div className="min-w-0">
-          <Overskrift>Samtaleguide</Overskrift>
-          {runde.guide
-            .map((q, i) => [q, i] as const)
-            .filter(([q]) => q.trim())
-            .map(([q, i]) => {
-              const pa = stilt.includes(i);
-              return (
-                <button
-                  key={i}
-                  onClick={async () => {
-                    const ny = pa
-                      ? stilt.filter((x) => x !== i)
-                      : [...stilt, i];
-                    setStilt(ny);
-                    await settGuideStilt(samtaleId, ny);
-                  }}
-                  className={`flex w-full items-start gap-2.5 py-[5px] text-left text-[13.5px] leading-snug transition-colors duration-200 ${
-                    pa ? "text-blekk-svak" : ""
-                  }`}
-                >
-                  <span
-                    className={`mt-px grid h-4 w-4 shrink-0 place-items-center rounded-full text-[10px] text-ark ${
-                      pa
-                        ? "bg-aksent/50"
-                        : "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-                    }`}
-                  >
-                    {pa ? "✓" : ""}
-                  </span>
-                  {q}
-                </button>
-              );
-            })}
-          <div className="mt-5">
-            <Overskrift>Notat</Overskrift>
-            {notat && (
-              <div className="text-[calc(14px*var(--tekst-skala))]">
-                <Notat
-                  verdi={notat.tekst}
-                  onEndre={skrivNotat}
-                  minHoyde={150}
-                  plassholder="Skriv mens dere snakker …  # overskrift, - punkt, / for meny"
-                />
-              </div>
-            )}
-          </div>
+      {p !== null && (
+        <div className="mt-3 h-1 overflow-hidden rounded-[2px] bg-flate">
+          <span
+            className="block h-full bg-aksent/70 transition-[width] duration-1000 ease-linear"
+            style={{ width: `${Math.round(p * 100)}%` }}
+          />
         </div>
+      )}
 
-        <div className="flex flex-col gap-3.5">
-          <Kort>
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)_260px] gap-10 text-[calc(14px*var(--tekst-skala))]">
+        <div className="min-w-0">
+          <section className="mb-6">
             <Overskrift>
-              Fra forrige samtale
-              {fraForrige[0]?.dato ? ` · ${kortDato(fraForrige[0].dato)}` : ""}
+              Mål fra forrige gang
+              {fraForrige[0]?.dato && (
+                <span className="ml-2 font-normal text-blekk-dempet">
+                  samtalen {kortDato(fraForrige[0].dato)}
+                </span>
+              )}
             </Overskrift>
             {fraForrige.length === 0 && (
-              <p className="text-liten text-blekk-svak">Ingen mål fra før.</p>
+              <p className="text-blekk-svak">Ingen mål fra før.</p>
             )}
             {fraForrige.map((m) => (
               <Mal
                 key={m.id}
                 mal={m}
-                onVeksle={async () => {
-                  await settNadd(m.id, !m.nadd);
+                onStatus={async (st) => {
+                  await settMalstatus(m.id, st);
                   lastMal();
                 }}
               />
             ))}
-          </Kort>
-          <Kort>
-            <Overskrift>Til neste gang</Overskrift>
-            {tilNeste.map((m) => (
-              <Mal
-                key={m.id}
-                mal={m}
-                onVeksle={async () => {
-                  await settNadd(m.id, !m.nadd);
-                  lastMal();
-                }}
-                onSlett={async () => {
-                  await slettMal(m.id);
-                  lastMal();
-                }}
-              />
-            ))}
-            {nyttMal === null ? (
-              <button
-                onClick={() => setNyttMal("")}
-                className="mt-1 text-[12.5px] text-aksent hover:underline"
-              >
-                + Mål eller avtale
-              </button>
-            ) : (
-              <input
-                autoFocus
-                value={nyttMal}
-                onChange={(e) => setNyttMal(e.target.value)}
-                onBlur={() => setNyttMal(null)}
-                onKeyDown={async (e) => {
-                  if (e.key === "Escape") {
-                    e.stopPropagation();
-                    setNyttMal(null);
-                  }
-                  if (e.key === "Enter" && nyttMal.trim()) {
-                    await leggTilMal(elev.elevId, samtaleId, nyttMal.trim());
-                    setNyttMal("");
-                    lastMal();
-                  }
-                }}
-                placeholder="Målet ↵"
-                className="mt-1 w-full rounded-md bg-ark px-2 py-1 text-[13px] outline-none shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
-              />
+          </section>
+
+          <section className="mb-6">
+            <Overskrift>Samtaleguide</Overskrift>
+            {runde.guide
+              .map((q, i) => [q, i] as const)
+              .filter(([q]) => q.trim())
+              .map(([q, i]) => {
+                const pa = stilt.includes(i);
+                return (
+                  <button
+                    key={i}
+                    onClick={async () => {
+                      const ny = pa
+                        ? stilt.filter((x) => x !== i)
+                        : [...stilt, i];
+                      setStilt(ny);
+                      await settGuideStilt(samtaleId, ny);
+                    }}
+                    title={pa ? "Stilt" : "Klikk når spørsmålet er stilt"}
+                    className={`flex w-full items-baseline gap-2.5 py-1 text-left leading-snug transition-colors duration-200 ${
+                      pa ? "text-blekk-svak line-through" : ""
+                    }`}
+                  >
+                    {q}
+                  </button>
+                );
+              })}
+          </section>
+
+          <section className="mb-6">
+            <Overskrift>Notat</Overskrift>
+            {notat && (
+              <div className="felt !h-auto py-2">
+                <Notat
+                  verdi={notat.tekst}
+                  onEndre={skrivNotat}
+                  minHoyde={120}
+                  plassholder="Skriv mens dere snakker …"
+                />
+              </div>
             )}
-          </Kort>
-          <Kort>
-            <div className="flex items-center">
-              <Overskrift ingenMarg>Trives med · vil sitte med</Overskrift>
-              <span className="flex-1" />
-              <button
-                onClick={() => setLeggerTil((x) => !x)}
-                className="text-[12.5px] text-aksent hover:underline"
+          </section>
+
+          <section>
+            <Overskrift>Mål til neste gang</Overskrift>
+            {tilNeste.map((m) => (
+              <div
+                key={m.id}
+                className="group flex items-center gap-2 border-b border-linje-svak py-2"
               >
-                + Legg til
-              </button>
-            </div>
-            {leggerTil && (
+                <span className="flex-1">{m.tekst}</span>
+                <button
+                  onClick={async () => {
+                    await slettMal(m.id);
+                    lastMal();
+                  }}
+                  title="Fjern"
+                  className="px-1 text-blekk-svak opacity-0 hover:text-blekk group-hover:opacity-100"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            <input
+              value={nyttMal ?? ""}
+              onChange={(e) => setNyttMal(e.target.value)}
+              onKeyDown={async (e) => {
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setNyttMal(null);
+                }
+                if (e.key === "Enter" && nyttMal?.trim()) {
+                  await leggTilMal(elev.elevId, samtaleId, nyttMal.trim());
+                  setNyttMal("");
+                  lastMal();
+                }
+              }}
+              placeholder="Nytt mål, trykk ↵"
+              className="felt mt-2 w-full"
+            />
+          </section>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          {oversikt && (
+            <section>
+              <Overskrift>Oversikt</Overskrift>
+              <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-y-2">
+                <span className="text-blekk-dempet">Fravær</span>
+                <span>
+                  {oversikt.fravaer} {oversikt.fravaer === 1 ? "økt" : "økter"}{" "}
+                  i dine fag
+                </span>
+                {oversikt.innsats.map((x) => (
+                  <Fragment key={x.fagKode}>
+                    <span className="text-blekk-dempet">Innsats</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="mr-1">{x.fagKode}</span>
+                      {x.farger.map((f, k) => (
+                        <Skarprikk
+                          key={k}
+                          slag={(f && lys[f]) || "o"}
+                          storrelse={10}
+                        />
+                      ))}
+                    </span>
+                  </Fragment>
+                ))}
+                <span className="text-blekk-dempet">Frister</span>
+                <span>
+                  {oversikt.ikkeLevert === 0
+                    ? "alt levert"
+                    : `${oversikt.ikkeLevert} ikke levert`}
+                </span>
+              </div>
+            </section>
+          )}
+          <section>
+            <Overskrift>Trives med</Overskrift>
+            {onsker.length > 0 && (
+              <p>
+                {onsker.map((o, k) => (
+                  <span key={o.id} className="group">
+                    {navn.get(o.onskerElevId) ?? "Elev"}
+                    <button
+                      onClick={async () => {
+                        await fjernOnske(o.id);
+                        lastOnsker();
+                      }}
+                      title="Fjern"
+                      className="px-0.5 text-blekk-svak opacity-0 hover:text-blekk group-hover:opacity-100"
+                    >
+                      ×
+                    </button>
+                    {k < onsker.length - 1 ? ", " : ""}
+                  </span>
+                ))}
+              </p>
+            )}
+            {leggerTil ? (
               <div className="mt-2">
                 {/* Alle elevene, på tvers av klasser og fag (31.2). */}
                 <Elevsok
@@ -938,68 +1148,18 @@ function Gjennomfor({
                   }}
                 />
               </div>
+            ) : (
+              <button
+                onClick={() => setLeggerTil(true)}
+                className="mt-1 text-aksent hover:underline"
+              >
+                Legg til
+              </button>
             )}
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {onsker.map((o) => (
-                <span
-                  key={o.id}
-                  className="group inline-flex items-center gap-1 rounded-full bg-flate py-0.5 pl-2 pr-1 text-[12px]"
-                >
-                  <b className="text-aksent">★</b>
-                  {navn.get(o.onskerElevId) ?? "Elev"}
-                  <button
-                    onClick={async () => {
-                      await fjernOnske(o.id);
-                      lastOnsker();
-                    }}
-                    title="Fjern"
-                    className="px-0.5 text-blekk-svakest opacity-0 hover:text-feil group-hover:opacity-100"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-            <p className="mt-1.5 text-liten text-blekk-svak">
-              Lagres på elevkortet og vises i Plasser og grupper.
+            <p className="mt-1 text-[13px] text-blekk-svak">
+              Lagres på elevkortet og brukes i Plasser og grupper.
             </p>
-          </Kort>
-          {oversikt && (
-            <Kort>
-              <Overskrift>Oversikt</Overskrift>
-              <div className="text-liten leading-[1.8] text-blekk-dempet">
-                Fravær i dine fag: {oversikt.fravaer}{" "}
-                {oversikt.fravaer === 1 ? "økt" : "økter"}
-                {oversikt.innsats.map((i) => (
-                  <div key={i.fagKode}>
-                    Innsats {i.fagKode}:{" "}
-                    {i.farger.map((f, j) => (
-                      <span
-                        key={j}
-                        className="mr-0.5 inline-block h-2 w-2 rounded-full"
-                        style={{
-                          background:
-                            f === "gronn"
-                              ? "var(--color-lys-gronn)"
-                              : f === "gul"
-                                ? "var(--color-lys-gul)"
-                                : f === "rod"
-                                  ? "var(--color-lys-rod)"
-                                  : "var(--color-lys-borte)",
-                        }}
-                      />
-                    ))}
-                  </div>
-                ))}
-                <div>
-                  Frister:{" "}
-                  {oversikt.ikkeLevert === 0
-                    ? "alt levert"
-                    : `${oversikt.ikkeLevert} ikke levert`}
-                </div>
-              </div>
-            </Kort>
-          )}
+          </section>
         </div>
       </div>
     </div>
@@ -1016,50 +1176,44 @@ function kortDato(iso: string): string {
   return `${d.getDate()}.${d.getMonth() + 1}`;
 }
 
+/** Et mål fra forrige gang: teksten, og Nådd / Pågår / Ikke nådd (41.6). */
 function Mal({
   mal,
-  onVeksle,
-  onSlett,
+  onStatus,
 }: {
   mal: Samtalemal;
-  onVeksle: () => void;
-  onSlett?: () => void;
+  onStatus: (s: Malstatus | null) => void;
 }) {
+  const na = malstatus(mal);
   return (
-    <div className="group flex items-start gap-2 py-1 text-[13px]">
-      <button
-        onClick={onVeksle}
-        title={mal.nadd ? "Ikke nådd likevel" : "Nådd"}
-        className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-[5px] text-[10px] text-ark ${
-          mal.nadd
-            ? "bg-aksent"
-            : "shadow-[inset_0_0_0_1.5px_var(--color-linje-sterk)]"
-        }`}
-      >
-        {mal.nadd ? "✓" : ""}
-      </button>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-linje-svak py-2">
       <span
-        className={`flex-1 ${mal.nadd ? "text-blekk-svak line-through" : ""}`}
+        className={`min-w-0 flex-1 ${na === "nadd" ? "text-blekk-dempet" : ""}`}
       >
         {mal.tekst}
       </span>
-      {onSlett && (
-        <button
-          onClick={onSlett}
-          title="Fjern"
-          className="px-0.5 text-blekk-svakest opacity-0 hover:text-feil group-hover:opacity-100"
-        >
-          ×
-        </button>
-      )}
-    </div>
-  );
-}
-
-function Kort({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-[14px] bg-flate-svak px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--color-linje-svak)]">
-      {children}
+      <span className="flex gap-1">
+        {(
+          [
+            ["nadd", "Nådd"],
+            ["pagar", "Pågår"],
+            ["ikke", "Ikke nådd"],
+          ] as const
+        ).map(([id, tekst]) => (
+          <button
+            key={id}
+            aria-pressed={na === id}
+            onClick={() => onStatus(na === id ? null : id)}
+            className={`h-8 rounded-vanlig px-2.5 text-[calc(13px*var(--tekst-skala))] ${
+              na === id
+                ? "bg-valgt font-medium text-aksent"
+                : "text-blekk-dempet hover:bg-flate hover:text-blekk"
+            }`}
+          >
+            {tekst}
+          </button>
+        ))}
+      </span>
     </div>
   );
 }
@@ -1073,7 +1227,7 @@ function Overskrift({
 }) {
   return (
     <div
-      className={`text-[calc(13px*var(--tekst-skala))] font-semibold text-blekk ${
+      className={`text-[calc(14px*var(--tekst-skala))] font-semibold text-blekk ${
         ingenMarg ? "" : "mb-2"
       }`}
     >

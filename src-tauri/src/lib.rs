@@ -268,6 +268,12 @@ fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/041_gruppesamtaler.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 42,
+            description: "samtalemål: nådd, pågår, ikke nådd",
+            sql: include_str!("../migrations/042_maal_status.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

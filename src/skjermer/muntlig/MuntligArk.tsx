@@ -334,8 +334,6 @@ export function MuntligArk({
           lagrePlan={lagrePlan}
           last={last}
           tidsplan={tidsplan}
-          onLukk={onLukk}
-          onEndret={onEndret}
         />
       )}
       {modus !== "plan" && (
