@@ -105,10 +105,7 @@ export function Okter({
   filterFag,
   onFilterFag,
   onRedigerFag,
-  onApneSamtaler,
 }: {
-  /** en muntlig vurdering: trekningen i Samtaler */
-  onApneSamtaler: (skolearFagId: string) => void;
   /** «Rediger fag» i verktøylinja: fagsiden, eller fagtabellen med alle fag */
   onRedigerFag: (skolearFagId: string | null) => void;
   /** faget lista står filtrert på; "" = alle. Styres fra sidemenyen også. */
@@ -653,11 +650,9 @@ export function Okter({
                     () => void last(),
                   );
                 }}
-                onApneVurdering={(v) =>
-                  v.type === "muntlig"
-                    ? onApneSamtaler(v.skolearFagId)
-                    : arkstabel.apneVurdering(v.id)
-                }
+                // Muntlig vurdering åpnes på samme side som fra Vurderinger,
+                // med tidsplanen, Gjennomfør og Resultater (41.7).
+                onApneVurdering={(v) => arkstabel.apneVurdering(v.id)}
                 onMeny={(okt, x, y) => setMeny({ okt, x, y })}
               />
             )}
@@ -1604,8 +1599,7 @@ function Titt({
                     className="text-left font-medium text-vurdering-tekst hover:underline"
                   >
                     {v.tittel}
-                    {v.utkast === 1 && " (utkast)"} · Åpne i{" "}
-                    <i>{v.type === "muntlig" ? "Samtaler" : "Vurderinger"}</i> →
+                    {v.utkast === 1 && " (utkast)"} →
                   </button>
                 ))}
               </span>

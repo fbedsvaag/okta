@@ -956,7 +956,6 @@ export default function App() {
                     onRedigerFag={(id) =>
                       id ? ga("fagside", id) : ga("innstillinger", "fag")
                     }
-                    onApneSamtaler={(id) => ga("samtaler", id)}
                   />
                 )}
 
