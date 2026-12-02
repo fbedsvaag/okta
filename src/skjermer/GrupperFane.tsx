@@ -1,3 +1,4 @@
+import { Velger } from "../ui/Velger";
 import { useEffect, useState } from "react";
 import {
   endreKart,
@@ -195,47 +196,27 @@ export function GrupperFane({ skolearId }: { skolearId: string }) {
             setValgt(k);
           }}
           onEndreInnst={endreInnst}
+          // Kilden som nedtrekk (41.4), ikke brikker.
           kildevelger={
-            <>
-              {kilder.map((k) => {
-                const pa = kilde && nokkel(k) === nokkel(kilde);
-                return (
-                  <button
-                    key={nokkel(k)}
-                    onClick={() => {
-                      setStartOppsett(null);
-                      setValgt(nokkel(k));
-                    }}
-                    aria-pressed={!!pa}
-                    className={`flex h-[30px] items-center gap-2 rounded-vanlig px-3 text-[13px] ${
-                      pa
-                        ? "bg-ark font-medium shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
-                        : "bg-flate-svak text-blekk-dempet hover:bg-flate"
-                    }`}
-                  >
-                    {k.type === "mentorgruppe" ? (
-                      <span className="h-2 w-2 rounded-full bg-aksent" />
-                    ) : (
-                      <span
-                        className="h-2 w-2 rounded-[2px]"
-                        style={{
-                          background: k.farge
-                            ? fagfarge(k.farge)
-                            : "var(--color-linje-sterk)",
-                        }}
-                      />
-                    )}
-                    {k.navn}
-                    <span className="text-etikett tabular-nums text-blekk-svak">
-                      {k.antall}
-                    </span>
-                  </button>
-                );
-              })}
-              <span className="ml-1 text-etikett text-blekk-svak">
-                Faget i økta du har nå er valgt.
-              </span>
-            </>
+            <Velger
+              etikett="Elever fra"
+              verdi={kilde ? nokkel(kilde) : ""}
+              settVerdi={(v) => {
+                setStartOppsett(null);
+                setValgt(v);
+              }}
+              valg={kilder.map((k) => ({
+                verdi: nokkel(k),
+                tekst: `${k.navn}, ${k.antall} elever`,
+                farge:
+                  k.type === "mentorgruppe"
+                    ? "var(--color-aksent)"
+                    : k.farge
+                      ? fagfarge(k.farge)
+                      : undefined,
+                firkant: k.type !== "mentorgruppe",
+              }))}
+            />
           }
         />
       )}

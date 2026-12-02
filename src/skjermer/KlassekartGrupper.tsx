@@ -27,7 +27,8 @@ import {
 } from "../data/fordeling";
 import { kortnavn } from "../data/karttegning";
 import { IVerktoylinja } from "../ui/Verktoylinje";
-import { Bryter } from "../ui/felles";
+import { Bryter, Kontekstmeny, Menyvalg } from "../ui/felles";
+import { Tastestripe, Tasthint } from "../ui/Tastestripe";
 import { useDraTil } from "../ui/dra";
 import { Elevfoto } from "../ui/Elevfoto";
 import { Avkrysning, innsatsfarge } from "./KlassekartKart";
@@ -102,6 +103,9 @@ export function KlassekartGrupper({
   const [aktivt, setAktivt] = useState<string | null>(null);
   const [visTidligere, setVisTidligere] = useState(false);
   const [visBilde, setVisBilde] = useState(false);
+  const [delMeny, setDelMeny] = useState<{ x: number; y: number } | null>(null);
+  // «Vis siste skår» er av som standard (41.4), og aldri på bildet.
+  const [visSkar, setVisSkar] = useState(false);
   // Avtaler (hard regel) og ønsker (myk), 26.7 og 26.13.
   const avt = useAvtaler(kart, "grupper");
   const [valg, setValg] = useNavnevalg();
@@ -132,7 +136,6 @@ export function KlassekartGrupper({
   const vist = grupper.filter((g) => g.length > 0).map((g) => g.length);
   const storrelser =
     vist.length > 0 ? vist : gruppestorrelser(elever.length, antall);
-  const iGruppene = vist.reduce((a, b) => a + b, 0) || elever.length;
   const minst = Math.min(...storrelser);
   const storst = Math.max(...storrelser);
 
@@ -409,60 +412,82 @@ export function KlassekartGrupper({
     return e ? kortnavn(e) : "?";
   };
 
+  // Ikke til stede, men ikke tatt med likevel eller dratt inn (41.4).
+  const iGruppa = new Set(grupper.flat());
+  const ikkeMed = borteNa.filter((e) => !iGruppa.has(e.id));
+
+  /** «Ta med likevel»: i den minste gruppa. */
+  function taMed(id: string) {
+    husk();
+    setGrupper((gr) => {
+      const ny = gr.map((g) => [...g]);
+      if (ny.length === 0) return [[id]];
+      ny.reduce((a, b) => (b.length < a.length ? b : a)).push(id);
+      return ny;
+    });
+    setLagret(false);
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {/*
+        Én hovedknapp (41.4, lerretet UnslopGrupper): Stokk. Lagrede grupper
+        og Del (Kopier til Teams, Bilde til elevene, Skriv ut) er menyer.
+      */}
       <IVerktoylinja>
         {melding && (
           <span role="status" className="truncate text-liten text-aksent">
             {melding}
           </span>
         )}
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          <input
-            value={settNavn}
-            onChange={(e) => setSettNavn(e.target.value)}
-            onBlur={() => void navngi()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                if (lagret) void navngi();
-                else void bruk();
-              }
-            }}
-            placeholder="Navn på gruppene"
-            aria-label="Navn på gruppene"
-            className="h-8 w-44 min-w-0 rounded-full border border-linje bg-ark px-3 text-brod outline-none placeholder:text-blekk-svakest focus:border-aksent"
-          />
+        <span className="ml-auto flex shrink-0 items-center gap-1">
           <button
             ref={tidligereKnapp}
             onClick={() => setVisTidligere((v) => !v)}
             disabled={historikk.length + andreSett.length === 0}
-            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
+            className="flex h-9 items-center gap-1.5 rounded-vanlig px-3 text-brod text-blekk-dempet hover:text-blekk disabled:text-blekk-svak"
           >
             Lagrede grupper
-            <span className="ml-1.5 text-[11px] text-blekk-svak">⌄</span>
+            <span className="text-[11px] text-blekk-svak">⌄</span>
           </button>
           <button
             ref={teamsKnapp}
-            onClick={() => void teams()}
-            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setDelMeny(
+                delMeny ? null : { x: r.right - 260, y: r.bottom + 6 },
+              );
+            }}
+            aria-expanded={!!delMeny}
+            className="flex h-9 items-center gap-1.5 rounded-vanlig px-3 text-brod text-blekk-dempet hover:text-blekk"
           >
-            {kopiert ? "Kopiert ✓" : "Kopier til Teams"}
+            Del
+            <span className="text-[11px] text-blekk-svak">⌄</span>
           </button>
           <button
-            onClick={() => setVisBilde(true)}
-            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
+            onClick={() => stokk()}
+            className="ml-1 flex h-9 items-center gap-2 rounded-vanlig bg-aksent px-3.5 text-brod font-medium text-ark hover:bg-aksent-mork"
           >
-            Bilde til elevene
-          </button>
-          <button
-            onClick={() => void skrivUt()}
-            className="flex h-8 items-center rounded-vanlig border border-linje-sterk bg-ark/70 px-3.5 text-brod hover:bg-ark"
-          >
-            Skriv ut
+            Stokk
+            <span className="text-[12px] opacity-70">{visTast("⌘R")}</span>
           </button>
         </span>
       </IVerktoylinja>
+      {delMeny && (
+        <Kontekstmeny
+          x={delMeny.x}
+          y={delMeny.y}
+          onLukk={() => setDelMeny(null)}
+        >
+          <Menyvalg onKlikk={() => void teams()}>Kopier til Teams</Menyvalg>
+          <Menyvalg onKlikk={() => setVisBilde(true)}>
+            Bilde til elevene
+          </Menyvalg>
+          <Menyvalg tast={visTast("⌘P")} onKlikk={() => void skrivUt()}>
+            Skriv ut
+          </Menyvalg>
+        </Kontekstmeny>
+      )}
 
       {/* Papiret: gruppene med navn, uten bilder og farger. */}
       <div className="kunutskrift">
@@ -484,28 +509,13 @@ export function KlassekartGrupper({
         </div>
       </div>
 
-      <div className="ikkeutskrift flex flex-wrap items-center gap-2 pb-3">
-        {kildevelger}
-        <span className="flex-1" />
-
-        <button
-          onClick={() => void bruk()}
-          disabled={lagret}
-          className="flex h-[30px] items-center rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
-        >
-          {lagret ? (historikk[0] ? "Lagret" : "Ikke lagret ennå") : "Lagre"}
-        </button>
-        <button
-          onClick={() => stokk()}
-          className="flex h-[30px] items-center gap-2 rounded-vanlig bg-aksent px-3 text-[13px] font-medium text-ark hover:bg-aksent-mork"
-        >
-          Stokk
-          <span className="text-[11px] opacity-65">{visTast("⌘R")}</span>
-        </button>
-      </div>
-      <div className="ikkeutskrift flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-[14px] bg-flate-svak px-2.5 py-2">
+      {/* Valgene på to linjer. */}
+      <div className="ikkeutskrift flex flex-wrap items-center gap-x-6 gap-y-3 text-brod">
+        <span className="flex items-center gap-3">
+          <span className="text-blekk-dempet">Elever fra</span>
+          {kildevelger}
+        </span>
         <Bryter
-          storrelse="liten"
           verdi={per !== null ? "per" : "antall"}
           settVerdi={(v) => {
             if (v === "per") {
@@ -517,50 +527,54 @@ export function KlassekartGrupper({
             }
           }}
           valg={[
-            { id: "antall", navn: "Antall" },
+            { id: "antall", navn: "Antall grupper" },
             { id: "per", navn: "Per gruppe" },
           ]}
         />
-        <span className="inline-flex items-center rounded-md bg-ark shadow-[inset_0_0_0_1px_var(--color-linje)]">
+        <span className="felt inline-flex !h-9 items-center !px-0">
           <button
             aria-label={per !== null ? "Færre per gruppe" : "Færre grupper"}
             onClick={() => endreTall(-1)}
-            className="h-7 w-7 text-blekk-dempet hover:text-blekk"
+            className="h-9 w-9 text-blekk-dempet hover:text-blekk"
           >
             −
           </button>
-          <span className="min-w-[22px] text-center font-semibold tabular-nums">
+          <span className="min-w-[28px] text-center tabular-nums">
             {per ?? storrelser.length}
           </span>
           <button
             aria-label={per !== null ? "Flere per gruppe" : "Flere grupper"}
             onClick={() => endreTall(1)}
-            className="h-7 w-7 text-blekk-dempet hover:text-blekk"
+            className="h-9 w-9 text-blekk-dempet hover:text-blekk"
           >
             +
           </button>
         </span>
-        <span className="min-w-[118px] text-[calc(12.5px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
+        <span className="tabular-nums text-blekk-dempet">
           {elever.length === 0
             ? ""
             : per !== null
-              ? `${storrelser.length} grupper · ${iGruppene} elever`
-              : `á ${minst === storst ? minst : `${minst}–${storst}`} · ${iGruppene} elever`}
+              ? `${storrelser.length} grupper`
+              : `${minst === storst ? minst : `${minst}–${storst}`} i hver`}
         </span>
-        <Bryter
-          storrelse="liten"
-          verdi={innst.fordeling}
-          settVerdi={(v) => onEndreInnst({ fordeling: v as Modus })}
-          valg={[
-            { id: "tilfeldig", navn: "Tilfeldig", tittel: "Helt tilfeldig" },
-            {
-              id: "spre",
-              navn: "Spre",
-              tittel: "Blander innsats i hver gruppe",
-            },
-            { id: "samle", navn: "Samle", tittel: "Lik innsats sammen" },
-          ]}
-        />
+      </div>
+      <div className="ikkeutskrift mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-linje-medium pb-3 text-brod">
+        <span className="flex items-center gap-3">
+          <span className="text-blekk-dempet">Fordeling</span>
+          <Bryter
+            verdi={innst.fordeling}
+            settVerdi={(v) => onEndreInnst({ fordeling: v as Modus })}
+            valg={[
+              { id: "tilfeldig", navn: "Tilfeldig", tittel: "Helt tilfeldig" },
+              {
+                id: "spre",
+                navn: "Spre",
+                tittel: "Blander innsats i hver gruppe",
+              },
+              { id: "samle", navn: "Samle", tittel: "Lik innsats sammen" },
+            ]}
+          />
+        </span>
         <Avkrysning verdi={bareHer} sett={settBareHer}>
           Bare de som er her
         </Avkrysning>
@@ -568,7 +582,7 @@ export function KlassekartGrupper({
           verdi={innst.unnga}
           sett={(v) => onEndreInnst({ unnga: v })}
         >
-          Unngå samme som sist
+          Ikke samme som sist
         </Avkrysning>
         <Avkrysning
           verdi={innst.bland}
@@ -576,7 +590,44 @@ export function KlassekartGrupper({
         >
           Bland jenter og gutter
         </Avkrysning>
+        <span className="ml-auto">
+          <Avkrysning verdi={visSkar} sett={setVisSkar}>
+            Vis siste skår
+          </Avkrysning>
+        </span>
       </div>
+
+      {/* Navn på hele inndelingen, og Lagre. */}
+      <div className="ikkeutskrift mt-3 flex flex-wrap items-center gap-3 text-brod">
+        <span className="text-blekk-dempet">Navn</span>
+        <input
+          value={settNavn}
+          onChange={(e) => setSettNavn(e.target.value)}
+          onBlur={() => void navngi()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (lagret) void navngi();
+              else void bruk();
+            }
+          }}
+          placeholder="Prosjekt: industrialisering"
+          aria-label="Navn på gruppene"
+          className="felt w-64"
+        />
+        <button
+          onClick={() => void bruk()}
+          disabled={lagret}
+          className="flex h-9 items-center rounded-vanlig border border-linje-sterk bg-ark px-3.5 hover:bg-flate disabled:border-transparent disabled:bg-transparent disabled:text-blekk-svak"
+        >
+          {lagret ? (historikk[0] ? "Lagret" : "Ikke lagret ennå") : "Lagre"}
+        </button>
+        <span className="text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+          Lagrede grupper kan hentes igjen, og «Ikke samme som sist» regner på
+          dem.
+        </span>
+      </div>
+
       <div className="ikkeutskrift mx-0.5 mt-2">
         <Avtalelinje
           antall={avt.avtaler.length}
@@ -588,39 +639,53 @@ export function KlassekartGrupper({
           navnPa={navnPa}
         />
       </div>
-      {borteNa.length > 0 && (
-        <p className="ikkeutskrift mx-0.5 mt-2.5 flex flex-wrap items-center gap-1.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet">
-          Borte i dag, ikke med:
-          {borteNa.map((e) => (
-            <span
-              key={e.id}
-              className="rounded-vanlig bg-flate-svak px-2 py-0.5 text-blekk-svak line-through"
-            >
-              {e.fornavn} {e.etternavn}
+      {ikkeMed.length > 0 && (
+        <div className="ikkeutskrift mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-brod">
+          <span className="text-blekk-dempet">Ikke til stede:</span>
+          {ikkeMed.map((e) => (
+            <span key={e.id} className="flex items-center gap-2">
+              <span
+                data-elev-rad={e.id}
+                onPointerDown={(ev) => begynnNavn(ev, e.id)}
+                className="flex cursor-grab items-center gap-2"
+              >
+                <Elevfoto
+                  elevId={e.id}
+                  storrelse={24}
+                  navn={`${e.fornavn} ${e.etternavn}`}
+                />
+                {e.fornavn} {e.etternavn}
+              </span>
+              <button
+                onClick={() => taMed(e.id)}
+                className="text-aksent hover:underline"
+              >
+                Ta med likevel
+              </button>
             </span>
           ))}
-          <span className="text-blekk-svak">· fra fraværet i dagens økt</span>
-        </p>
+          <span className="text-blekk-svak">
+            eller dra navnet til en gruppe
+          </span>
+        </div>
       )}
       {brudd.length > 0 && (
-        <p className="ikkeutskrift text-[calc(12px*var(--tekst-skala))] text-varsel">
+        <p className="ikkeutskrift mt-2 text-[calc(13px*var(--tekst-skala))] text-varsel">
           {brudd
             .map((b) =>
               b.regel === "hold"
                 ? `${b.tekst.split("|").map(navnPa).join(" og ")} er i samme gruppe.`
                 : b.regel === "maa"
-                  ? `📌 ${b.tekst.split("|").map(navnPa).join(" og ")} fikk ikke plass i samme gruppe.`
+                  ? `${b.tekst.split("|").map(navnPa).join(" og ")} fikk ikke plass i samme gruppe.`
                   : b.tekst,
             )
             .join(" ")}
         </p>
       )}
 
-      <div className="ikkeutskrift grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start gap-3.5 overflow-auto pb-7 pt-3">
+      {/* Gruppene som kolonner, navn dras mellom dem (dra.ts). */}
+      <div className="ikkeutskrift grid min-h-0 flex-1 auto-rows-min grid-cols-[repeat(auto-fill,minmax(220px,1fr))] content-start gap-x-8 gap-y-6 overflow-auto pb-7 pt-4">
         {grupper.map((g, i) => {
-          const farge = GRUPPEFARGER[i % GRUPPEFARGER.length];
-          // Forhåndsvisningen før man slipper: eleven forlater sin gruppe og
-          // får en plass nederst i gruppa pekeren er over.
           const flytter =
             dra?.flyttet &&
             dra.mal !== null &&
@@ -632,34 +697,30 @@ export function KlassekartGrupper({
             <section
               key={i}
               data-gruppe={i}
-              className="rounded-xl px-3 pb-2.5 pt-3"
-              style={{
-                background: `color-mix(in srgb, ${farge} ${mottar ? 12 : 6}%, var(--color-ark))`,
-                boxShadow: mottar
-                  ? `inset 0 0 0 2px ${farge}`
-                  : `inset 0 0 0 1px color-mix(in srgb, ${farge} 20%, transparent)`,
-              }}
+              className={`rounded-b-vanlig border-t-2 border-blekk pb-2 pt-2 transition-colors duration-200 ${
+                mottar ? "bg-valgt" : ""
+              }`}
             >
-              <div className="flex items-center gap-2 px-1 pb-2">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: farge }}
-                />
+              <div className="flex items-baseline gap-2 pb-2">
                 <input
                   aria-label="Gruppenavn"
+                  title="Klikk for å gi gruppa et navn"
                   value={navn[i] ?? `Gruppe ${i + 1}`}
                   onChange={(e) => {
                     const v = e.target.value;
                     setNavn((nv) => nv.map((x, j) => (j === i ? v : x)));
                     setLagret(false);
                   }}
-                  className="w-32 rounded bg-transparent text-[calc(14px*var(--tekst-skala))] font-semibold outline-none focus:bg-ark"
+                  style={{
+                    width: `${(navn[i] ?? `Gruppe ${i + 1}`).length + 1}ch`,
+                  }}
+                  className="min-w-[6ch] max-w-[180px] rounded bg-transparent text-[calc(15px*var(--tekst-skala))] font-semibold outline-none focus:bg-flate"
                 />
-                <span className="ml-auto text-[12px] tabular-nums text-blekk-dempet">
-                  {antall} elever
+                <span className="text-[calc(14px*var(--tekst-skala))] tabular-nums text-blekk-dempet">
+                  {antall}
                 </span>
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 {g.map((id) => {
                   const e = elevAv.get(id);
                   if (!e) return null;
@@ -668,7 +729,7 @@ export function KlassekartGrupper({
                       key={id}
                       data-elev-rad={id}
                       onPointerDown={(ev) => begynnNavn(ev, id)}
-                      className={`flex h-9 cursor-grab items-center gap-[9px] rounded-lg bg-ark px-2 shadow-[0_0_0_1px_var(--color-linje-medium)] ${
+                      className={`flex h-10 cursor-grab items-center gap-2.5 rounded-vanlig px-1 hover:bg-flate-svak ${
                         dra?.flyttet && dra.elevId === id
                           ? mister
                             ? "gruppe-forlater"
@@ -678,14 +739,15 @@ export function KlassekartGrupper({
                     >
                       <Elevfoto
                         elevId={id}
-                        storrelse={24}
+                        storrelse={28}
                         navn={`${e.fornavn} ${e.etternavn}`}
                       />
-                      <span className="truncate text-[calc(13.5px*var(--tekst-skala))]">
+                      <span className="truncate text-brod">
                         {e.fornavn} {e.etternavn}
                       </span>
-                      {e.harSkar && (
+                      {visSkar && e.harSkar && (
                         <span
+                          title="Siste skår"
                           className="ml-auto h-2 w-2 shrink-0 rounded-full"
                           style={{ background: innsatsfarge(e.innsats) }}
                         />
@@ -696,11 +758,10 @@ export function KlassekartGrupper({
                 {mottar && (
                   <div
                     data-gruppe-plass
-                    className="gruppe-plass flex h-9 items-center gap-[9px] overflow-hidden rounded-lg bg-ark px-2"
-                    style={{ boxShadow: `inset 0 0 0 1.5px ${farge}` }}
+                    className="gruppe-plass flex h-10 items-center gap-2.5 overflow-hidden rounded-vanlig bg-ark px-1 shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
                   >
-                    <Elevfoto elevId={dra.elevId} storrelse={24} />
-                    <span className="truncate text-[calc(13.5px*var(--tekst-skala))] text-blekk-dempet">
+                    <Elevfoto elevId={dra.elevId} storrelse={28} />
+                    <span className="truncate text-brod text-blekk-dempet">
                       {elevAv.get(dra.elevId)?.fornavn}{" "}
                       {elevAv.get(dra.elevId)?.etternavn}
                     </span>
@@ -711,6 +772,15 @@ export function KlassekartGrupper({
           );
         })}
       </div>
+      <Tastestripe
+        id="grupper"
+        klasse="ikkeutskrift shrink-0 justify-start gap-4"
+      >
+        <Tasthint taster={[visTast("⌘R")]}>stokk</Tasthint>
+        <span>Dra et navn til en annen gruppe</span>
+        <span>Skår vises aldri på bildet til elevene</span>
+        <span>Klikk gruppenavnet for å gi det et navn</span>
+      </Tastestripe>
 
       {/* Lista over lagrede gruppesett, utenfor verktøylinja så den ikke klippes. */}
       {createPortal(
