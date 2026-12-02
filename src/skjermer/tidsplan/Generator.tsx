@@ -214,8 +214,14 @@ export function usePlanoppsett({
     }
   }
 
+  /** En ferdig rekkefølge, som grupper fra et lagret gruppesett (41.4). */
+  async function brukRekke(rekke: string[]) {
+    await skriv(tp(), rekke);
+  }
+
   return {
     storrelse,
+    brukRekke,
     rekkeNa,
     lunsjFra,
     lunsjMin,

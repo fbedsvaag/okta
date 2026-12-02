@@ -24,6 +24,8 @@ import {
   type Kartelev,
   type Oppsett,
   type Rom,
+  hentGruppesett,
+  type Gruppesett,
 } from "../data/klassekart";
 import {
   fordelPlasser,
@@ -136,11 +138,13 @@ export function KlassekartKart({
   const [lagret, setLagret] = useState(true);
   const [delMeny, setDelMeny] = useState<{ x: number; y: number } | null>(null);
 
+  const [gruppesett, setGruppesett] = useState<Gruppesett[]>([]);
   const plasser = useMemo(() => plasserIRom(rom?.deler ?? []), [rom]);
 
   async function last() {
     const k = (await hentKart(skolearId)).find((x) => x.id === kartId);
     if (!k) return;
+    void hentGruppesett(k.kildeType, k.kildeId).then(setGruppesett);
     const [r, e, g, h, pf] = await Promise.all([
       hentRom(),
       hentKildeElever(k.kildeType, k.kildeId, skolearId),
@@ -322,6 +326,8 @@ export function KlassekartKart({
     i = innst,
     g = regler,
     h = historikk,
+    /** et lagret gruppesett: hver gruppe sitter nær hverandre (41.4) */
+    fraGrupper: string[][] | null = null,
   ) {
     if (!i) return;
     const tilstede = e.filter((x) => !borte.has(x.id));
@@ -349,7 +355,20 @@ export function KlassekartKart({
       bland: i.bland,
       unnga: i.unnga,
       frø: Math.floor(Math.random() * 2 ** 31),
-      ...avt.regler(tilstede),
+      ...(() => {
+        const r = avt.regler(tilstede);
+        if (fraGrupper)
+          for (const gr of fraGrupper)
+            for (const a of gr)
+              r.sammen.set(
+                a,
+                new Set([
+                  ...(r.sammen.get(a) ?? []),
+                  ...gr.filter((b) => b !== a),
+                ]),
+              );
+        return r;
+      })(),
     });
     setPlass(r.plass);
     setBrudd(r.brudd);
@@ -1262,6 +1281,35 @@ export function KlassekartKart({
                 {FORDELINGSTEKST[innst.fordeling]}
               </p>
             </Blokk>
+            {gruppesett.length > 0 && !historisk && (
+              <Blokk tittel="Start fra gruppene">
+                <Velger
+                  verdi=""
+                  plassholder="Velg lagrede grupper"
+                  settVerdi={(id) => {
+                    const sett = gruppesett.find((x) => x.id === id);
+                    if (sett)
+                      stokk(
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        undefined,
+                        sett.grupper,
+                      );
+                  }}
+                  valg={gruppesett.map((x) => ({
+                    verdi: x.id,
+                    tekst: `${x.navn}, ${x.grupper.length} grupper`,
+                  }))}
+                />
+                <p className="mt-2 text-[calc(12.5px*var(--tekst-skala))] leading-normal text-blekk-dempet">
+                  Elevene i samme gruppe settes nær hverandre.
+                </p>
+              </Blokk>
+            )}
             <Blokk>
               <Avkrysning
                 verdi={innst.bland}

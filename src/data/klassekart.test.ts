@@ -393,3 +393,39 @@ describe("kart for noe som er fjernet (#10)", () => {
     expect(await k.hentKart(ar)).toEqual([]);
   });
 });
+
+describe("somGrupper (41.4)", () => {
+  it("gjør et lagret gruppesett om til lister per gruppe", async () => {
+    const { somGrupper } = await import("./klassekart");
+    expect(
+      somGrupper({
+        id: "o",
+        tid: "2026-11-30T10:00:00",
+        navn: "Prosjekt",
+        rader: [
+          {
+            elevId: "a",
+            gruppe: 0,
+            plass: null,
+            gruppenavn: null,
+            last: false,
+          },
+          {
+            elevId: "b",
+            gruppe: 1,
+            plass: null,
+            gruppenavn: null,
+            last: false,
+          },
+          {
+            elevId: "c",
+            gruppe: 0,
+            plass: null,
+            gruppenavn: null,
+            last: false,
+          },
+        ],
+      } as never),
+    ).toEqual([["a", "c"], ["b"]]);
+  });
+});

@@ -1007,3 +1007,45 @@ export async function hentElevIKart(
   }
   return ut;
 }
+
+/** Et lagret gruppesett, som lister av elev-id-er per gruppe. */
+export type Gruppesett = {
+  id: string;
+  navn: string;
+  tid: string;
+  grupper: string[][];
+};
+
+export function somGrupper(o: Oppsett): string[][] {
+  const n = Math.max(-1, ...o.rader.map((r) => r.gruppe ?? -1)) + 1;
+  const g: string[][] = Array.from({ length: n }, () => []);
+  for (const r of o.rader) if (r.gruppe !== null) g[r.gruppe].push(r.elevId);
+  return g.filter((x) => x.length > 0);
+}
+
+/**
+ * De lagrede gruppesettene for et fag eller en klasse (41.4): de kan velges
+ * i en ny vurdering (Hvem › I grupper) og som start for et klassekart.
+ */
+export async function hentGruppesett(
+  kildeType: Kildetype,
+  kildeId: string,
+): Promise<Gruppesett[]> {
+  const kart = await hent<{ id: string }>(
+    `SELECT id FROM klassekart
+      WHERE kilde_type = $1 AND kilde_id = $2 AND slettet IS NULL`,
+    [kildeType, kildeId],
+  );
+  const ut: Gruppesett[] = [];
+  for (const k of kart)
+    for (const o of await hentOppsett(k.id, "gruppe"))
+      ut.push({
+        id: o.id,
+        navn:
+          o.navn ??
+          `Grupper ${new Date(o.tid).toLocaleDateString("nb-NO", { day: "numeric", month: "short" })}`,
+        tid: o.tid,
+        grupper: somGrupper(o),
+      });
+  return ut.sort((a, b) => b.tid.localeCompare(a.tid));
+}

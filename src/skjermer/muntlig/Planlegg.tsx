@@ -5,6 +5,7 @@ import {
   medlemmerAv,
   leggDagIOkt,
   opprettSamtaledag,
+  enhetId,
   tilKlokke,
   tilMin,
 } from "../../data/samtale";
@@ -24,6 +25,8 @@ import { nyId } from "../../db";
 import { eleveneI } from "../../data/tidsplan";
 import { hentOktvalg, type Oktvalg } from "../../data/vurderinger";
 import { Bryter, Steg } from "../../ui/felles";
+import { Velger } from "../../ui/Velger";
+import { hentGruppesett, type Gruppesett } from "../../data/klassekart";
 import { Klikkbar } from "../../ui/Klikkbar";
 import type { Muntligdata } from "./MuntligArk";
 import {
@@ -136,6 +139,11 @@ export function Planlegg({
   data: Muntligdata;
   h: MuntligOppsett;
 }) {
+  // Lagrede grupper fra Plasser og grupper (41.4).
+  const [gruppesett, setGruppesett] = useState<Gruppesett[]>([]);
+  useEffect(() => {
+    void hentGruppesett("fag", data.vurdering.skolearFagId).then(setGruppesett);
+  }, [data.vurdering.skolearFagId]);
   const okterValg = h.okterValg;
   const min = data.oppsett.samtaleMin;
   const pause = data.oppsett.pauseMin;
@@ -294,6 +302,39 @@ export function Planlegg({
             <p className={hint}>
               Går det ikke opp, blir de siste gruppene én større.
             </p>
+            {gruppesett.length > 0 && (
+              <div className={felt}>
+                <span>Bruk grupper</span>
+                <Velger
+                  verdi=""
+                  plassholder="Fra Plasser og grupper"
+                  settVerdi={async (id) => {
+                    const sett = gruppesett.find((x) => x.id === id);
+                    if (!sett) return;
+                    // Bare elevene i vurderingen; de som mangler i settet,
+                    // legges i den minste gruppa.
+                    const med = new Set(data.elever.map((e) => e.elevId));
+                    const g = sett.grupper
+                      .map((x) => x.filter((id) => med.has(id)))
+                      .filter((x) => x.length > 0);
+                    const brukt = new Set(g.flat());
+                    for (const e of data.elever)
+                      if (!brukt.has(e.elevId) && g.length > 0)
+                        g.reduce((a, b) => (b.length < a.length ? b : a)).push(
+                          e.elevId,
+                        );
+                    await settMuntlig(data.vurdering.id, {
+                      gruppe: Math.max(2, ...g.map((x) => x.length)),
+                    });
+                    await h.brukRekke(g.map((x) => enhetId(x)));
+                  }}
+                  valg={gruppesett.map((x) => ({
+                    verdi: x.id,
+                    tekst: `${x.navn}, ${x.grupper.length} grupper`,
+                  }))}
+                />
+              </div>
+            )}
           </>
         )}
         <div className={felt}>
