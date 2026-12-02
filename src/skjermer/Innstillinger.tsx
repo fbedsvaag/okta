@@ -1,4 +1,5 @@
 import { SideTeams } from "./innstillinger/Teams";
+import { NyttFag } from "./NyttFag";
 import { lagreTema, TEMA, type Tema } from "../ui/tema";
 import { BEVEGELSE, lagreBevegelse, type Bevegelse } from "../ui/bevegelse";
 import {
@@ -111,7 +112,6 @@ export function Innstillinger({
   fag,
   onEndret,
   onApneSkoleruta,
-  onApneFag,
   startSide,
   oppsettTekst,
   onOppsettLest,
@@ -125,8 +125,6 @@ export function Innstillinger({
   startSide?: string;
   /** Skoleruta — ferier, fridager og hendelser. */
   onApneSkoleruta: () => void;
-  /** Fag i år: der fag legges til og fagbanken står */
-  onApneFag?: () => void;
   /** laster skoleåret og fagene på nytt — uten å laste hele appen, som
       ville sendt deg tilbake til startskjermen */
   onEndret: () => void;
@@ -335,7 +333,7 @@ export function Innstillinger({
               />
             )}
             {side === "fag" && (
-              <SideFag skolearId={skolear.id} fag={fag} onApneFag={onApneFag} />
+              <SideFag skolearId={skolear.id} fag={fag} onEndret={onEndret} />
             )}
             {side === "skalaer" && <Skalaer />}
             {side === "utseende" && <SideUtseende />}
@@ -889,11 +887,11 @@ function SideSkolear({
 function SideFag({
   skolearId,
   fag,
-  onApneFag,
+  onEndret,
 }: {
   skolearId: string;
   fag: FagIAr[];
-  onApneFag?: () => void;
+  onEndret: () => void;
 }) {
   const ark = useArk();
   // Farger valgt her vises med en gang, før lista lastes på nytt.
@@ -952,7 +950,7 @@ function SideFag({
   return (
     <Side
       tittel="Fag"
-      intro="Fagene dine i år. Klikk et fag for farge, dager, lengde, rom og skalaer. Det samme arket åpnes med ⚙ på fagsiden."
+      intro="Fagene dine i år. Klikk et fag for alt om det: navn, farge, grupper, timer, vurdering og årsplanen. Det samme åpnes med «Innstillinger for faget» i faget."
     >
       <Gruppe tittel="I år">
         {fag.length === 0 && (
@@ -961,18 +959,11 @@ function SideFag({
           />
         )}
         {fag.map(rad)}
-        <Rad
-          k="nyfag"
-          tittel="Legg til fag"
-          hjelp="Søk i Udirs fagkoder, eller hent et fag du har hatt før fra fagbanken."
-        >
-          {onApneFag && (
-            <Knapp onClick={onApneFag}>
-              Fag i år <Ikon navn="pil" />
-            </Knapp>
-          )}
-        </Rad>
       </Gruppe>
+      {/* Legg til fag her (41.5), ikke på en egen side. */}
+      <div data-k="nyfag" className="mt-2">
+        <NyttFag skolearId={skolearId} fag={fag} onLagt={onEndret} />
+      </div>
       {arkiverte.length > 0 && (
         <Gruppe tittel="Arkivert">{arkiverte.map(rad)}</Gruppe>
       )}

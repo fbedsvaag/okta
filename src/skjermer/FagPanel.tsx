@@ -28,7 +28,17 @@ import {
   type FagNokkeltall,
   type FagVurdering,
 } from "../data/fagportal";
-import { endreFag, endreFagIAr, slettFagHelt, tellForFag } from "../data/fag";
+import {
+  endreFag,
+  endreFagIAr,
+  fjernFagFraAr,
+  slettFagHelt,
+  tellForFag,
+} from "../data/fag";
+import { hentOkter, type Okt } from "../data/okter";
+import { hentVurderingsskalaer } from "../data/vurderinger";
+import { fasteTider, oppramsing } from "../data/fagside";
+import { idag } from "../db";
 import {
   frakobleFag,
   hentElever,
@@ -37,12 +47,19 @@ import {
   tellSkaringerIFag,
   type ElevRad,
 } from "../data/elever";
-import { Felt, Kappet, KONTROLL } from "../ui/felles";
+import {
+  Fagfirkant,
+  Kappet,
+  Knapp,
+  KONTROLL,
+  Mermeny,
+  Setningsfelt,
+} from "../ui/felles";
 import { finnFag, type GrepFag } from "../data/grep";
 import { hentDekkedeMal } from "../data/perioder";
 import type { FagIAr } from "../data/fag";
 import { TRAFIKKLYS } from "../ui/farger";
-import { bruktAv, Fargevelger } from "../ui/Fargevelger";
+import { bruktAv, Fargevelger, Fargeutvalg } from "../ui/Fargevelger";
 import { hentInnstilling } from "../data/skolear";
 import { LAERERNAVN } from "../data/arsplanark";
 import { Velger } from "../ui/Velger";
@@ -85,6 +102,24 @@ export function FagPanel({
   const [elever, setElever] = useState<FagElev[]>([]);
   const [vurderinger, setVurderinger] = useState<FagVurdering[]>([]);
   const [laererNavn, setLaererNavn] = useState<string | null>(null);
+  const [endrerGruppe, setEndrerGruppe] = useState(false);
+  const [vurderingsskalaer, setVurderingsskalaer] = useState<Skala[]>([]);
+  const [okterIFag, setOkterIFag] = useState<Okt[]>([]);
+  useEffect(() => {
+    void hentVurderingsskalaer().then(setVurderingsskalaer);
+    void hentOkter(skolearId).then((o) =>
+      setOkterIFag(o.filter((x) => x.skolearFagId === fag.id)),
+    );
+  }, [skolearId, fag.id]);
+  // Dagene faget faktisk har økter, når ingenting er satt.
+  const fraOkter = [
+    ...new Set(
+      okterIFag.map(
+        (x) => ((new Date(`${x.dato}T12:00:00`).getDay() + 6) % 7) + 1,
+      ),
+    ),
+  ];
+  const tider = fasteTider(okterIFag, idag());
   // Telles opp når en elev endres et annet sted, så elevlista hentes på nytt.
   const [elevversjon, setElevversjon] = useState(0);
 
@@ -121,198 +156,348 @@ export function FagPanel({
 
   if (!tall) return null;
 
-  const timer = Math.round((tall.minutter / 60) * 10) / 10;
-  const andel = tall.okter === 0 ? 0 : tall.avholdte / tall.okter;
+  const tal = (v: number | null) =>
+    v !== null && v > 0 ? Math.round(v) : null;
+  const klasser = [
+    ...new Set(elever.map((e) => e.klasse).filter(Boolean) as string[]),
+  ].sort((a, b) => a.localeCompare(b, "nb"));
+  const dager = fag.ukedager ?? fraOkter;
+  const lagreIAr = async (felter: Parameters<typeof endreFagIAr>[1]) => {
+    await endreFagIAr(fag.id, felter);
+    onEndret();
+  };
 
   return (
-    <aside className="flex h-full flex-col border-l border-linje bg-ark">
-      <header className="flex items-baseline gap-3 border-b border-linje-medium px-5 py-3">
-        {/* Klikk på firkanten bytter fargen på faget (17.3). */}
-        <Fargevelger
-          farge={fag.farge}
-          brukt={bruktAv(andreFag, fag.id)}
-          onVelg={async (farge) => {
-            await endreFag(fag.fagId, { farge });
-            onEndret();
-          }}
+    // Innstillinger for faget (41.5, lerretet UnslopFagside): én side i den
+    // rekkefølgen man fyller den ut. Erstatter «Rediger fag», «Fag i dette
+    // skoleåret» og arket med faginnstillinger. Alt lagres når feltet
+    // forlates.
+    <div className="flex h-full flex-col bg-ark">
+      <div className="flex shrink-0 items-center gap-3 px-8 pt-5">
+        <span className="flex items-center gap-2.5 text-[calc(22px*var(--tekst-skala))] font-medium">
+          <Fagfirkant farge={fag.farge} storrelse={12} />
+          {fag.navn}
+        </span>
+        <span className="text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+          {[
+            fag.kode,
+            `${elever.length} ${elever.length === 1 ? "elev" : "elever"}`,
+          ].join(", ")}
+        </span>
+        <span className="flex-1" />
+        <Mermeny
+          tittel="Mer for faget"
+          valg={[
+            {
+              tekst: "Ta faget ut av dette skoleåret…",
+              hint: "øktene blir liggende",
+              onKlikk: async () => {
+                if (
+                  !(await bekreft(
+                    `Fjerne ${fag.kode} fra dette skoleåret?\n\nØktene, perioder og vurderinger blir liggende. Faget står fortsatt i fagbanken.`,
+                  ))
+                )
+                  return;
+                await fjernFagFraAr(fag.id);
+                onLukk();
+                onEndret();
+              },
+            },
+            "skille",
+            {
+              tekst: "Slett faget fra fagbanken…",
+              farlig: true,
+              onKlikk: async () => {
+                const n = await tellForFag(fag.fagId);
+                const ok = await bekreft(
+                  `Slette ${fag.kode} fra fagbanken?\n\n` +
+                    `Dette gjelder alle ${n.ar} skoleår faget er brukt i, og ` +
+                    `fjerner ${n.okter} økter, ${n.skaringer} skåringer, ` +
+                    `${n.perioder} perioder og ${n.vurderinger} vurderinger.\n\n` +
+                    "Elevene blir stående. De lever på tvers av fag.",
+                );
+                if (!ok) return;
+                await slettFagHelt(fag.fagId);
+                onLukk();
+                onEndret();
+              },
+            },
+          ]}
         />
-        <span className="text-tittel font-medium">{fag.kode}</span>
-        <Kappet verdi={fag.navn} klasse="text-brod text-blekk-dempet" />
-        <button
-          onClick={onLukk}
-          className="ml-auto shrink-0 text-liten text-blekk-svak hover:text-blekk"
-        >
-          Lukk (Esc)
-        </button>
-      </header>
+      </div>
 
-      <div className="overflow-y-auto px-5 py-4">
-        <Bolk tittel="Om faget" nokkel="fagkort-om">
-          {/*
-          Rammene for faget dette året: hva som er avtalt, og hvilken kode
-          det har i læreplanverket. Årstimetallet er det timeregnskapet
-          måles mot; Udir-koden er nøkkelen til kompetansemålene (§10).
+      <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-10 pt-2">
+        <Seksjon tittel="Faget">
+          <Linje etikett="Navn">
+            <Skrivefelt
+              verdi={fag.navn}
+              bredde="w-[360px]"
+              lagre={async (v) => {
+                if (!v) return;
+                await endreFag(fag.fagId, { navn: v });
+                onEndret();
+              }}
+            />
+          </Linje>
+          <Linje
+            etikett="Kort navn"
+            hint="Står i menyen, på øktene og i kalenderen."
+          >
+            <Skrivefelt
+              verdi={fag.kode}
+              bredde="w-[140px]"
+              lagre={async (v) => {
+                if (!v) return;
+                await endreFag(
+                  fag.fagId,
+                  fag.alias ? { alias: v } : { kode: v },
+                );
+                onEndret();
+              }}
+            />
+          </Linje>
+          <Linje etikett="Fagkode hos Udir">
+            <span className="flex flex-wrap items-center gap-3">
+              <Skrivefelt
+                verdi={fag.grepKode}
+                plassholder="MFL1001"
+                bredde="w-[160px]"
+                lagre={async (v) => {
+                  await endreFag(fag.fagId, { grep_kode: v });
+                  onEndret();
+                }}
+              />
+              <span className="text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+                {fag.grepKode
+                  ? "Kompetansemålene hentes herfra."
+                  : "Uten kode skrives målene som fritekst under Årsplanen."}
+              </span>
+            </span>
+          </Linje>
+          <Linje etikett="Farge">
+            <span>
+              <Fargeutvalg
+                farge={fag.farge}
+                brukt={bruktAv(andreFag, fag.id)}
+                onVelg={async (farge) => {
+                  await endreFag(fag.fagId, { farge });
+                  onEndret();
+                }}
+              />
+              <span className="mt-1 flex items-center gap-2 text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+                Dempet er brukt av et annet fag. Flere farger:
+                <Fargevelger
+                  farge={fag.farge}
+                  brukt={bruktAv(andreFag, fag.id)}
+                  onVelg={async (farge) => {
+                    await endreFag(fag.fagId, { farge });
+                    onEndret();
+                  }}
+                />
+              </span>
+            </span>
+          </Linje>
+        </Seksjon>
+
+        {/*
+          Grupper (41.5): faget i én gruppe. Flere grupper samme år (SPEC
+          §3.2.1) kommer med datamodellen; da får denne tabellen én rad per
+          gruppe og «Legg til en gruppe til».
         */}
-          <section className="mb-6 grid max-w-md grid-cols-2 gap-3">
-            <Felt
+        <Seksjon tittel="Grupper">
+          <div className="grid grid-cols-[minmax(0,1fr)_80px_minmax(0,1.4fr)_100px_70px] items-center gap-4 border-b border-linje-medium pb-2 text-[calc(13px*var(--tekst-skala))] text-blekk-dempet">
+            <span>Gruppe</span>
+            <span>Elever</span>
+            <span>Dager og tid</span>
+            <span>Rom</span>
+            <span />
+          </div>
+          <div className="grid min-h-[48px] grid-cols-[minmax(0,1fr)_80px_minmax(0,1.4fr)_100px_70px] items-center gap-4 border-b border-linje-svak text-[calc(14px*var(--tekst-skala))]">
+            <span className="font-medium">
+              {klasser.length ? oppramsing(klasser) : fag.kode}
+            </span>
+            <span className="tabular-nums">{elever.length}</span>
+            <span className="text-blekk-dempet">{tider || "–"}</span>
+            <span className="text-blekk-dempet">{fag.rom ?? "–"}</span>
+            <button
+              onClick={() => setEndrerGruppe(!endrerGruppe)}
+              className="justify-self-end text-aksent hover:underline"
+            >
+              {endrerGruppe ? "Ferdig" : "Endre"}
+            </button>
+          </div>
+          {endrerGruppe && (
+            <div className="border-b border-linje-svak py-3">
+              <Linje etikett="Dager">
+                <span className="flex gap-1">
+                  {DAGER.map((d, i) => {
+                    const pa = dager.includes(i + 1);
+                    return (
+                      <button
+                        key={d}
+                        aria-pressed={pa}
+                        onClick={() =>
+                          void lagreIAr({
+                            ukedager: pa
+                              ? dager.filter((x) => x !== i + 1)
+                              : [...dager, i + 1],
+                          })
+                        }
+                        className={`h-9 w-11 rounded-vanlig text-[calc(14px*var(--tekst-skala))] ${
+                          pa
+                            ? "bg-valgt font-medium text-aksent"
+                            : "text-blekk-dempet hover:bg-flate"
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    );
+                  })}
+                </span>
+              </Linje>
+              <Linje etikett="Lengde på øktene">
+                <Velger
+                  verdi={String(fag.standardVarighetMin ?? "")}
+                  settVerdi={(v) =>
+                    void lagreIAr({
+                      standard_varighet_min: v ? Number(v) : null,
+                    })
+                  }
+                  valg={[
+                    { verdi: "", tekst: "Som i innstillingene", dempet: true },
+                    ...[
+                      ...new Set([
+                        ...LENGDER,
+                        ...(fag.standardVarighetMin
+                          ? [fag.standardVarighetMin]
+                          : []),
+                      ]),
+                    ]
+                      .sort((a, b) => a - b)
+                      .map((m) => ({ verdi: String(m), tekst: `${m} min` })),
+                  ]}
+                />
+              </Linje>
+              <Linje etikett="Rom" hint="Brukes av klassekartet og nye økter.">
+                <Skrivefelt
+                  verdi={fag.rom}
+                  plassholder="R204"
+                  bredde="w-[140px]"
+                  lagre={(v) => lagreIAr({ rom: v })}
+                />
+              </Linje>
+            </div>
+          )}
+        </Seksjon>
+
+        <Seksjon tittel="Timer og økter">
+          <p className="leading-[2.6] text-[calc(14px*var(--tekst-skala))]">
+            Faget har
+            <Setningsfelt
               etikett="Årstimer"
-              verdi={fag.arstimetall === null ? "" : String(fag.arstimetall)}
-              plassholder="ikke satt"
-              settVerdi={async (v) => {
-                const n = Number(v.trim());
-                await endreFagIAr(fag.id, {
-                  arstimetall:
-                    v.trim() === "" || Number.isNaN(n) ? null : Math.round(n),
-                });
-                onEndret();
-              }}
+              verdi={fag.arstimetall}
+              plassholder="–"
+              settVerdi={(v) => void lagreIAr({ arstimetall: tal(v) })}
             />
-            <Felt
-              etikett="Fagkode (Udir)"
-              verdi={fag.grepKode ?? ""}
-              plassholder="MFL1001"
-              settVerdi={async (v) => {
-                await endreFag(fag.fagId, { grep_kode: v.trim() || null });
-                onEndret();
-              }}
+            timer i året. Etter
+            <Setningsfelt
+              etikett="Pause etter, minutter"
+              verdi={fag.pauseEtterMin}
+              plassholder="–"
+              settVerdi={(v) => void lagreIAr({ pause_etter_min: tal(v) })}
             />
-            <Tekstfelt
-              etikett="Alias"
-              verdi={fag.alias}
-              plassholder="Det du kaller faget, f.eks. MFL1"
-              lagre={async (v) => {
-                await endreFag(fag.fagId, { alias: v });
-                onEndret();
-              }}
+            minutter har øktene
+            <Setningsfelt
+              etikett="Pause, minutter"
+              verdi={fag.pauseMin}
+              plassholder="ingen"
+              bredde="5ch"
+              settVerdi={(v) => void lagreIAr({ pause_min: tal(v) })}
             />
-            <Tekstfelt
-              etikett="Standard rom"
-              verdi={fag.rom}
-              plassholder="R204"
-              lagre={async (v) => {
-                await endreFagIAr(fag.id, { rom: v });
-                onEndret();
-              }}
+            minutter pause. Hver økt teller
+            <Setningsfelt
+              etikett="Teller høyst, minutter per økt"
+              verdi={fag.tellendeMin}
+              plassholder="hele økta"
+              bredde="9ch"
+              enhet={fag.tellendeMin ? "min" : undefined}
+              settVerdi={(v) => void lagreIAr({ tellende_min: tal(v) })}
             />
-            <Tekstfelt
-              etikett="Faglærer"
+            mot årstimene.
+          </p>
+          <p className="mt-1 text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+            Klikk et felt for å endre. Tøm pausefeltene hvis faget ikke har
+            pause. {tall.avholdte} av {tall.okter} økter er holdt
+            {fag.arstimetall !== null &&
+              `, ${Math.round((tall.minutter / 60) * 10) / 10} timer planlagt (${avvik(
+                Math.round((tall.minutter / 60) * 10) / 10,
+                fag.arstimetall,
+              )})`}
+            .
+          </p>
+        </Seksjon>
+
+        <Seksjon tittel="Vurdering">
+          <Linje etikett="Skåring i øktene">
+            <Skaringsskala fag={fag} onEndret={onEndret} />
+          </Linje>
+          <Linje etikett="Ny vurdering får">
+            <Velger
+              verdi={fag.vurderingsskalaId ?? ""}
+              settVerdi={(v) =>
+                void lagreIAr({ vurderingsskala_id: v || null })
+              }
+              valg={[
+                {
+                  verdi: "",
+                  tekst: vurderingsskalaer[0]?.navn ?? "Første skala",
+                  dempet: true,
+                },
+                ...vurderingsskalaer.map((x) => ({
+                  verdi: x.id,
+                  tekst: x.navn,
+                })),
+              ]}
+            />
+          </Linje>
+        </Seksjon>
+
+        <Seksjon tittel="Årsplanen">
+          <Linje etikett="Faglærer">
+            <Skrivefelt
               verdi={fag.laerer}
               plassholder={laererNavn ?? "Navnet ditt"}
-              lagre={async (v) => {
-                await endreFagIAr(fag.id, { laerer: v });
-                onEndret();
-              }}
+              bredde="w-[320px]"
+              lagre={(v) => lagreIAr({ laerer: v })}
             />
-            {/* Standard pause (17.5): legges inn i planen i nye økter. */}
-            <div className="col-span-2 grid grid-cols-2 gap-3">
-              {/* En økt teller høyst så mye i timeregnskapet (17.6). */}
-              <Felt
-                etikett="Teller høyst, min per økt"
-                verdi={fag.tellendeMin === null ? "" : String(fag.tellendeMin)}
-                plassholder="faktisk lengde"
-                settVerdi={async (v) => {
-                  const n = Math.round(Number(v.trim()));
-                  await endreFagIAr(fag.id, {
-                    tellende_min: v.trim() === "" || !(n > 0) ? null : n,
-                  });
-                  onEndret();
-                }}
-              />
-              <Skaringsskala fag={fag} onEndret={onEndret} />
-              <Felt
-                etikett="Pause etter, minutter"
-                verdi={
-                  fag.pauseEtterMin === null ? "" : String(fag.pauseEtterMin)
-                }
-                plassholder="f.eks. 45"
-                settVerdi={async (v) => {
-                  const n = Math.round(Number(v.trim()));
-                  await endreFagIAr(fag.id, {
-                    pause_etter_min: v.trim() === "" || !(n > 0) ? null : n,
-                  });
-                  onEndret();
-                }}
-              />
-              <Felt
-                etikett="Pause, minutter"
-                verdi={fag.pauseMin === null ? "" : String(fag.pauseMin)}
-                plassholder="ingen"
-                settVerdi={async (v) => {
-                  const n = Math.round(Number(v.trim()));
-                  await endreFagIAr(fag.id, {
-                    pause_min: v.trim() === "" || !(n > 0) ? null : n,
-                  });
-                  onEndret();
-                }}
-              />
-            </div>
-          </section>
-
-          <OmFaget grepKode={fag.grepKode} />
-          <Kompetansemaal grepKode={fag.grepKode} skolearFagId={fag.id} />
-
-          {/*
-          Det som står øverst på årsplanarket (§4.9). Kompetansemålene
-          hentes fra Udir når faget har kode; fritekstfeltet er for fag
-          uten, og vises bare da — to lister ville sagt to ting.
-        */}
-          <section className="mb-6 max-w-md space-y-3">
-            {!fag.grepKode && (
-              <Tekstfelt
-                etikett="Kompetansemål på årsplanen"
-                verdi={fag.kompetansemal}
-                plassholder="Ett mål per linje"
-                rader={4}
-                lagre={async (v) => {
-                  await endreFagIAr(fag.id, { kompetansemal: v });
-                  onEndret();
-                }}
-              />
-            )}
-            <Tekstfelt
-              etikett="Tekst på årsplanen"
+          </Linje>
+          <Linje etikett="Tekst på årsplanen">
+            <Skrivefelt
               verdi={fag.arknotat}
               plassholder="Vurderingsordning, lærebok, beskjeder til elevene"
+              bredde="w-[480px]"
               rader={3}
-              lagre={async (v) => {
-                await endreFagIAr(fag.id, { arknotat: v });
-                onEndret();
-              }}
+              lagre={(v) => lagreIAr({ arknotat: v })}
             />
-          </section>
-        </Bolk>
-
-        <section className="mb-6">
-          <div className="flex items-baseline justify-between text-brod">
-            <span>
-              <strong className="tabular-nums">{tall.avholdte}</strong> av{" "}
-              <span className="tabular-nums">{tall.okter}</span> økter avholdt
-            </span>
-            <span className="tabular-nums text-blekk-dempet">
-              {Math.round(andel * 100)} %
-            </span>
-          </div>
-          <div className="mt-1 h-1.5 w-full overflow-clip rounded-full bg-linje-medium">
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: `${andel * 100}%`,
-                background: fag.farge ?? "var(--color-aksent)",
-              }}
-            />
-          </div>
-          <p className="mt-1.5 text-liten tabular-nums text-blekk-dempet">
-            {tall.elever} elever · {timer} timer planlagt
-            {fag.arstimetall !== null && (
-              <>
-                {" "}
-                av {fag.arstimetall} · {avvik(timer, fag.arstimetall)}
-              </>
-            )}
-            {tall.okter > tall.avholdte &&
-              ` · ${tall.okter - tall.avholdte} økter igjen`}
-          </p>
-        </section>
+          </Linje>
+          {!fag.grepKode && (
+            <Linje etikett="Kompetansemål">
+              <Skrivefelt
+                verdi={fag.kompetansemal}
+                plassholder="Ett mål per linje"
+                bredde="w-[480px]"
+                rader={4}
+                lagre={(v) => lagreIAr({ kompetansemal: v })}
+              />
+            </Linje>
+          )}
+          {fag.grepKode && (
+            <div className="mt-2">
+              <OmFaget grepKode={fag.grepKode} />
+              <Kompetansemaal grepKode={fag.grepKode} skolearFagId={fag.id} />
+            </div>
+          )}
+        </Seksjon>
 
         <Klasseliste
           fag={fag}
@@ -328,7 +513,7 @@ export function FagPanel({
           handling={
             <button
               onClick={onApneVurderinger}
-              className="text-liten text-blekk-dempet hover:text-aksent"
+              className="text-liten text-aksent hover:underline"
             >
               Åpne Vurderinger
             </button>
@@ -356,7 +541,7 @@ export function FagPanel({
                       {v.frist ? kort(v.frist) : "ingen frist"}
                     </td>
                     <td className="w-14 py-1.5 text-right tabular-nums text-blekk-dempet">
-                      {v.fort === 0 ? "·" : `${v.fort}`}
+                      {v.fort === 0 ? "–" : `${v.fort}`}
                     </td>
                   </tr>
                 ))}
@@ -367,29 +552,131 @@ export function FagPanel({
 
         <Fagslogg fag={fag} skolearId={skolearId} />
 
-        <button
-          onClick={async () => {
-            const n = await tellForFag(fag.fagId);
-            const ok = await bekreft(
-              `Slette ${fag.kode} fra fagbanken?\n\n` +
-                `Dette gjelder alle ${n.ar} skoleår faget er brukt i, og ` +
-                `fjerner ${n.okter} økter, ${n.skaringer} skåringer, ` +
-                `${n.perioder} perioder og ${n.vurderinger} vurderinger.\n\n` +
-                "Elevene blir stående. De lever på tvers av fag.\n\n" +
-                "Vil du bare ta faget ut av dette året, bruk Fjern i " +
-                "redigeringsmodus i stedet. Da blir øktene liggende.",
-            );
-            if (!ok) return;
-            await slettFagHelt(fag.fagId);
-            onLukk();
-            onEndret();
-          }}
-          className="mt-2 text-liten text-blekk-svak hover:text-feil"
-        >
-          Slett faget fra fagbanken
-        </button>
+        <div className="mt-8 flex items-baseline gap-3 border-t border-linje-medium pt-5">
+          {fag.arkivert ? (
+            <>
+              <span className="text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+                Arkivert {fag.arkivert.split("-").reverse().join(".")}
+              </span>
+              <button
+                onClick={() => void lagreIAr({ arkivert: null })}
+                className="text-[calc(14px*var(--tekst-skala))] text-aksent hover:underline"
+              >
+                Hent tilbake
+              </button>
+            </>
+          ) : (
+            <>
+              <Knapp
+                onClick={async () => {
+                  if (
+                    !(await bekreft(
+                      `Arkivere ${fag.kode}? Faget forsvinner fra menyen. Elever, økter og vurderinger blir liggende, og du kan hente det tilbake i Innstillinger › Fag.`,
+                    ))
+                  )
+                    return;
+                  await lagreIAr({ arkivert: idag() });
+                  onLukk();
+                }}
+              >
+                Arkiver faget
+              </Knapp>
+              <span className="text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+                Faget og øktene blir liggende i skoleåret, men forsvinner fra
+                menyen.
+              </span>
+            </>
+          )}
+        </div>
       </div>
-    </aside>
+    </div>
+  );
+}
+
+const DAGER = ["ma", "ti", "on", "to", "fr"];
+const LENGDER = [45, 60, 75, 90, 120, 135, 180, 240];
+
+/** En seksjon på fagsiden: overskrift og linjer under. */
+function Seksjon({
+  tittel,
+  children,
+}: {
+  tittel: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mt-8">
+      <h2 className="mb-2 text-[calc(16px*var(--tekst-skala))] font-semibold">
+        {tittel}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** Etiketten til venstre, feltet til høyre, og en hjelpetekst under. */
+function Linje({
+  etikett,
+  hint,
+  children,
+}: {
+  etikett: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-[200px_minmax(0,1fr)] items-start gap-4 py-2">
+      <span className="pt-[8px] text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
+        {etikett}
+      </span>
+      <div className="min-w-0">
+        {children}
+        {hint && (
+          <p className="mt-1 text-[calc(13px*var(--tekst-skala))] text-blekk-svak">
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Tekstfelt i skjemafelt-stil (41.5) som lagrer når det forlates. */
+function Skrivefelt({
+  verdi,
+  plassholder,
+  bredde = "w-full",
+  rader,
+  lagre,
+}: {
+  verdi: string | null;
+  plassholder?: string;
+  bredde?: string;
+  rader?: number;
+  lagre: (v: string | null) => Promise<void> | void;
+}) {
+  const felles = {
+    defaultValue: verdi ?? "",
+    placeholder: plassholder,
+    onBlur: (e: { target: { value: string } }) => {
+      const ny = e.target.value.trim() || null;
+      if (ny !== verdi) void lagre(ny);
+    },
+  };
+  return rader ? (
+    <textarea
+      key={verdi ?? ""}
+      rows={rader}
+      {...felles}
+      className={`felt ${bredde} max-w-full`}
+    />
+  ) : (
+    <input
+      key={verdi ?? ""}
+      {...felles}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      className={`felt ${bredde} max-w-full`}
+    />
   );
 }
 
@@ -599,53 +886,6 @@ function Klasseliste({
  * Innsatsfordelingen som én stripe. Ikke et diagram — en tett strek som lar
  * deg se hvem som skiller seg ut når du scroller nedover.
  */
-/**
- * Tekstfelt som lagrer når du går ut av det, ikke for hvert tastetrykk.
- * Tomt felt lagres som null.
- */
-function Tekstfelt({
-  etikett,
-  verdi,
-  plassholder,
-  rader,
-  lagre,
-}: {
-  etikett: string;
-  verdi: string | null;
-  plassholder?: string;
-  /** flere linjer når satt */
-  rader?: number;
-  lagre: (v: string | null) => Promise<void>;
-}) {
-  const felles = {
-    defaultValue: verdi ?? "",
-    placeholder: plassholder,
-    onBlur: (e: { target: { value: string } }) => {
-      const ny = e.target.value.trim() || null;
-      if (ny !== verdi) void lagre(ny);
-    },
-    className:
-      "w-full rounded border border-linje bg-ark px-2 py-1 text-brod outline-none focus:border-aksent",
-  };
-  return (
-    <label className="block">
-      <span className="mb-1 block text-etikettfelt text-blekk-dempet">
-        {etikett}
-      </span>
-      {/* Ny nøkkel når verdien endres utenfra, så feltet viser den. */}
-      {rader ? (
-        <textarea key={verdi ?? ""} rows={rader} {...felles} />
-      ) : (
-        <input
-          key={verdi ?? ""}
-          {...felles}
-          className={`${KONTROLL} ${felles.className}`}
-        />
-      )}
-    </label>
-  );
-}
-
 function Fordeling({ elev }: { elev: FagElev }) {
   if (elev.talt === 0)
     return (
@@ -1074,12 +1314,9 @@ function Skaringsskala({
     fag.skaringsskalaId ?? skalaer.find((s) => s.innebygd)?.id ?? "";
   return (
     <label className="block">
-      <span className="mb-1 block text-etikettfelt text-blekk-dempet">
-        Skåringsskala
-      </span>
       <Velger
         verdi={verdi}
-        bredde="w-full"
+        etikett="Skåringsskala"
         valg={skalaer.map((s) => ({ verdi: s.id, tekst: s.navn }))}
         settVerdi={async (v) => {
           if (v === verdi) return;

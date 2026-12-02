@@ -46,7 +46,6 @@ import { useArk } from "../ui/Arkstabel";
 import { Elevfoto } from "../ui/Elevfoto";
 import { Markdown } from "../ui/Notattekst";
 import { Bryter, Fagfirkant } from "../ui/felles";
-import { IVerktoylinja } from "../ui/Verktoylinje";
 
 /**
  * Fagsiden — Oversikt i Økter når et fag er valgt (ARBEIDSLISTE 11.2,
@@ -61,12 +60,9 @@ import { IVerktoylinja } from "../ui/Verktoylinje";
 export function Fagoversikt({
   skolear,
   fag,
-  onRedigerFag,
 }: {
   skolear: Skolear;
   fag: FagIAr;
-  /** «Rediger fag» i verktøylinja: fagets innstillinger */
-  onRedigerFag: () => void;
 }) {
   const ark = useArk();
   const idag = iDag();
@@ -287,16 +283,6 @@ export function Fagoversikt({
 
   return (
     <div className="min-h-0 flex-1 overflow-auto">
-      <IVerktoylinja>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          <button
-            onClick={onRedigerFag}
-            className="flex h-8 items-center rounded-vanlig px-3 text-brod text-blekk-dempet hover:text-blekk"
-          >
-            Innstillinger for faget
-          </button>
-        </span>
-      </IVerktoylinja>
       {/*
         Uten kort (41.3, lerretet UnslopFagoversikt): timer, neste økter og
         kommende vurderinger på én rad med en strek under; så klassen økt for

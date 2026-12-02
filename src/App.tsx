@@ -42,7 +42,6 @@ import { idag } from "./db";
 import { Verktoylinjespor } from "./ui/Verktoylinje";
 import { Veiviser } from "./skjermer/Veiviser";
 import { IDag } from "./skjermer/IDag";
-import { Fag } from "./skjermer/Fag";
 import { Elever } from "./skjermer/Elever";
 import { Aret } from "./skjermer/Aret";
 import { LimInn } from "./skjermer/LimInn";
@@ -76,7 +75,7 @@ import {
 } from "./skjermer/innstillinger/sok";
 import { taKopiNa } from "./data/sikkerhetskopi";
 import { Sokevindu } from "./ui/Sokevindu";
-import { ArkKobling, Arkstabel, useArk, type ArkApi } from "./ui/Arkstabel";
+import { ArkKobling, Arkstabel, type ArkApi } from "./ui/Arkstabel";
 import { Tekstmeny } from "./ui/Tekstmeny";
 import { brukZoom, zoomInn, zoomNull, zoomUt } from "./ui/zoom";
 import { hovedtast, harModifikator, tast as visTast } from "./ui/taster";
@@ -158,6 +157,9 @@ export default function App() {
   const { steder, peker } = historikk;
   const { visning, id: apneId } = steder[peker];
   const valgtFag = fag.find((f) => f.id === oktFag) ?? null;
+  // Fagsiden for faget som er valgt, vises med fanene til faget.
+  const iFagside =
+    visning === "fagside" && !!valgtFag && apneId === valgtFag.id;
 
   const ga = useCallback((visning: Visning, id: string | null = null) => {
     setHistorikk((h) => {
@@ -708,12 +710,12 @@ export default function App() {
           <Verktoylinje
             visning={visning}
             fagTittel={
-              erOktvisning(visning) && valgtFag
+              (erOktvisning(visning) || iFagside) && valgtFag
                 ? { kode: valgtFag.kode, farge: valgtFag.farge }
                 : null
             }
             bryter={
-              erOktvisning(visning) ? (
+              erOktvisning(visning) || iFagside ? (
                 <Visningsbryter
                   visning={
                     (visning === "oversikt" ||
@@ -725,13 +727,12 @@ export default function App() {
                       : visning
                   }
                   medFag={!!valgtFag}
-                  ga={ga}
+                  ga={(v) =>
+                    v === "fagside" && valgtFag
+                      ? ga("fagside", valgtFag.id)
+                      : ga(v)
+                  }
                 />
-              ) : undefined
-            }
-            hoyre={
-              erOktvisning(visning) && valgtFag ? (
-                <Faginnstillingsknapp fag={valgtFag} />
               ) : undefined
             }
             onSpor={setSpor}
@@ -778,7 +779,6 @@ export default function App() {
                     key={`${versjon}-${valgtFag.id}`}
                     skolear={skolear}
                     fag={valgtFag}
-                    onRedigerFag={() => ga("fagside", valgtFag.id)}
                   />
                 )}
 
@@ -856,23 +856,8 @@ export default function App() {
                     fag={fag}
                     onEndret={last}
                     onApneSkoleruta={() => ga("skoleruta")}
-                    onApneFag={() => ga("fag")}
                     startSide={apneId ?? undefined}
                     key={apneId ?? ""}
-                  />
-                )}
-
-                {/*
-          Ingen key={versjon} her, med vilje. Fag får faglista som prop og
-          trenger ikke bygges opp på nytt for å vise ferske data — og gjør den
-          det, nullstilles Rediger-bryteren hver gang et felt lagrer.
-        */}
-                {visning === "fag" && (
-                  <Fag
-                    skolearId={skolear.id}
-                    fag={fag}
-                    startFag={apneId}
-                    onEndret={last}
                   />
                 )}
 
@@ -898,7 +883,9 @@ export default function App() {
                         key={apneId}
                         fag={fag.find((f) => f.id === apneId)!}
                         skolearId={skolear.id}
-                        onLukk={() => (peker > 0 ? tilbake() : ga("fag"))}
+                        onLukk={() =>
+                          peker > 0 ? tilbake() : ga("innstillinger", "fag")
+                        }
                         onEndret={last}
                         onApneElev={(id, liste) =>
                           ark.current?.apneElev(id, { liste, startFag: apneId })
@@ -938,16 +925,13 @@ export default function App() {
                       setMelding(m);
                       setVersjon((v) => v + 1);
                       if (apneId) {
-                        // Tilbake til faget, med kortet oppe igjen.
-                        ga("fag");
-                        ark.current?.apneFag(apneId);
+                        // Tilbake til fagsiden (41.5).
+                        ga("fagside", apneId);
                       } else ga("elever");
                     }}
                     onAvbryt={() => {
-                      if (apneId) {
-                        ga("fag");
-                        ark.current?.apneFag(apneId);
-                      } else ga("elever");
+                      if (apneId) ga("fagside", apneId);
+                      else ga("elever");
                     }}
                   />
                 )}
@@ -965,7 +949,9 @@ export default function App() {
                     startValgt={apneId}
                     filterFag={oktFag}
                     onFilterFag={setOktFag}
-                    onRedigerFag={(id) => (id ? ga("fagside", id) : ga("fag"))}
+                    onRedigerFag={(id) =>
+                      id ? ga("fagside", id) : ga("innstillinger", "fag")
+                    }
                     onApneSamtaler={(id) => ga("samtaler", id)}
                   />
                 )}
@@ -1205,20 +1191,6 @@ function aktivtPunkt(v: Visning): Menypunkt | "innstillinger" | null {
 }
 
 /** ⚙ på fagsiden: faginnstillingene som ark over der du står (29.2). */
-function Faginnstillingsknapp({ fag }: { fag: FagIAr }) {
-  const ark = useArk();
-  return (
-    <button
-      onClick={() => ark.apneFagInnstillinger(fag.id)}
-      title="Innstillinger for faget"
-      className="flex h-8 items-center gap-1.5 rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
-    >
-      <span aria-hidden>⚙</span>
-      {fag.kode}
-    </button>
-  );
-}
-
 /** Visningene som hører under Økter-fanen. */
 function erOktvisning(v: Visning): boolean {
   return (
@@ -1255,6 +1227,8 @@ function Visningsbryter({
         { id: "kalender", navn: "Kalender" },
         { id: "karakterer", navn: "Karakterer" },
         { id: "klassen", navn: "Klassen" },
+        // Fagsiden som siste fane (41.5): erstatter «Rediger fag» og ⚙.
+        { id: "fagside", navn: "Innstillinger for faget" },
       ]
     : [
         { id: "okter", navn: "Liste" },
