@@ -19,6 +19,16 @@ Kryss av underveis. Legg nye punkter nederst i riktig bolk, ikke øverst.
 Dette er ikke en irritasjon. Det er en database som kan bli utilgjengelig,
 og det finnes allerede baser med den døde pekeren i seg.
 
+- [ ] **Uleselig database låser appen.** Når den valgte basen ikke kan åpnes,
+  viser Økta bare «Databasen svarte ikke som forventet» og feilteksten, uten
+  knapp, meny eller vei ut. Sett 08.12 på MBP14 etter formatering: v0.6.0
+  åpnet en base fra en nyere bygg og stoppet på `migration 41 was previously
+  applied but is missing in the resolved migrations`. Feilskjermen må minst
+  ha: velg en annen database, start med en ny tom base, og vis fila i Finder.
+  Fila som feilet skal ikke røres. Gjenkjenn «basen er nyere enn appen» og si
+  det i klartekst: «Denne databasen er laget med en nyere versjon av Økta.
+  Oppdater appen.» Kritisk før betaen.
+
 ## 1. Layout — én ordentlig runde
 
 Dashbordet som flytter seg og kalenderen som ikke er fast er samme problem.
