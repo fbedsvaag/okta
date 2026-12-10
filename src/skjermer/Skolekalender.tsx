@@ -34,6 +34,10 @@ import { Bryter, Fagfirkant, Knapp } from "../ui/felles";
 import { fagfarge } from "../ui/farger";
 import { Kalenderuke } from "./Kalenderuke";
 import { hentSamtaledager, type Samtaledag } from "../data/samtale";
+import {
+  hentKolonnehendelser,
+  type Kolonnehendelse,
+} from "../data/egenkolonne";
 import { Fagbrytere, SAMTALER, useSkjulteFag } from "./Fagbrytere";
 
 // --------------------------------------------------------------- cellehøyde
@@ -199,6 +203,9 @@ export function Skolekalender({
   // Samtaledager er ikke økter (§3.6), så de må hentes for seg og vises som
   // sin egen slags dag. Det er den kjente kostnaden ved egen tabell.
   const [samtaledager, setSamtaledager] = useState<Samtaledag[]>([]);
+  // Kolonner ført inn i Karakterer med «Vis i kalenderen» (43.2): bare for
+  // læreren, aldri i kalenderstrømmen eller CalDAV.
+  const [hendelser, setHendelser] = useState<Kolonnehendelse[]>([]);
   const [global, setGlobal] = useState("180");
   // Flere dager kan være valgt samtidig. Å klikke seg gjennom tirsdagene og
   // legge inn alle på én gang er enklere enn et serieskjema, og du ser hele
@@ -223,6 +230,7 @@ export function Skolekalender({
     setOkter(await hentOkter(skolear.id));
     setFridager(await hentFridager(skolear.id));
     setSamtaledager(await hentSamtaledager(skolear.id));
+    setHendelser(await hentKolonnehendelser(skolear.id));
   }
 
   /**
@@ -255,6 +263,14 @@ export function Skolekalender({
       kart.set(o.dato, [...(kart.get(o.dato) ?? []), o]);
     return kart;
   }, [synligeOkter]);
+
+  const hendelsePerDag = useMemo(() => {
+    const kart = new Map<string, Kolonnehendelse[]>();
+    for (const h of hendelser)
+      if (!skjult.has(h.skolearFagId))
+        kart.set(h.dato, [...(kart.get(h.dato) ?? []), h]);
+    return kart;
+  }, [hendelser, skjult]);
 
   const samtalePerDag = useMemo(() => {
     const kart = new Map<string, Samtaledag[]>();
@@ -439,6 +455,7 @@ export function Skolekalender({
                     spennTil={skolear.slutt}
                     perDag={perDag}
                     samtalePerDag={samtalePerDag}
+                    hendelsePerDag={hendelsePerDag}
                     fridager={fridager}
                     rode={rode}
                     idag={idag}
@@ -586,6 +603,7 @@ function Maned({
   spennTil,
   perDag,
   samtalePerDag,
+  hendelsePerDag,
   fridager,
   rode,
   idag,
@@ -600,6 +618,7 @@ function Maned({
   spennTil: string;
   perDag: Map<string, Okt[]>;
   samtalePerDag: Map<string, Samtaledag[]>;
+  hendelsePerDag: Map<string, Kolonnehendelse[]>;
   fridager: Fridag[];
   rode: Map<string, string>;
   idag: string;
@@ -650,6 +669,7 @@ function Maned({
                   utenfor={dato < spennFra || dato > spennTil}
                   okter={perDag.get(dato) ?? []}
                   samtaledager={samtalePerDag.get(dato) ?? []}
+                  hendelser={hendelsePerDag.get(dato) ?? []}
                   blokkert={blokkering(dato, fridager, rode)}
                   erIdag={dato === idag}
                   valgt={valgte.has(dato)}
@@ -672,6 +692,7 @@ function Dag({
   utenfor,
   okter,
   samtaledager,
+  hendelser,
   blokkert,
   erIdag,
   valgt,
@@ -684,6 +705,7 @@ function Dag({
   utenfor: boolean;
   okter: Okt[];
   samtaledager: Samtaledag[];
+  hendelser: Kolonnehendelse[];
   blokkert: Blokkering | null;
   erIdag: boolean;
   valgt: boolean;
@@ -705,7 +727,8 @@ function Dag({
     okter,
     linjer.map((l) => okthoyde(l, rutemal.skala)),
     plassTilOkter(rutemal.hoyde, {
-      merkelapp,
+      // En kolonne ført inn tar en linje, som merkelappen for ferie.
+      merkelapp: merkelapp || (hendelser.length > 0 && !utenfor),
       samtaler: harSamtaler,
       skala: rutemal.skala,
     }),
@@ -763,6 +786,22 @@ function Dag({
           title={blokkert.navn}
         >
           {blokkert.navn}
+        </p>
+      )}
+
+      {/*
+        Kolonner ført inn i Karakterer (43.2): én rolig linje, bare for
+        læreren. Går aldri ut i kalenderstrømmen eller CalDAV.
+      */}
+      {hendelser.length > 0 && !utenfor && (
+        <p
+          className="shrink-0 truncate text-mikro text-blekk-dempet"
+          title={hendelser
+            .map((h) => `${h.fagKode}: ${h.tittel}, ført inn`)
+            .join("\n")}
+        >
+          <span className="font-semibold">{hendelser[0].fagKode}</span>{" "}
+          {hendelser.map((h) => h.tittel).join(", ")}
         </p>
       )}
 

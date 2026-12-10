@@ -61,6 +61,8 @@ export type ElevVurdering = {
   resultat: string | null;
   levert: number;
   kommentar: string | null;
+  /** 1 = en kolonne ført inn for hånd i Karakterer (43.2) */
+  fortInn: number;
 };
 
 export async function hentElevGrunnlag(
@@ -194,8 +196,14 @@ export async function hentElevVurderinger(
     `SELECT vu.id AS vurderingId,
             sf.id AS skolearFagId,
             (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode,
-            vu.tittel, vu.type, vu.frist, vu.utkast,
-            sv.kode AS resultat,
+            vu.tittel, vu.type, vu.frist, vu.utkast, vu.fort_inn AS fortInn,
+            -- Avkrysning (43.1) står som «ja»; tekst står i kommentaren.
+            CASE vu.innforing
+              WHEN 'avkrysning' THEN
+                CASE WHEN r.leveranse = 'levert' THEN 'ja' END
+              WHEN 'tekst' THEN NULL
+              ELSE sv.kode
+            END AS resultat,
             COALESCE(r.levert, 0) AS levert,
             r.kommentar
        FROM elev_fag ef

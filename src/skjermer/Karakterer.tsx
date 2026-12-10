@@ -25,6 +25,7 @@ import { IVerktoylinja } from "../ui/Verktoylinje";
 import { Tomside } from "../ui/Tomside";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 import { kopierKarakterliste, renTekst } from "./muntlig/eksport";
+import { Egencelle, NyKolonne } from "./Egenkolonne";
 
 /**
  * Karakterer i faget (ARBEIDSLISTE 29.4, lerretet Karakterer): elevene ×
@@ -55,6 +56,10 @@ export function Karakterer({
     tekst: string;
   } | null>(null);
   const [kopiert, setKopiert] = useState(false);
+  // «+» etter siste kolonne: en kolonne du fører inn selv (43.1).
+  const [nyKolonne, setNyKolonne] = useState<{ x: number; y: number } | null>(
+    null,
+  );
   const ark = useArk();
   const boks = useRef<HTMLDivElement>(null);
 
@@ -242,18 +247,37 @@ export function Karakterer({
                         className="block max-w-[140px] truncate font-normal text-blekk-svak"
                         title={v.tittel}
                       >
-                        {resten ? `${resten} · ${dato}` : dato}
+                        {v.fortInn
+                          ? `${resten ? `${resten}, ` : ""}${dato}, ført inn`
+                          : resten
+                            ? `${resten} · ${dato}`
+                            : dato}
                       </small>
-                      <Vekt
-                        v={v}
-                        onSett={async (x) => {
-                          await settVekt(v.id, x);
-                          await last();
-                        }}
-                      />
+                      {(v.tall || !v.fortInn) && (
+                        <Vekt
+                          v={v}
+                          onSett={async (x) => {
+                            await settVekt(v.id, x);
+                            await last();
+                          }}
+                        />
+                      )}
                     </Th>
                   );
                 })}
+                <th className="px-1 pb-2 pt-3 align-middle">
+                  <button
+                    onClick={(e) => {
+                      const b = e.currentTarget.getBoundingClientRect();
+                      setNyKolonne({ x: b.left - 140, y: b.bottom + 6 });
+                    }}
+                    title="Ny kolonne du fører inn selv"
+                    aria-label="Ny kolonne"
+                    className="grid h-7 w-7 place-items-center rounded-full text-[16px] text-blekk-dempet hover:bg-flate hover:text-blekk"
+                  >
+                    +
+                  </button>
+                </th>
                 <Th>
                   Innsats
                   <small className="block font-normal text-blekk-svak">
@@ -304,15 +328,26 @@ export function Karakterer({
                           onPointerEnter={(ev) => visPop(ev, v, e)}
                           onPointerLeave={() => setPop(null)}
                         >
-                          <Resultatcelle
-                            kode={r?.kode ?? null}
-                            leveranse={r?.leveranse ?? null}
-                            innlevering={!v.tall}
-                            passert={!!v.dato && v.dato < iDag}
-                          />
+                          {v.fortInn ? (
+                            <Egencelle
+                              v={v}
+                              r={r}
+                              elevId={e.elevId}
+                              rad={i}
+                              onLagret={() => void last()}
+                            />
+                          ) : (
+                            <Resultatcelle
+                              kode={r?.kode ?? null}
+                              leveranse={r?.leveranse ?? null}
+                              innlevering={!v.tall}
+                              passert={!!v.dato && v.dato < iDag}
+                            />
+                          )}
                         </td>
                       );
                     })}
+                    <td />
                     <td className="whitespace-nowrap py-1.5 text-center">
                       {/* Skåremerkene med form (§9), som ellers i appen. */}
                       <span className="inline-flex gap-[3px] align-middle">
@@ -375,25 +410,36 @@ export function Karakterer({
                     key={v.id}
                     className="text-center font-semibold tabular-nums"
                   >
-                    {vektFor(v) === 0 && !v.tall
-                      ? `${
-                          data.elever.filter(
-                            (e) =>
-                              data.resultater.get(`${v.id}:${e.elevId}`)
-                                ?.leveranse === "levert",
-                          ).length
-                        } levert`
-                      : somDesimal(
-                          snitt(
-                            data.elever.map(
+                    {v.innforing === "tekst"
+                      ? ""
+                      : v.innforing === "avkrysning"
+                        ? `${
+                            data.elever.filter(
                               (e) =>
                                 data.resultater.get(`${v.id}:${e.elevId}`)
-                                  ?.tall ?? null,
-                            ),
-                          ),
-                        )}
+                                  ?.leveranse === "levert",
+                            ).length
+                          } av ${data.elever.length}`
+                        : vektFor(v) === 0 && !v.tall
+                          ? `${
+                              data.elever.filter(
+                                (e) =>
+                                  data.resultater.get(`${v.id}:${e.elevId}`)
+                                    ?.leveranse === "levert",
+                              ).length
+                            } levert`
+                          : somDesimal(
+                              snitt(
+                                data.elever.map(
+                                  (e) =>
+                                    data.resultater.get(`${v.id}:${e.elevId}`)
+                                      ?.tall ?? null,
+                                ),
+                              ),
+                            )}
                   </td>
                 ))}
+                <td />
                 <td />
                 <td className="text-center font-semibold tabular-nums">
                   {somDesimal(
@@ -422,6 +468,15 @@ export function Karakterer({
             </p>
           )}
         </div>
+        {nyKolonne && (
+          <NyKolonne
+            x={nyKolonne.x}
+            y={nyKolonne.y}
+            skolearFagId={fag.id}
+            onLaget={() => void last()}
+            onLukk={() => setNyKolonne(null)}
+          />
+        )}
         {pop && (
           <div
             className="pointer-events-none absolute z-10 w-[260px] rounded-xl bg-ark px-3 py-2.5 text-liten shadow-[0_12px_32px_rgba(28,28,26,.18),0_0_0_1px_rgba(28,28,26,.07)]"

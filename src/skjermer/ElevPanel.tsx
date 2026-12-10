@@ -1294,6 +1294,11 @@ function Vurderingsrad({
             {v.tittel}
           </span>
           {!!v.utkast && <Utkastmerke />}
+          {!!v.fortInn && (
+            <span className="shrink-0 text-etikett font-normal text-blekk-svak">
+              ført inn
+            </span>
+          )}
         </span>
         {v.kommentar && (
           <span className="block truncate text-etikett text-blekk-dempet">

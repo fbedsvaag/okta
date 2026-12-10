@@ -108,3 +108,31 @@ export async function settCelle(
   varsleVurderinger();
   return true;
 }
+
+export type Kolonnehendelse = {
+  id: string;
+  tittel: string;
+  dato: string;
+  skolearFagId: string;
+  fagKode: string;
+};
+
+/**
+ * Kolonnene med «Vis i kalenderen» (43.2), til kalenderen i appen. Bare for
+ * læreren: kalenderstrømmen og CalDAV leser bare økter og samtaler.
+ */
+export async function hentKolonnehendelser(
+  skolearId: string,
+): Promise<Kolonnehendelse[]> {
+  return hent<Kolonnehendelse>(
+    `SELECT v.id, v.tittel, v.frist AS dato, v.skolear_fag_id AS skolearFagId,
+            (SELECT kode FROM fagvisning WHERE id = sf.id) AS fagKode
+       FROM vurdering v
+       JOIN skolear_fag sf ON sf.id = v.skolear_fag_id
+                          AND sf.slettet IS NULL AND sf.skolear_id = $1
+      WHERE v.slettet IS NULL AND v.fort_inn = 1 AND v.vis_i_kalender = 1
+        AND v.frist IS NOT NULL
+      ORDER BY v.frist`,
+    [skolearId],
+  );
+}
