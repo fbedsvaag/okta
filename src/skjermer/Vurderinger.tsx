@@ -54,10 +54,19 @@ import {
 } from "./Slettmeny";
 import { Tomside } from "../ui/Tomside";
 import { useArk } from "../ui/Arkstabel";
-import { lyttVurderinger } from "../data/endringer";
+import { lyttVurderinger, varsleVurderinger } from "../data/endringer";
 import { Velger } from "../ui/Velger";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
 import { IVerktoylinja } from "../ui/Verktoylinje";
+import {
+  dupliserVurdering,
+  flyttFrist,
+  fristvalg,
+  type Fristvalg,
+} from "../data/vurderingmeny";
+import { leggTilAngring } from "../ui/angre";
+import { visToast } from "../ui/Toast";
+import { slettVurderingHelt } from "../data/slettvurdering";
 import {
   Utkastmerke,
   Vurderingsikon,
@@ -368,6 +377,7 @@ export function Vurderinger({
                     onVelg={() => apne(r)}
                     onSlett={() => void slettRad(r)}
                     mentorklasse={mentorklasse}
+                    fag={fag}
                   />
                 ))}
               </section>
@@ -581,17 +591,61 @@ function Rad({
   onVelg,
   onSlett,
   mentorklasse,
+  fag,
 }: {
   rad: Oversiktsrad;
   valgt: boolean;
   onVelg: () => void;
   onSlett: () => void;
   mentorklasse: string | null;
+  /** fagene i år, til «Dupliser til et annet fag» (33.6) */
+  fag: FagIAr[];
 }) {
   const mentor = r.type === "mentor";
   const pst = r.av > 0 ? Math.min(100, Math.round((r.ant / r.av) * 100)) : 0;
   // «⋯» ved raden og høyreklikk gir samme meny.
   const [meny, setMeny] = useState<{ x: number; y: number } | null>(null);
+  // Høyreklikk på en vurdering (33.6): ny frist blant fagets neste økter,
+  // og en kopi i et annet fag. Mentorrunder og trekninger har bare Åpne og
+  // Slett.
+  const vurderingId = "vurdering" in r.apner ? r.apner.vurdering : null;
+  const [frister, setFrister] = useState<Fristvalg[]>([]);
+  useEffect(() => {
+    if (!meny || !vurderingId || !r.skolearFagId) return;
+    let gjeldende = true;
+    void fristvalg(r.skolearFagId).then((f) => gjeldende && setFrister(f));
+    return () => {
+      gjeldende = false;
+    };
+  }, [meny, vurderingId, r.skolearFagId]);
+  const andreFag = fag.filter((f) => f.id !== r.skolearFagId);
+
+  async function endreFrist(dato: string | null) {
+    if (!vurderingId) return;
+    const tilbake = await flyttFrist(vurderingId, dato);
+    const tekst = dato
+      ? `Ny frist for «${r.tittel}»: ${kortdag(dato)}`
+      : `«${r.tittel}» har ikke frist lenger`;
+    const angring = { tekst, angre: tilbake };
+    leggTilAngring(angring);
+    visToast(tekst, { angring });
+  }
+
+  async function dupliserTil(f: FagIAr) {
+    if (!vurderingId) return;
+    const ny = await dupliserVurdering(vurderingId, f.id);
+    const tekst = `«${r.tittel}» er kopiert til ${f.kode}, uten frist`;
+    const angring = {
+      tekst,
+      angre: async () => {
+        await slettVurderingHelt(ny);
+        varsleVurderinger();
+      },
+    };
+    leggTilAngring(angring);
+    visToast(tekst, { angring });
+  }
+
   const slettetekst =
     "vurdering" in r.apner
       ? "Slett vurderingen…"
@@ -679,10 +733,62 @@ function Rad({
         ⋯
       </button>
       {meny && (
-        <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
-          <Menyvalg onKlikk={onVelg}>
-            <Menylinje>Åpne</Menylinje>
+        <Kontekstmeny
+          x={meny.x}
+          y={meny.y}
+          tittel={r.tittel}
+          onLukk={() => setMeny(null)}
+        >
+          <Menyvalg tast="↵" onKlikk={onVelg}>
+            <Menylinje>
+              {r.type === "skriftlig" || r.type === "innlevering"
+                ? "Før karakterer"
+                : "Åpne"}
+            </Menylinje>
           </Menyvalg>
+          {vurderingId && r.skolearFagId && (
+            <>
+              <Menyvalg
+                undermeny={
+                  <>
+                    {frister.map((f) => (
+                      <Menyvalg
+                        key={`${f.dato} ${f.klokkeslett}`}
+                        hint={f.tema ?? undefined}
+                        onKlikk={() => void endreFrist(f.dato)}
+                      >
+                        {kortdag(f.dato)}
+                        {f.klokkeslett ? ` kl. ${f.klokkeslett}` : ""}
+                      </Menyvalg>
+                    ))}
+                    {frister.length > 0 && <Menyskille />}
+                    <Menyvalg onKlikk={() => void endreFrist(null)}>
+                      Ingen frist
+                    </Menyvalg>
+                  </>
+                }
+              >
+                <Menylinje>Endre frist</Menylinje>
+              </Menyvalg>
+              {andreFag.length > 0 && (
+                <Menyvalg
+                  undermeny={andreFag.map((f) => (
+                    <Menyvalg
+                      key={f.id}
+                      onKlikk={() => void dupliserTil(f)}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Fagfirkant farge={f.farge} />
+                        {f.kode}
+                      </span>
+                    </Menyvalg>
+                  ))}
+                >
+                  <Menylinje>Dupliser til et annet fag</Menylinje>
+                </Menyvalg>
+              )}
+            </>
+          )}
           <Menyskille />
           <Menyvalg farlig onKlikk={onSlett}>
             <Menylinje>{slettetekst}</Menylinje>
@@ -838,4 +944,13 @@ function Etikett({ children }: { children: React.ReactNode }) {
       {children}
     </span>
   );
+}
+
+/** «tor 15.10» */
+function kortdag(dato: string): string {
+  const d = new Date(`${dato}T00:00:00`);
+  const dag = d
+    .toLocaleDateString("nb-NO", { weekday: "short" })
+    .replace(/\.$/, "");
+  return `${dag} ${d.getDate()}.${d.getMonth() + 1}`;
 }
