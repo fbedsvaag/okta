@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><title>Økter, uten slop</title><script src="./support.js"></script></head><body><x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"><style>
+:root{
+ --side:#f3f3f1; --side-on:#e7e7e3;
+ --flate:#ffffff; --hevet:#f4f4f2; --papir:#fafaf8;
+ --linje:rgba(28,28,26,.08); --linje2:rgba(28,28,26,.14);
+ --t1:#1c1c1a; --t2:#55534e; --t3:#6f6c66;
+ --blekk:#24468a; --blekk-svak:#edf1f8;
+ --gronn:#2f8a43; --gul:#b98a12; --rod:#c0392b;
+ --mono:'IBM Plex Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papir)}
+.app{height:1060px;display:flex;background:var(--flate);font-family:'IBM Plex Sans',-apple-system,sans-serif;color:var(--t1);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:0}
+/* sidemeny */
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--linje);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.merke{display:flex;align-items:center;gap:8px;padding:4px 8px 16px}
+.merke b{font-weight:600;font-size:15px}.merke .mono{margin-left:auto;color:var(--t3)}
+.sok0{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 12px;border-radius:6px;background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t3);font-size:13.5px}
+.sok0 kbd{margin-left:auto;font:inherit;font-family:var(--mono);font-size:11.5px}
+.nv{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--t2)}
+.nv.on{background:var(--side-on);color:var(--t1);font-weight:500}
+.nv.under{height:28px;padding-left:26px;font-size:13.5px}
+.fk{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.side .bunn{margin-top:auto}
+/* innhold */
+.hoved{flex:1;min-width:0;display:flex;flex-direction:column}
+.topp{display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;border-bottom:1px solid var(--linje);flex:none}
+.tittel{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.knapp{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.knapp.pri{background:var(--blekk);color:#fff}.knapp.pri:hover{background:#1c3a74}
+.knapp.sek{background:var(--flate);box-shadow:inset 0 0 0 1px var(--linje2);color:var(--t1)}.knapp.sek:hover{background:var(--hevet)}
+.knapp.tekst{color:var(--t2);padding:0 8px;font-weight:400}.knapp.tekst:hover{color:var(--t1)}
+kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--linje2);font:500 11px/1 var(--mono);color:var(--t2)}
+.knapp.pri kbd.k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+/* faner som ikke hopper */
+.faner{display:flex;gap:20px}
+.fane{all:unset;cursor:pointer;display:inline-grid;font-size:14px;color:var(--t2);padding:6px 0;box-shadow:inset 0 -2px 0 transparent}
+.fane::after{content:attr(data-t);font-weight:600;visibility:hidden;height:0;grid-area:1/1}
+.fane span{grid-area:1/1}
+.fane.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--blekk)}
+.lab{font-size:13px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.lab small{font-weight:400;color:var(--t3);margin-left:8px;font-size:13px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}
+/* skåremerker */
+.sk{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.sk.g{background:var(--gronn)}.sk.y{background:linear-gradient(90deg,var(--gul) 50%,#f1e6c8 50%);box-shadow:inset 0 0 0 1.5px var(--gul)}
+.sk.r{background:var(--rod);position:relative}.sk.r::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44%,#fff 56%,transparent 56%)}
+.sk.b{background:#3a3833;position:relative}.sk.b::after{content:"";position:absolute;inset:3px;background:linear-gradient(45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42%,#fff 58%,transparent 58%)}
+.sk.tom{box-shadow:inset 0 0 0 1.5px var(--linje2)}
+.foto{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#e6e4df;display:grid;place-items:center;font-size:11.5px;font-weight:500;color:var(--t2)}
+.foto svg{display:block}
+
+.topp2{padding:16px 32px 0;border-bottom:1px solid var(--linje);flex:none}
+.sti{font-size:13px;color:var(--t3);display:flex;gap:6px}.sti a{color:var(--t2);cursor:pointer}
+.tl{display:flex;align-items:center;gap:12px;margin-top:4px;min-height:36px}
+.tl .tittel{display:flex;align-items:center;gap:10px}
+.meta{color:var(--t2);font-size:13.5px;margin-top:2px}
+.meta a{color:var(--blekk);text-decoration:none}
+.topp2 .faner{margin-top:12px}
+.velgk::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(45deg) translateY(-3px);margin-left:4px}
+.lenke{all:unset;cursor:pointer;color:var(--blekk);font-size:13.5px}.lenke:hover{text-decoration:underline}
+.cbx{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--linje2);flex:none;display:inline-grid;place-items:center;background:var(--flate)}
+.cbx.ok{background:var(--blekk);box-shadow:none}
+.sk.s{width:10px;height:10px}.sk.s.r::after,.sk.s.b::after{inset:2.5px}
+.steg{display:inline-flex;align-items:center;height:32px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);width:max-content}
+.steg button{all:unset;cursor:pointer;width:30px;height:32px;display:grid;place-items:center;color:var(--t2)}.steg button:hover{color:var(--t1);background:var(--hevet)}
+.steg button:first-child{border-radius:6px 0 0 6px}.steg button:last-child{border-radius:0 6px 6px 0}
+.steg .v{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.inn{display:flex;align-items:center;height:36px;padding:0 10px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linje2);background:var(--flate);font-size:14px;font-variant-numeric:tabular-nums}
+.inn.velg{justify-content:space-between;cursor:pointer}
+.inn.velg::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--t3);border-bottom:1.5px solid var(--t3);transform:rotate(45deg) translateY(-2px)}
+.inn.tom{color:var(--t3)}
+.fot{display:flex;align-items:center;gap:20px;height:44px;padding:0 32px;border-top:1px solid var(--linje);flex:none;color:var(--t2);font-size:13px}
+.fot span{display:inline-flex;align-items:center;gap:6px}
+
+.side2{flex:1;min-height:0;overflow:auto;padding:12px 32px 32px}
+.filt{display:flex;align-items:center;gap:18px;margin-bottom:6px;flex-wrap:wrap}
+.sokf{display:flex;align-items:center;height:36px;width:260px;padding:0 12px;border-radius:6px;background:#f5f5f3;color:var(--t3);font-size:14px}
+.fagv{display:flex;gap:14px}
+.fagv label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14px}
+.fagv label.av{color:var(--t3)}
+.ot{border-collapse:collapse;width:100%;font-size:14px}
+.ot th{text-align:left;font-weight:500;color:var(--t2);font-size:13px;padding:10px 12px 8px 0;border-bottom:1px solid var(--linje);position:sticky;top:0;background:var(--flate)}
+.ot td{padding:0 12px 0 0;height:40px;border-bottom:1px solid var(--linje);white-space:nowrap}
+.ot tr:not(.mnd):not(.nal2):hover td{background:var(--papir)}
+.ot td.tema{white-space:normal;width:44%}
+.ot td.per{color:var(--t2);font-size:13.5px}
+.ot td.vur{color:var(--blekk);font-weight:500;font-size:13.5px}
+.ot tr.mnd td{height:48px;vertical-align:bottom;padding-bottom:8px;font-weight:600;border-bottom:1px solid var(--linje)}
+.ot tr.fortid td{color:var(--t3)}.ot tr.fortid .fk{opacity:.5}
+.ot tr.nal2 td{height:0;padding:0;border:0;position:relative}
+.ot tr.nal2 td::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:1.5px solid var(--blekk)}
+.ot tr.nal2 span{position:absolute;right:0;top:-10px;background:var(--flate);padding-left:8px;color:var(--blekk);font-size:12px;font-weight:500}
+</style></helmet>
+<div class="app"><nav class="side"><div class="merke"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1c1c1a"/><rect x="5" y="6" width="4" height="8" rx="1" fill="#fff"/><rect x="10.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".7"/><rect x="13.5" y="6" width="2" height="8" rx="1" fill="#fff" opacity=".45"/></svg><b>Økta</b><span class="mono">26/27</span></div><div class="sok0">Søk<kbd>⌘K</kbd></div><div class="nv">I dag</div><div class="nv on">Økter</div><div class="nv">Elever</div><div class="nv">Vurderinger og samtaler</div><div class="nv">Plasser og grupper</div><div class="nv bunn">Innstillinger</div></nav><main class="hoved"><div class="topp2"><div class="tl"><span class="tittel">Økter</span><span style="flex:1"></span><button class="knapp tekst">Årsplan …</button><button class="knapp tekst">+ Serie</button><button class="knapp pri">Ny økt <kbd class="k">&#8984;N</kbd></button></div>
+<div class="faner"><button class="fane on" data-t="Liste"><span>Liste</span></button><button class="fane" data-t="Kalender"><span>Kalender</span></button><span style="flex:1"></span><button class="fane" data-t="Fagene i år"><span>Fagene i år</span></button></div></div>
+<div class="side2">
+<div class="filt"><span class="sokf">Søk i tema</span><div class="fagv"><label><span class="cbx3 ok" style="width:16px;height:16px;border-radius:4px;background:var(--blekk);display:grid;place-items:center"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fk" style="background:#8a5f86"></span>HIS3</label><label><span style="width:16px;height:16px;border-radius:4px;background:var(--blekk);display:grid;place-items:center"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fk" style="background:#c0533e"></span>NOR3</label><label><span style="width:16px;height:16px;border-radius:4px;background:var(--blekk);display:grid;place-items:center"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fk" style="background:#4f6b4f"></span>REL3</label></div>
+<span style="flex:1"></span><button class="knapp tekst velgk">Kolonner</button></div>
+<table class="ot"><thead><tr><th>Uke</th><th>Dato</th><th>Tid</th><th>Fag</th><th>Tema</th><th>Periode</th><th>Vurdering</th></tr></thead><tbody><tr class="mnd"><td colspan="7">November 2026</td></tr><tr class="fortid"><td class="num t3">48</td><td class="num">27.11</td><td class="num t2">fre 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Skriveøkt: essay om tid og fremmedgjøring</td><td class="per"><span class="fk" style="background:#5d7f8a;border-radius:50%"></span> Modernisme</td><td class="vur"></td></tr><tr class="nal2"><td colspan="7"><span>I dag, man 30.11</span></td></tr><tr class=""><td class="num t3">49</td><td class="num">30.11</td><td class="num t2">man 12:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Kildeoppgave: industribyen</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Industrialisering</td><td class="vur"></td></tr><tr class="mnd"><td colspan="7">Desember 2026</td></tr><tr class=""><td class="num t3">49</td><td class="num">1.12</td><td class="num t2">tir 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Retorikkens grunnbegreper</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">49</td><td class="num">2.12</td><td class="num t2">ons 08:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Natur og ressurser i industrialiseringen</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Industrialisering</td><td class="vur"></td></tr><tr class=""><td class="num t3">49</td><td class="num">3.12</td><td class="num t2">tor 10:15</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Appellformer i politiske taler</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">49</td><td class="num">3.12</td><td class="num t2">tor 12:30</td><td><span class="fk" style="background:#4f6b4f"></span> REL3</td><td class="tema">Religionskritikk fra Feuerbach til i dag</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Livssyn og kritikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">49</td><td class="num">4.12</td><td class="num t2">fre 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Retorisk analyse: slik går du fram</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">50</td><td class="num">7.12</td><td class="num t2">man 12:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Den industrielle revolusjonen i Storbritannia</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Industrialisering</td><td class="vur"></td></tr><tr class=""><td class="num t3">50</td><td class="num">8.12</td><td class="num t2">tir 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Kronikken som sjanger</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">50</td><td class="num">9.12</td><td class="num t2">ons 08:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Byene vokser: arbeid og bolig</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Industrialisering</td><td class="vur"></td></tr><tr class=""><td class="num t3">50</td><td class="num">10.12</td><td class="num t2">tor 10:15</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Kildekritikk i en nyhetsstrøm</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">50</td><td class="num">10.12</td><td class="num t2">tor 12:30</td><td><span class="fk" style="background:#4f6b4f"></span> REL3</td><td class="tema">Buddhisme: lidelse og frigjøring</td><td class="per"><span class="fk" style="background:#b07a3a;border-radius:50%"></span> Religioner i verden</td><td class="vur">Muntlig</td></tr><tr class=""><td class="num t3">50</td><td class="num">11.12</td><td class="num t2">fre 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Fagartikkel: problemstilling og struktur</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">51</td><td class="num">14.12</td><td class="num t2">man 12:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Utvandringen til Amerika</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Industrialisering</td><td class="vur"></td></tr><tr class=""><td class="num t3">51</td><td class="num">15.12</td><td class="num t2">tir 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Skriveøkt: retorisk analyse av en tale</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur">Skriftlig</td></tr><tr class=""><td class="num t3">51</td><td class="num">16.12</td><td class="num t2">ons 08:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Arbeiderbevegelsen tar form</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Industrialisering</td><td class="vur"></td></tr><tr class=""><td class="num t3">51</td><td class="num">17.12</td><td class="num t2">tor 10:15</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Debatt: skal skjermen ut av skolen?</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr><tr class=""><td class="num t3">51</td><td class="num">17.12</td><td class="num t2">tor 12:30</td><td><span class="fk" style="background:#4f6b4f"></span> REL3</td><td class="tema">Kilder til kunnskap om religion</td><td class="per"><span class="fk" style="background:#4f8a7f;border-radius:50%"></span> Livssyn og kritikk</td><td class="vur"></td></tr><tr class="mnd"><td colspan="7">Januar 2027</td></tr><tr class=""><td class="num t3">1</td><td class="num">4.1</td><td class="num t2">man 12:30</td><td><span class="fk" style="background:#8a5f86"></span> HIS3</td><td class="tema">Kappløpet om Afrika</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Imperialisme</td><td class="vur"></td></tr><tr class=""><td class="num t3">1</td><td class="num">5.1</td><td class="num t2">tir 08:30</td><td><span class="fk" style="background:#c0533e"></span> NOR3</td><td class="tema">Mediekritikk og algoritmer</td><td class="per"><span class="fk" style="background:#8a6aa0;border-radius:50%"></span> Sakprosa og retorikk</td><td class="vur"></td></tr></tbody></table>
+<div class="t3" style="font-size:12.5px;margin-top:12px">Shift-klikk eller ⌘-klikk for å velge flere økter. Høyreklikk for å flytte, kopiere eller slette.</div>
+</div></main></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {}
+</script></body></html>
