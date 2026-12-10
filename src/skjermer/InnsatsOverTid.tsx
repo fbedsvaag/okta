@@ -275,11 +275,11 @@ export function InnsatsOverTid({
           }}
         >
           <div className="font-semibold">
-            {tips.l.fag.kode} · uke {tips.u.uke}
+            {tips.l.fag.kode}, uke {tips.u.uke}
           </div>
           <div className="text-[#d9d4e8]">
             {tips.u.status === "data"
-              ? `${tips.u.okter} ${tips.u.okter === 1 ? "økt" : "økter"} · ${tips.u.g + tips.u.y + tips.u.r + tips.u.o} skåringer`
+              ? `${tips.u.okter} ${tips.u.okter === 1 ? "økt" : "økter"}, ${tips.u.g + tips.u.y + tips.u.r + tips.u.o} skåringer`
               : tips.u.status === "ferie"
                 ? "Ferie"
                 : tips.u.status === "kommer"

@@ -245,9 +245,9 @@ export function LimInn({
       <div className="mx-auto min-h-0 w-full max-w-4xl flex-1 overflow-auto">
         <h2 className="text-tittel font-medium">Forhåndsvisning</h2>
         <p className="mt-1 text-brod text-blekk-dempet">
-          {nye.length} nye · {koblet.length} kobles til faget · {over.length}{" "}
+          {nye.length} nye, {koblet.length} kobles til faget, {over.length}{" "}
           hoppes over
-          {hoppet > 0 && ` · ${hoppet} overskriftslinjer ignorert`}
+          {hoppet > 0 && `, ${hoppet} overskriftslinjer ignorert`}
         </p>
 
         {/*
@@ -266,7 +266,7 @@ export function LimInn({
               className={maVelges > 0 ? "text-varsel" : "text-blekk-dempet"}
             >
               {maVelges > 0
-                ? `${maVelges} må velges · ${gjettet} gjettet`
+                ? `${maVelges} må velges, ${gjettet} gjettet`
                 : gjettet > 0
                   ? `${gjettet} gjettet, resten bekreftet`
                   : "Alle bekreftet"}
@@ -555,7 +555,7 @@ function ForhandsvisRad({
     "naer-match": `Ligner ${rad.kandidater.map((k) => `${k.fornavn} ${k.etternavn}`).join(", ")}`,
     "flere-treff": `${rad.kandidater.length} elever heter dette`,
     "annet-fag": rad.kandidater[0]
-      ? `${rad.kandidater[0].klasse ?? "ingen klasse"} · ${rad.kandidater[0].fag.join(", ") || "ingen fag"}`
+      ? `${rad.kandidater[0].klasse ?? "ingen klasse"}, ${rad.kandidater[0].fag.join(", ") || "ingen fag"}`
       : "",
     "allerede-i-faget": "Linja hoppes over",
     "fullere-navn": rad.kandidater[0]

@@ -104,7 +104,7 @@ export function Malark({
             Bruk {fjor.navn} som mal
           </span>
           <span className="text-liten text-blekk-dempet">
-            {fag.kode} · {plan.perioder.length} perioder · {medTema} økter med
+            {fag.kode}, {plan.perioder.length} perioder, {medTema} økter med
             tema
           </span>
         </div>

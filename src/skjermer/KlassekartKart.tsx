@@ -417,7 +417,7 @@ export function KlassekartKart({
 
   // ------------------------------------------------------------ dele
 
-  const tittel = kart ? `${kart.kildeNavn}${rom ? ` · ${rom.navn}` : ""}` : "";
+  const tittel = kart ? `${kart.kildeNavn}${rom ? `, ${rom.navn}` : ""}` : "";
   const svg = () =>
     kartSvg({
       tittel,
@@ -966,8 +966,7 @@ export function KlassekartKart({
                 { weekday: "long", day: "numeric", month: "long" },
               )}
               <span className="text-blekk-dempet">
-                {" "}
-                · kartet brukt{" "}
+                {", "}kartet brukt{" "}
                 {new Date(historisk.tid)
                   .toLocaleDateString("nb-NO", {
                     day: "numeric",
@@ -1378,7 +1377,7 @@ export function KlassekartKart({
                   onClick={() => fyll(true)}
                   className="rounded-lg bg-ark px-2.5 py-2 text-left text-[calc(12.5px*var(--tekst-skala))] shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
                 >
-                  To og to par · bordet foran og bak
+                  To og to par, bordet foran og bak
                 </button>
                 <button
                   onClick={() => fyll(false)}
@@ -1598,7 +1597,7 @@ export function KlassekartKart({
                     {x.tekst(x.par.length)}{" "}
                     {x.par.map(([a, b], j) => (
                       <span key={`${a}-${b}`}>
-                        {j > 0 && " · "}
+                        {j > 0 && ", "}
                         <button
                           onClick={() => setUthev(new Set([a, b]))}
                           title="Vis dem i kartet"

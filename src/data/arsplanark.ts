@@ -510,7 +510,7 @@ export function regnskapstekst(r: NonNullable<Ark["regnskap"]>): string {
     r.samtaletimer > 0
       ? `, pluss ${formatTimer(r.samtaletimer)} til muntlig vurdering`
       : "";
-  return `${okter} · ${t}${samtale}`;
+  return `${okter}, ${t}${samtale}`;
 }
 
 /** Filnavn for ett fag, eller for hele året når flere fag er med. */

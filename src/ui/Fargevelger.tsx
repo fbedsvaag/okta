@@ -206,9 +206,9 @@ export function Fargevelger({
       {apen && (
         <div className="glass-meny absolute left-0 top-[calc(100%+6px)] z-[60] w-[290px] rounded-[14px] p-3">
           <p className="menygruppe -mx-1 -mt-1 pb-2">
-            Fagfarge{" "}
+            Fagfarge
             <span className="font-normal text-blekk-svak">
-              · brukt av andre er dempet
+              {", "}brukt av andre er dempet
             </span>
           </p>
           <Fargepalett

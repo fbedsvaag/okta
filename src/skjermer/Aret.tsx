@@ -321,7 +321,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
         const p = perId.get(id);
         void bruk(
           nyFordeling(stripe, id, siste.fra, siste.til),
-          `«${p?.navn}»: ${spennTekst(siste.fra, siste.til)} · ${oktertall(stripe, siste.fra, siste.til)} økter`,
+          `«${p?.navn}»: ${spennTekst(siste.fra, siste.til)}, ${oktertall(stripe, siste.fra, siste.til)} økter`,
         );
       },
       avbryt: () => setUtkast(null),
@@ -555,7 +555,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                 nyMnd ? "mnd" : nyUke ? "uke" : ""
               }`}
               style={{ left: `calc(${i} * var(--w))` }}
-              title={`${kort(p.dato)} · uke ${ukenummer(p.dato)}${p.slag === "ferie" ? ` · ${p.navn}` : ""}`}
+              title={`${kort(p.dato)}, uke ${ukenummer(p.dato)}${p.slag === "ferie" ? `, ${p.navn}` : ""}`}
             />
           );
         })}
@@ -624,7 +624,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             <Vurderingsikon type={vu.type} utkast={vu.utkast === 1} />
             <span className="aret-vm-tips">
               {vu.tittel}
-              {vu.utkast === 1 && " (utkast)"} · {kort(stripe[i].dato)}
+              {vu.utkast === 1 && " (utkast)"}, {kort(stripe[i].dato)}
             </span>
           </span>
         ))}
@@ -640,7 +640,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             }}
           >
             <span className="truncate tabular-nums">
-              {spennTekst(ny.fra, ny.til)} · {oktertall(stripe, ny.fra, ny.til)}{" "}
+              {spennTekst(ny.fra, ny.til)}, {oktertall(stripe, ny.fra, ny.til)}{" "}
               økter
             </span>
           </div>
@@ -654,7 +654,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             onPointerDown={(e) => e.stopPropagation()}
           >
             <div className="text-etikett tabular-nums text-blekk-dempet">
-              Ny periode · {spennTekst(ny.fra, ny.til)} ·{" "}
+              Ny periode, {spennTekst(ny.fra, ny.til)},{" "}
               {oktertall(stripe, ny.fra, ny.til)} økter
             </div>
             <input
@@ -689,7 +689,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
             </div>
             <div className="mt-3 flex items-center gap-2">
               <span className="text-etikett text-blekk-svak">
-                ↵ lag · esc avbryt
+                ↵ lag, esc avbryt
               </span>
               <span className="grow" />
               <button
@@ -732,7 +732,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               <div className="aret-bar-inn">
                 {p.navn}
                 <small className="tabular-nums">
-                  {s.antall} økter · {kort(stripe[s.fra].dato)}
+                  {s.antall} økter, {kort(stripe[s.fra].dato)}
                 </small>
               </div>
               <span
@@ -745,7 +745,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
               />
               {drar && (
                 <div className="aret-boble tabular-nums">
-                  {spennTekst(s.fra, s.til)} · {s.antall} økter
+                  {spennTekst(s.fra, s.til)}, {s.antall} økter
                 </div>
               )}
             </div>
@@ -1057,8 +1057,8 @@ function Periodekort({
           </span>
           <span className="block text-etikett tabular-nums text-blekk-svak">
             {spenn
-              ? `${spennTekst(spenn.fra, spenn.til)} · ${spenn.antall} økter`
-              : "ikke lagt inn · dra den inn på året"}
+              ? `${spennTekst(spenn.fra, spenn.til)}, ${spenn.antall} økter`
+              : "ikke lagt inn, dra den inn på året"}
           </span>
           {vurd.map(({ v, dato }) => (
             <span

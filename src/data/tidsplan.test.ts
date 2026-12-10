@@ -86,7 +86,7 @@ describe("gruppesamtaler (34.2)", () => {
       ["g:a+b+c", "08:30"],
       ["g:d+e+f+g", "08:55"],
     ]);
-    expect(oppsummering(ut)).toBe("2 grupper · 7 elever · ferdig 09:15");
+    expect(oppsummering(ut)).toBe("2 grupper, 7 elever, ferdig 09:15");
   });
 
   it("flytter én elev til en annen gruppe, og tomme grupper forsvinner", () => {

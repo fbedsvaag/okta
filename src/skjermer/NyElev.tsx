@@ -139,7 +139,7 @@ export function NyElev({
           .join(", "),
       ]
         .filter(Boolean)
-        .join(" · ");
+        .join(", ");
       setLaget((l) => [{ id, navn: `${fornavn} ${etternavn}`, hvor }, ...l]);
       setNavn("");
       setSkille(null);

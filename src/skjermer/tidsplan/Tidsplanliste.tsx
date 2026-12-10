@@ -181,7 +181,7 @@ export function Tidsplanliste({
               </b>
               <span className="truncate text-liten text-blekk-svak tabular-nums">
                 {d.dag.fra}
-                {d.slutt ? `–${d.slutt}` : ""} · {min} min
+                {d.slutt ? `–${d.slutt}` : ""}, {min} min
                 {pause ? ` + ${pause} min pause` : ""}
               </span>
             </div>

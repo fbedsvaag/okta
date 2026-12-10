@@ -122,7 +122,7 @@ function Topp({ ark }: { ark: Ark }) {
       <header className="flex items-center gap-2 text-[11.5px] text-[#5d566f]">
         <Merke storrelse={18} />
         <span className="font-semibold text-[#241f33]">Årsplan</span>
-        <span>· skoleåret {ark.skolearNavn}</span>
+        <span>skoleåret {ark.skolearNavn}</span>
         <span className="flex-1" />
         {ark.sistOppdatert && (
           <span>Sist oppdatert {langDato(ark.sistOppdatert)}</span>
@@ -168,7 +168,7 @@ function Topp({ ark }: { ark: Ark }) {
           {ark.tider && (
             <div>
               <span className="text-[#6b6480]">Tid</span>{" "}
-              {ark.tider.replace(" og ", " · ")}
+              {ark.tider.replace(" og ", ", ")}
             </div>
           )}
         </div>
@@ -183,11 +183,12 @@ function Topp({ ark }: { ark: Ark }) {
                 : `${formatTimer(r.timer)} timer`}
             </b>
             <span className="text-[#5d566f]">
-              · {r.antallOkter} {r.antallOkter === 1 ? "økt" : "økter"}
+              {", "}
+              {r.antallOkter} {r.antallOkter === 1 ? "økt" : "økter"}
               {r.arstimetall &&
                 (r.timer >= r.arstimetall
-                  ? " · hele timetallet i læreplanen er dekket"
-                  : ` · ${formatTimer(r.arstimetall - r.timer)} timer er ikke planlagt ennå`)}
+                  ? ", hele timetallet i læreplanen er dekket"
+                  : `, ${formatTimer(r.arstimetall - r.timer)} timer er ikke planlagt ennå`)}
               {r.samtaletimer > 0 &&
                 `, pluss ${formatTimer(r.samtaletimer)} til muntlig vurdering`}
             </span>
@@ -293,9 +294,9 @@ function Smaltopp({ ark }: { ark: Ark }) {
         style={{ background: ark.farge ? fagfarge(ark.farge) : "#241f33" }}
       />
       <span className="font-semibold text-[#241f33]">
-        {ark.fagKode} · {ark.fagNavn}
+        {ark.fagKode}, {ark.fagNavn}
       </span>
-      <span>· årsplan {ark.skolearNavn}</span>
+      <span>årsplan {ark.skolearNavn}</span>
       <span className="flex-1" />
       <Merke storrelse={16} />
     </header>
@@ -306,7 +307,7 @@ function Bunn({ ark, side, av }: { ark: Ark; side: number; av: number }) {
   return (
     <footer className="absolute inset-x-14 bottom-[30px] flex border-t border-[#e3dfeb] pt-2.5 text-[10.5px] text-[#5d566f]">
       <span>
-        <b className="font-semibold text-[#241f33]">Årsplan {ark.fagKode}</b> ·
+        <b className="font-semibold text-[#241f33]">Årsplan {ark.fagKode}</b>,
         skoleåret {ark.skolearNavn}
       </span>
       <span className="flex-1" />
@@ -406,8 +407,8 @@ function Element({ e, kol }: { e: Arkelement; kol: Papirkolonne[] }) {
         </span>
         <span>
           {uker.length > 0 &&
-            `uke ${uker[0]}${uker.length > 1 ? `–${uker[uker.length - 1]}` : ""} · `}
-          {b.rader.length} {b.rader.length === 1 ? "økt" : "økter"} ·{" "}
+            `uke ${uker[0]}${uker.length > 1 ? `–${uker[uker.length - 1]}` : ""}, `}
+          {b.rader.length} {b.rader.length === 1 ? "økt" : "økter"},{" "}
           {formatTimer(b.timer)} t
         </span>
         <span className="flex-1" />

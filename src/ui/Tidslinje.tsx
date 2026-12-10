@@ -10,7 +10,7 @@ import { fagfarge } from "./farger";
 export function Tidslinjedato({ dato }: { dato: string }) {
   const d = new Date(`${dato}T12:00:00`);
   const dag = d.toLocaleDateString("nb-NO", { day: "numeric", month: "short" });
-  const arOgUkedag = `${d.getFullYear()} · ${d.toLocaleDateString("nb-NO", {
+  const arOgUkedag = `${d.getFullYear()}, ${d.toLocaleDateString("nb-NO", {
     weekday: "short",
   })}`;
   return (

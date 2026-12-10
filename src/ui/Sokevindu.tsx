@@ -83,7 +83,7 @@ export function Sokevindu({
           id: `vurdering:${x.id}`,
           gruppe: "Gå til" as const,
           navn: x.tittel,
-          hint: `${x.fagKode} · vurdering`,
+          hint: `${x.fagKode}, vurdering`,
           ord: x.type ?? "",
           gjor: () => onApneVurdering(x.id),
         })),

@@ -99,5 +99,5 @@ export function ferdiglinje(n: {
     deler.push(
       `snitt ${(tall.reduce((a, b) => a + b, 0) / tall.length).toLocaleString("nb-NO", { maximumFractionDigits: 1 })}`,
     );
-  return deler.join(" · ");
+  return deler.join(", ");
 }

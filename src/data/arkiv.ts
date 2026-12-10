@@ -544,7 +544,7 @@ function trinn(koder: string[]): string {
     tall.every((n, i) => i === 0 || n === tall[i - 1] + 1);
   return sammenhengende
     ? `${koder[0]} til ${koder[koder.length - 1]}`
-    : koder.join(" · ");
+    : koder.join(", ");
 }
 
 function rund(n: number): string {
@@ -636,14 +636,14 @@ function elevfil(
             : null,
         ].filter(Boolean);
         ut.push(
-          `### ${n.dato}${merker.length > 0 ? ` · ${merker.join(" · ")}` : ""}`,
+          `### ${n.dato}${merker.length > 0 ? `, ${merker.join(", ")}` : ""}`,
           "",
           n.tekst.trim(),
           "",
         );
       } else if (o) {
         ut.push(
-          `### ${o.dato} · økt · ${o.fagKode}${o.tema ? ` · ${o.tema}` : ""}`,
+          `### ${o.dato}, økt, ${o.fagKode}${o.tema ? `, ${o.tema}` : ""}`,
           "",
           o.tekst.trim(),
           "",
@@ -668,7 +668,7 @@ function fagfil(kode: string, okter: OktRad[], skolear: Skolear): string {
     "",
     `# ${kode}: årsplan ${skolear.navn}`,
     "",
-    `${okter.length} økter · ${timer} timer`,
+    `${okter.length} økter, ${timer} timer`,
     "",
   ];
 

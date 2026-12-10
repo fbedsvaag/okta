@@ -500,7 +500,7 @@ export function SlikVurdererDu({
               >
                 <b className="block text-[13px] font-medium">{m.navn}</b>
                 <small className="text-liten text-blekk-svak">
-                  {m.rubrikk.kriterier.length} kriterier ·{" "}
+                  {m.rubrikk.kriterier.length} kriterier,{" "}
                   {m.rubrikk.nivaer.length} nivåer
                 </small>
               </button>

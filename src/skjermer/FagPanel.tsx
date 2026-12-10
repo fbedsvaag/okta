@@ -963,7 +963,7 @@ function Klasseliste({
 
   return (
     <Bolk
-      tittel={`Elever · ${elever.length}`}
+      tittel={`Elever (${elever.length})`}
       nokkel="fagkort-elever"
       handling={
         <button
@@ -1061,9 +1061,8 @@ function Klasseliste({
                     {e.fornavn} {e.etternavn}
                   </span>
                   <span className="shrink-0 text-liten text-blekk-svak">
-                    {[e.klasseNavn, ...e.fagKoder]
-                      .filter(Boolean)
-                      .join(" · ") || "uten fag"}
+                    {[e.klasseNavn, ...e.fagKoder].filter(Boolean).join(", ") ||
+                      "uten fag"}
                   </span>
                 </button>
               </li>
@@ -1301,7 +1300,7 @@ function Kompetansemaal({
       {apen && (
         <>
           <p className="mt-2 text-liten text-blekk-svak">
-            {grep.navn} · {grep.laereplan}
+            {grep.navn}, {grep.laereplan}
           </p>
           <ul className="mt-1 space-y-1.5">
             {grep.kompetansemaal.map((m) => (
@@ -1371,7 +1370,7 @@ function Fagslogg({ fag, skolearId }: { fag: FagIAr; skolearId: string }) {
 
   return (
     <Bolk
-      tittel={logg.length > 0 ? `Øktlogg · ${logg.length}` : "Øktlogg"}
+      tittel={logg.length > 0 ? `Øktlogg (${logg.length})` : "Øktlogg"}
       nokkel="fagkort-oktlogg"
       handling={
         arene.length > 1 ? (

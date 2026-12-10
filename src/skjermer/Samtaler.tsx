@@ -743,7 +743,7 @@ export function Samtaler({
           key={notatFor.rad.samtaleId}
           elevId={notatFor.rad.elevId}
           navn={notatFor.rad.navn}
-          tid={`${storForbokstav(langDato(notatFor.dag.dato))} · ${notatFor.rad.fra}–${notatFor.rad.til}`}
+          tid={`${storForbokstav(langDato(notatFor.dag.dato))}, ${notatFor.rad.fra}–${notatFor.rad.til}`}
           oppgave={
             notatFor.rad.tema
               ? {
@@ -854,13 +854,13 @@ export function Samtaler({
                         ...vurderingsvalg(v),
                         verdi: `${f.id}|${v.id}`,
                         tekst: `${v.tittel} (${f.kode})`,
-                        gruppe: `${f.kode} · ${f.navn}`,
+                        gruppe: `${f.kode}, ${f.navn}`,
                       })),
                     {
                       verdi: `${f.id}|`,
                       tekst: `Uten vurdering (${f.kode})`,
                       dempet: true,
-                      gruppe: `${f.kode} · ${f.navn}`,
+                      gruppe: `${f.kode}, ${f.navn}`,
                     },
                   ])}
                 />
@@ -1083,7 +1083,7 @@ export function Samtaler({
               etter={
                 dager.length === 0
                   ? undefined
-                  : `${dager.length} ${dager.length === 1 ? "dag" : "dager"} · plass til ${samletKapasitet}`
+                  : `${dager.length} ${dager.length === 1 ? "dag" : "dager"}, plass til ${samletKapasitet}`
               }
             >
               {modus === "fag" && (
@@ -1181,7 +1181,7 @@ export function Samtaler({
 
               {dager.length > 0 && (
                 <p className="mt-2 text-liten text-blekk-svak">
-                  {timer} timer satt av · plass til {samletKapasitet} {plassord}
+                  {timer} timer satt av, plass til {samletKapasitet} {plassord}
                 </p>
               )}
             </Bolk>
@@ -1328,7 +1328,7 @@ export function Samtaler({
                 : null,
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-1">
             {/*

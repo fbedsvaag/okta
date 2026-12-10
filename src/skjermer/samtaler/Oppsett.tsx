@@ -193,9 +193,7 @@ export function Oktvelger({
                         ? `${kolliderer} kolliderer`
                         : o.klokkeslett
                           ? `Økt ${o.klokkeslett}–${slutt}${
-                              v?.dag.lunsjFra
-                                ? ` · lunsj ${v.dag.lunsjFra}`
-                                : ""
+                              v?.dag.lunsjFra ? `, lunsj ${v.dag.lunsjFra}` : ""
                             }`
                           : "uten klokkeslett"}
                     </span>

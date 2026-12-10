@@ -525,7 +525,7 @@ function Blokk({
         okt.sted,
       ]
         .filter(Boolean)
-        .join(" · ")}
+        .join(", ")}
       className={`absolute overflow-hidden rounded-[5px] px-[7px] pb-[5px] pt-1 text-left hover:brightness-[.97] ${
         utenTid ? "border border-dashed border-linje-sterk" : ""
       } ${

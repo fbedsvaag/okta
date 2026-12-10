@@ -169,7 +169,7 @@ export function Rubrikkvelger({
             <span className="text-liten text-blekk-svak">
               {forslag !== null
                 ? "Alle kriteriene er vurdert."
-                : `${antallVurdert(r, valg)} av ${krit.length} vurdert · klikk et nivå, så går den videre til neste`}
+                : `${antallVurdert(r, valg)} av ${krit.length} vurdert, klikk et nivå, så går den videre til neste`}
             </span>
             <span className="flex-1" />
             {forslag === null && (
@@ -184,7 +184,7 @@ export function Rubrikkvelger({
                 title="Sett som karakter. Bare et forslag; du bestemmer."
                 className="rounded-vanlig bg-flate px-2.5 py-0.5 text-liten hover:bg-valgt"
               >
-                Rubrikken peker mot {forslag} · bruk
+                Rubrikken peker mot {forslag}, bruk
               </button>
             )}
           </div>

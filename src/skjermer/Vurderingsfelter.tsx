@@ -245,7 +245,7 @@ export function oktetikett(o: Oktvalg): string {
     month: "2-digit",
   });
   const tid = o.klokkeslett ? ` ${o.klokkeslett}` : "";
-  return `${dag} ${dato}${tid}${o.tema ? ` · ${o.tema}` : ""}`;
+  return `${dag} ${dato}${tid}${o.tema ? `, ${o.tema}` : ""}`;
 }
 
 /**
@@ -296,7 +296,7 @@ export function Oktbrikke({
   const her = okter.filter((o) => vurdering.oktIder.includes(o.id));
   const forste = her[0];
   const tekst = forste
-    ? `I økta ${oktetikett(forste).split(" · ")[0]}${her.length > 1 ? ` +${her.length - 1}` : ""}`
+    ? `I økta ${oktetikett(forste).split(", ")[0]}${her.length > 1 ? ` +${her.length - 1}` : ""}`
     : "Knytt til en økt";
   return (
     <>

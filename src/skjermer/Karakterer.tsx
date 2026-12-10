@@ -170,7 +170,7 @@ export function Karakterer({
     setPop({
       x: c.left - o.left - 60,
       y: c.bottom - o.top + 6,
-      tittel: `${elev.fornavn} ${elev.etternavn} · ${v.tittel}`,
+      tittel: `${elev.fornavn} ${elev.etternavn}, ${v.tittel}`,
       tekst: deler.join(" "),
     });
   }
@@ -192,7 +192,7 @@ export function Karakterer({
         <button
           onClick={async () => {
             await kopierKarakterliste(
-              `${fag.kode} · ${termin === "host" ? "høst" : termin === "var" ? "vår" : "hele året"}`,
+              `${fag.kode}, ${termin === "host" ? "høst" : termin === "var" ? "vår" : "hele året"}`,
               data.elever.map((e) => ({
                 navn: `${e.fornavn} ${e.etternavn}`,
                 oppgave: "",
@@ -212,12 +212,12 @@ export function Karakterer({
 
       <div className="mb-2.5 flex flex-wrap items-center gap-3">
         <span className="text-liten text-blekk-dempet">
-          {data.elever.length} elever · {antallSatt} halvårskarakterer satt ·{" "}
+          {data.elever.length} elever, {antallSatt} halvårskarakterer satt,{" "}
           {teller} {teller === 1 ? "vurdering teller" : "vurderinger teller"}
         </span>
         <span className="flex-1" />
         <span className="text-liten text-blekk-svak">
-          Trykk 1–6 for halvårskarakter, ↓ for neste elev · klikk en elev for
+          Trykk 1–6 for halvårskarakter, ↓ for neste elev, klikk en elev for
           elevkortet
         </span>
       </div>
@@ -250,7 +250,7 @@ export function Karakterer({
                         {v.fortInn
                           ? `${resten ? `${resten}, ` : ""}${dato}, ført inn`
                           : resten
-                            ? `${resten} · ${dato}`
+                            ? `${resten}, ${dato}`
                             : dato}
                       </small>
                       {(v.tall || !v.fortInn) && (
@@ -659,7 +659,7 @@ function Halvarvelger({
               : "text-blekk-svakest shadow-[inset_0_0_0_1px_var(--color-linje)]"
         }`}
       >
-        {verdi ?? forslag ?? "·"}
+        {verdi ?? forslag ?? "–"}
       </button>
       {pos &&
         createPortal(

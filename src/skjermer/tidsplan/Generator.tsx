@@ -559,7 +559,7 @@ export function Generator({
                       : "elever går"
                 } over økta ${oktdato(d.dag.dato)} (slutter ${d.dag.til})`,
             )
-            .join(" · ")}
+            .join(", ")}
           . Legg til en dag til, eller kort ned minuttene.
         </p>
       )}
@@ -657,7 +657,7 @@ export function Nydagmeny({
             )
             .map((o) => ({
               verdi: o.id,
-              tekst: `${oktdato(o.dato)} ${o.klokkeslett}${o.tema ? ` · ${o.tema}` : ""}`,
+              tekst: `${oktdato(o.dato)} ${o.klokkeslett}${o.tema ? `, ${o.tema}` : ""}`,
               hint: okter.knyttet.includes(o.id) ? "knyttet" : undefined,
             }))}
         />

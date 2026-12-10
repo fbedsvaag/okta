@@ -72,9 +72,9 @@ describe("dagen", () => {
 });
 
 describe("enLinje", () => {
-  it("tar bort listetegn og skiller linjene med prikk", () => {
+  it("tar bort listetegn og skiller linjene med komma", () => {
     expect(enLinje("Husk arket\n- og innleveringen\n- [x] ringt hjem")).toBe(
-      "Husk arket · og innleveringen · ringt hjem",
+      "Husk arket, og innleveringen, ringt hjem",
     );
   });
 

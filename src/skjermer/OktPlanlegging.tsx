@@ -359,7 +359,8 @@ function Mal({
           {valgt.size} valgt
           {periode && periodens.size > 0 && (
             <>
-              , <span style={{ color: farge }}>●</span> fra perioden{" "}
+              {", "}
+              <span style={{ color: farge }}>●</span> fra perioden{" "}
               {periode.navn}
             </>
           )}
@@ -620,7 +621,7 @@ function Perioden({
         {p.okter.map((o) => (
           <span
             key={o.id}
-            title={`${kortDag(o.dato)}${o.tema ? ` · ${o.tema}` : ""}`}
+            title={`${kortDag(o.dato)}${o.tema ? `, ${o.tema}` : ""}`}
             className="h-1.5 flex-1 rounded-[2px]"
             style={{
               background:
@@ -691,7 +692,7 @@ function Tekstfelt({
     <label className="block">
       <span className="mb-[5px] block text-[calc(12px*var(--tekst-skala))] text-blekk-dempet">
         {etikett}
-        {hint && <span className="text-blekk-svak"> · {hint}</span>}
+        {hint && <span className="text-blekk-svak">, {hint}</span>}
       </span>
       <input
         defaultValue={verdi ?? ""}

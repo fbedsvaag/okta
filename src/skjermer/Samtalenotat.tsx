@@ -302,7 +302,7 @@ export function Samtalenotat({
             aria-hidden
             onPointerDown={(e) => begynnSkalering(e, h.sx, h.sy)}
             onDoubleClick={tilbakestill}
-            title={`Dra for å endre størrelsen · ${visTast("⌥")} fra midten · ${visTast("⇧")} holder proporsjonene · dobbeltklikk for vanlig størrelse`}
+            title={`Dra for å endre størrelsen, ${visTast("⌥")} fra midten, ${visTast("⇧")} holder proporsjonene, dobbeltklikk for vanlig størrelse`}
             className={`absolute z-10 h-5 w-5 touch-none ${h.plass}`}
             style={{ cursor: h.sx === h.sy ? "nwse-resize" : "nesw-resize" }}
           >
@@ -338,7 +338,6 @@ export function Samtalenotat({
               <span className="tabular-nums">{tid}</span>
               {oppgave && (
                 <>
-                  <span aria-hidden>·</span>
                   <span className="flex min-w-0 items-center gap-1.5">
                     {oppgave.nr !== null && (
                       <span
@@ -409,7 +408,7 @@ export function Samtalenotat({
                 : status === "lagret"
                   ? "Lagret"
                   : "Lagres mens du skriver"}
-            {" · Esc lukker"}
+            {", Esc lukker"}
           </span>
         </div>
       </div>

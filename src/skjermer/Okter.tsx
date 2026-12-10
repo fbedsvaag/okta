@@ -983,7 +983,7 @@ export function Okter({
 
             {/*
               Flere økter samtidig (16.3): den mørke linja nederst, med
-              Periode · Tid og rom · Lekse · Vurdering · Flytt · Slett.
+              Periode, Tid og rom, Lekse, Vurdering, Flytt, Slett.
             */}
             <Oktvalg
               valgte={okter.filter((o) => merket.has(o.id))}
@@ -995,7 +995,7 @@ export function Okter({
 
             {okter.length > 0 && (
               <p className="mt-3 text-liten text-blekk-dempet">
-                {synlige.length} av {okter.length} økter ·{" "}
+                {synlige.length} av {okter.length} økter,{" "}
                 {timer(synlige.reduce((sum, o) => sum + o.varighetMin, 0))}
                 {blokkert.size > 0 && (
                   <span className="ml-2 text-feil">
@@ -1691,7 +1691,7 @@ function Liste({
                         data-tema-tekst
                         title={
                           o.tema
-                            ? `${o.tema} · dobbeltklikk for å endre`
+                            ? `${o.tema}, dobbeltklikk for å endre`
                             : "Dobbeltklikk for å skrive tema"
                         }
                         onDoubleClick={(e) => {
@@ -1966,7 +1966,7 @@ function Innsats({ okt }: { okt: Okt }) {
 function Status({ okt }: { okt: Okt }) {
   if (okt.skaret === 0)
     return (
-      <span className="w-14 shrink-0 text-right text-blekk-svakest">·</span>
+      <span className="w-14 shrink-0 text-right text-blekk-svakest">–</span>
     );
   if (okt.skaret >= okt.elever)
     return (

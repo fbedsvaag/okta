@@ -347,7 +347,7 @@ export function Elever({
       (pa
         ? `${n} ${n === 1 ? "elev er mentorelev" : "elever er mentorelever"}`
         : `${n} ${n === 1 ? "elev er ikke lenger mentorelev" : "elever er ikke lenger mentorelever"}`) +
-        (pa && uten > 0 ? ` · ${uten} uten klasse ble hoppet over` : ""),
+        (pa && uten > 0 ? `, ${uten} uten klasse ble hoppet over` : ""),
     );
   }
 

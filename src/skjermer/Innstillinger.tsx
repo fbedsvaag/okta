@@ -677,7 +677,7 @@ function SideSkolear({
       tittel="Skoleår"
       intro="Datoene styrer kalenderen, årsplanen og hvilke dager øktene havner på."
     >
-      <Gruppe tittel={`${skolear.navn} · aktivt`}>
+      <Gruppe tittel={`${skolear.navn} (aktivt)`}>
         <Rad k="aret" tittel="Navn">
           <Feltinput
             bredde="w-28"
@@ -940,7 +940,7 @@ function SideFag({
               f.arkivert ? "arkivert" : null,
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </span>
         </span>
         <span className="text-[16px] text-blekk-svakest">›</span>
@@ -1253,8 +1253,8 @@ function SideKopi({ skolear }: { skolear: Skolear }) {
               : "Ingen kopier ennå"}
           </b>
           <div className="mt-0.5 text-etikett text-blekk-svak">
-            {kopier.length} kopier · kopien skrives med SQLites egen VACUUM
-            INTO, som gir en hel database også hvis noe skrives samtidig
+            {kopier.length} kopier, kopien skrives med SQLites egen VACUUM INTO,
+            som gir en hel database også hvis noe skrives samtidig
           </div>
           {kopimelding && (
             <div

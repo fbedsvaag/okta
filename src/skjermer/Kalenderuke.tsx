@@ -85,7 +85,7 @@ export function Kalenderuke({
         if (d.dato !== dato) continue;
         ut.push({
           navn: `${d.fagKode ?? "Mentorsamtaler"} ${d.fra}–${d.til}${
-            d.antall > 0 ? ` · ${d.antall}` : ""
+            d.antall > 0 ? `, ${d.antall}` : ""
           }`,
           type: "samtale",
         });
@@ -237,7 +237,7 @@ function Valgt({
         </h3>
         <span />
         <p className="text-liten text-blekk-dempet">
-          {okt.fagKode} · {okt.fagNavn}
+          {okt.fagKode}, {okt.fagNavn}
         </p>
       </div>
 

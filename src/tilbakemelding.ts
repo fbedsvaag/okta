@@ -40,5 +40,5 @@ export function tilbakemeldingslinje(
   system: string,
   visning: string,
 ): string {
-  return `Økta ${versjon} · ${system} · Skjerm: ${skjermnavn(visning)}`;
+  return `Økta ${versjon}, ${system}, Skjerm: ${skjermnavn(visning)}`;
 }

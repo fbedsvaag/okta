@@ -14,7 +14,7 @@ describe("Alle samtalene er holdt (31.4)", () => {
           { kode: "IV", teller_ikke: 1 },
         ],
       }),
-    ).toBe("13 samtaler holdt · 1 møtte ikke · snitt 4");
+    ).toBe("13 samtaler holdt, 1 møtte ikke, snitt 4");
   });
 
   it("har ikke snitt for ord, og viser foresatt for mentorsamtaler", () => {
@@ -25,6 +25,6 @@ describe("Alle samtalene er holdt (31.4)", () => {
         medForesatt: 1,
         karakterer: [{ kode: "Godkjent", teller_ikke: 0 }],
       }),
-    ).toBe("1 samtale holdt · 1 med foresatt");
+    ).toBe("1 samtale holdt, 1 med foresatt");
   });
 });

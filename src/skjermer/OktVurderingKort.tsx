@@ -222,7 +222,7 @@ export function OktVurderingKort({
               <b className="font-semibold">Knytt til en vurdering</b>
               <small className="block truncate text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
                 {neste
-                  ? `${neste.tittel}${neste.frist ? ` · frist ${kortDag(neste.frist)}` : ""}`
+                  ? `${neste.tittel}${neste.frist ? `, frist ${kortDag(neste.frist)}` : ""}`
                   : "Eller lag en ny"}
               </small>
             </button>

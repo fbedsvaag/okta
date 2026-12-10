@@ -388,7 +388,7 @@ export function MuntligArk({
                       }
                     : {
                         tittel: "Du er gjennom tidsplanen",
-                        linje: `${fort} av ${n} ført · ${n - fort - ikke} mangler karakter`,
+                        linje: `${fort} av ${n} ført, ${n - fort - ikke} mangler karakter`,
                       };
                 })()}
                 hoved="Se resultatene"

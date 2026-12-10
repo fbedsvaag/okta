@@ -457,7 +457,7 @@ function Liste({
                     }}
                     className="planvalg-knapp rest"
                   >
-                    Resten av økta · {restAv} min
+                    Resten av økta, {restAv} min
                   </button>
                 )}
               </div>
@@ -505,7 +505,7 @@ function Tittelfelt({
     <input
       ref={felt}
       defaultValue={rad.tekst}
-      placeholder="Hva skal skje · 10 min"
+      placeholder="Hva skal skje, 10 min"
       onClick={(e) => e.stopPropagation()}
       onBlur={() => avslutt(false)}
       onKeyDown={(e) => {
@@ -549,7 +549,7 @@ function Beskrivelse({
         onForlat={(t) => onLagre(t.replace(/\s+$/, ""))}
       />
       <div className="mt-1.5 text-[calc(11.5px*var(--tekst-skala))] text-blekk-svak">
-        Beskrivelse · bare for deg · går aldri ut av appen
+        Beskrivelse, bare for deg, går aldri ut av appen
       </div>
     </div>
   );
@@ -585,7 +585,7 @@ function EnkelPlan({
   let pos = 0;
 
   /** Teksten i en rad slik den skrives: tittel, og minuttene bak. */
-  const somTekst = (r: Rad) => (r.min ? `${r.tekst} · ${r.min} min` : r.tekst);
+  const somTekst = (r: Rad) => (r.min ? `${r.tekst}, ${r.min} min` : r.tekst);
 
   function ferdig(r: Rad, i: number, tekst: string, neste: boolean) {
     setSkriver(null);
@@ -615,7 +615,7 @@ function EnkelPlan({
             diff > 0 ? "text-blekk" : "text-blekk-dempet"
           }`}
         >
-          {sum} av {lengde} min{diff > 0 && ` · ${diff} min for mye`}
+          {sum} av {lengde} min{diff > 0 && `, ${diff} min for mye`}
         </span>
       </div>
 
@@ -682,7 +682,7 @@ function EnkelPlan({
         <div className="grid min-h-[38px] grid-cols-[minmax(0,1fr)_70px] items-center px-2.5 text-[calc(14px*var(--tekst-skala))]">
           <input
             ref={nyLinje}
-            placeholder="Skriv en ny linje, for eksempel «Film · 15 min»"
+            placeholder="Skriv en ny linje, for eksempel «Film, 15 min»"
             onKeyDown={(e) => {
               if (e.key !== "Enter") return;
               e.preventDefault();
@@ -722,7 +722,7 @@ function Linjefelt({
     <input
       ref={felt}
       defaultValue={start}
-      placeholder="Hva skal skje · 10 min"
+      placeholder="Hva skal skje, 10 min"
       onBlur={() => avslutt(false)}
       onKeyDown={(e) => {
         if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {

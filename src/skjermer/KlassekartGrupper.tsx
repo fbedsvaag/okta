@@ -825,8 +825,9 @@ export function KlassekartGrupper({
                           {new Date(o.tid).toLocaleDateString("nb-NO", {
                             day: "numeric",
                             month: "short",
-                          })}{" "}
-                          · {n} grupper
+                          })}
+                          {", "}
+                          {n} grupper
                         </span>
                       </button>
                       <button
@@ -861,7 +862,7 @@ export function KlassekartGrupper({
                       }}
                     />
                     <span className="truncate">
-                      {a.kildeNavn} · {a.oppsett.navn ?? "Uten navn"}
+                      {a.kildeNavn}, {a.oppsett.navn ?? "Uten navn"}
                     </span>
                     <span className="ml-auto shrink-0 text-etikett tabular-nums text-blekk-svak">
                       {new Date(a.oppsett.tid).toLocaleDateString("nb-NO", {

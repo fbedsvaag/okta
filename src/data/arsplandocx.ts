@@ -262,7 +262,7 @@ function seksjon(ark: Ark) {
           new Paragraph({
             alignment: AlignmentType.RIGHT,
             children: [
-              tekst("Med forbehold om endringer · side ", {
+              tekst("Med forbehold om endringer, side ", {
                 farge: DEMPET,
                 str: 8,
               }),

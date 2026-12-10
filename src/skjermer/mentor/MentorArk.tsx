@@ -466,7 +466,7 @@ export function MentorArk({
                           (y) => detaljer.get(y.x!.id)?.medForesatt,
                         ).length,
                       })
-                    : `${ok.length} av ${s.length} holdt · resten har ikke vært ennå`,
+                    : `${ok.length} av ${s.length} holdt, resten har ikke vært ennå`,
                 };
               })()}
               hoved="Se oppsummeringen"
@@ -1358,12 +1358,12 @@ function Oppsummering({
                       ? "møtte ikke"
                       : holdt(r.elevId)
                         ? s && detaljer.get(s.id)?.medForesatt
-                          ? "holdt · med foresatt"
+                          ? "holdt, med foresatt"
                           : "holdt"
                         : "ikke ennå"}
                   </td>
                   <td className="py-2 text-blekk-dempet">
-                    {til.map((m) => m.tekst).join(" · ")}
+                    {til.map((m) => m.tekst).join(", ")}
                   </td>
                 </tr>
               );

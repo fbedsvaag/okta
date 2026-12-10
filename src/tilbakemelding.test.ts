@@ -4,10 +4,10 @@ import { skjermnavn, tilbakemeldingslinje } from "./tilbakemelding";
 describe("tilbakemeldingslinje", () => {
   it("har versjon, system og skjerm", () => {
     expect(tilbakemeldingslinje("0.3.0", "macOS 15.1", "elev")).toBe(
-      "Økta 0.3.0 · macOS 15.1 · Skjerm: Elevkort",
+      "Økta 0.3.0, macOS 15.1, Skjerm: Elevkort",
     );
     expect(tilbakemeldingslinje("0.3.0", "Windows 11 (26100)", "idag")).toBe(
-      "Økta 0.3.0 · Windows 11 (26100) · Skjerm: I dag",
+      "Økta 0.3.0, Windows 11 (26100), Skjerm: I dag",
     );
   });
 

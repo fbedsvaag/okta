@@ -82,7 +82,7 @@ export function Gruppebilde({
   const lerret = useRef<HTMLCanvasElement>(null);
 
   const sett = somSett(overskrift, grupper, valg, {
-    undertittel: `${kode} · ${grupper.length} grupper`,
+    undertittel: `${kode}, ${grupper.length} grupper`,
     dato: dato ? idag() : undefined,
   });
 
@@ -134,7 +134,7 @@ export function Gruppebilde({
             Bilde til elevene
           </h2>
           <span className="text-etikett text-blekk-svak">
-            PNG · 1920 × 1080 · til skjerm, Teams eller utskrift
+            PNG, 1920 × 1080, til skjerm, Teams eller utskrift
           </span>
         </div>
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)_230px] gap-[22px]">

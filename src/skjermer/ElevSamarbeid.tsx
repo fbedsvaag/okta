@@ -543,7 +543,7 @@ function Onskebokser({
     <>
       <div>
         <h3 className="mb-2 text-[calc(13px*var(--tekst-skala))] font-semibold">
-          Trives med · vil gjerne sitte med
+          Trives med, vil gjerne sitte med
         </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           {mine.map((o) => {
@@ -553,7 +553,7 @@ function Onskebokser({
             return (
               <span
                 key={o.id}
-                title={`${KILDENAVN[o.kilde]} · ${o.dato.slice(8, 10)}.${o.dato.slice(5, 7)}`}
+                title={`${KILDENAVN[o.kilde]}, ${o.dato.slice(8, 10)}.${o.dato.slice(5, 7)}`}
                 className="inline-flex items-center gap-1 rounded-full py-0.5 pl-2.5 pr-1 text-[12.5px]"
                 style={{
                   background: `color-mix(in srgb, ${ONSKEFARGE} 12%, var(--color-ark))`,
@@ -648,7 +648,7 @@ function Avtaleboks({
           return (
             <span
               key={a.id}
-              title={`${KILDENAVN[a.kilde]} · ${a.dato.slice(8, 10)}.${a.dato.slice(5, 7)}`}
+              title={`${KILDENAVN[a.kilde]}, ${a.dato.slice(8, 10)}.${a.dato.slice(5, 7)}`}
               className="inline-flex items-center gap-1 rounded-vanlig bg-flate-svak py-0.5 pl-2.5 pr-1 text-[13px]"
             >
               {kort(k)}

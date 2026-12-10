@@ -202,8 +202,7 @@ export function Timeplan({
                         {d.lunsj.fra}–{d.lunsj.til}
                       </span>
                       <span className="flex-1">
-                        · Lunsj ({tilMin(d.lunsj.til) - tilMin(d.lunsj.fra)}{" "}
-                        min)
+                        Lunsj ({tilMin(d.lunsj.til) - tilMin(d.lunsj.fra)} min)
                       </span>
                     </div>,
                   ]

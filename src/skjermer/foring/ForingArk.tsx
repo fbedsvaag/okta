@@ -725,7 +725,7 @@ function Tabell({
                         ? (verdi.get(r.skalaverdiId)?.kode ?? "")
                         : ""
                     }
-                    placeholder="·"
+                    placeholder="–"
                     onPaste={(ev) => {
                       const kol = lesKolonne(ev.clipboardData.getData("text"));
                       if (kol.length < 2) return;

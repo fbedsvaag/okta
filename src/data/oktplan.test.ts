@@ -280,6 +280,7 @@ describe("tida i planen", () => {
   it("tar minuttene ut av tittelen", () => {
     expect(lesTittel("Film · 15 min")).toEqual({ tekst: "Film", min: 15 });
     expect(lesTittel("Film 15 min")).toEqual({ tekst: "Film", min: 15 });
+    expect(lesTittel("Film, 15 min")).toEqual({ tekst: "Film", min: 15 });
     expect(lesTittel("Kapittel 3")).toEqual({ tekst: "Kapittel 3", min: null });
     expect(lesTittel("15 min")).toEqual({ tekst: "15 min", min: null });
   });
@@ -330,7 +331,7 @@ describe("live", () => {
     const { liste } = livePlan(p, "08:30", 61);
     expect(liste[4].e).toBe(96);
     const t = livetekst(p, "08:30", 90, 61);
-    expect(t.under).toBe("6 min forlenget · siste går 6 min over");
+    expect(t.under).toBe("6 min forlenget, siste går 6 min over");
     // Stripa sier hvor mye etter planen den som pågår er (30.4).
     expect(t.etter).toBe(6);
     expect(livetekst(plan, "08:30", 90, 61).etter).toBe(0);
@@ -371,7 +372,7 @@ describe("live", () => {
     expect(livetekst(plan, "08:30", 90, 55)).toMatchObject({
       hoyre: "5 av 30 min",
       under: "35 min igjen av økta",
-      status: "Pågår · 35 min igjen",
+      status: "Pågår, 35 min igjen",
     });
   });
 

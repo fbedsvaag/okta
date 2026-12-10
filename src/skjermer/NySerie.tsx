@@ -135,8 +135,8 @@ export function NySerie({
           {rytme && rytme.hver > 1 && ` ${rytmetekst(rytmevalg, nte)}`}
           {hoppet.length > 0 && (
             <span className="text-blekk-dempet">
-              {" "}
-              · {hoppet.length} dager faller bort
+              {", "}
+              {hoppet.length} dager faller bort
             </span>
           )}
         </p>
@@ -374,7 +374,7 @@ function Datolinje({ dager }: { dager: Seriedag[] }) {
       {forste.join(", ")}
       {blir.length > 5 &&
         `${blir.length > 6 ? " … " : ", "}${kort(blir[blir.length - 1].dato)}`}
-      {bort > 0 && ` · ${bort} faller bort (helligdager, ferier)`}
+      {bort > 0 && `, ${bort} faller bort (helligdager, ferier)`}
     </p>
   );
 }

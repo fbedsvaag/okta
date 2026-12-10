@@ -205,7 +205,7 @@ function Oversikt({
               <Plasskisse deler={r?.deler ?? []} />
               <div className="flex items-center text-etikett text-blekk-dempet">
                 <span className="tabular-nums">
-                  {k.antall} elever · endret{" "}
+                  {k.antall} elever, endret{" "}
                   {new Date(k.endret.replace(" ", "T"))
                     .toLocaleDateString("nb-NO", {
                       day: "numeric",
@@ -413,7 +413,7 @@ function NyttKart({
         valg={[
           ...fag.map((f) => ({
             verdi: `fag:${f.id}`,
-            tekst: `${f.kode} · ${f.navn}`,
+            tekst: `${f.kode}, ${f.navn}`,
             farge: f.farge,
             firkant: true,
             gruppe: "Fag",

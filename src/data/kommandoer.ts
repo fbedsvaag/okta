@@ -217,18 +217,18 @@ export function finnHjelp(tekst: string, hjelp = HJELP, maks = 4): Hjelp[] {
 export const TASTER: [string, string][] = [
   ["⌘K", "Kommandolinje og hjelp"],
   [
-    "G D · G Ø · G E · G V · G P",
+    "G D, G Ø, G E, G V, G P",
     "I dag, Økter, Elever, Vurderinger og samtaler, Plasser og grupper",
   ],
   ["⌘1–9", "Fagene under Økter"],
   ["⌘,", "Innstillinger"],
-  ["1 2 3 · 4", "Skår rød, gul, grønn · ikke i økta"],
+  ["1 2 3 / 4", "Skår rød, gul, grønn / ikke i økta"],
   ["1–6", "Karakter i en vurdering, halvårskarakter i Karakterer"],
   ["⌘↵", "Neste elev i en vurdering eller samtale"],
   ["K", "Klassekartet i økta"],
   ["⌘R", "Stokk grupper eller plasser"],
-  ["⌘Z · ⇧⌘Z", "Angre · gjør om igjen"],
-  ["⌘[ · ⌘]", "Tilbake · fram"],
+  ["⌘Z / ⇧⌘Z", "Angre / gjør om igjen"],
+  ["⌘[ / ⌘]", "Tilbake / fram"],
   ["Esc", "Lukk det øverste arket"],
   ["?", "Vis alle hurtigtaster"],
 ];

@@ -659,10 +659,10 @@ export function ElevPanel({
                 <b className="font-semibold">
                   {skolearene.find((s) => s.id === aktivtSkolearId)?.navn}
                 </b>
-                {detteAret?.klasse && <> · {detteAret.klasse}</>}
+                {detteAret?.klasse && <span>{detteAret.klasse}</span>}
                 {fagIAr.map((f) => (
                   <span key={f.id} className="inline-flex items-center gap-1">
-                    · <Fagfirkant farge={f.farge} /> {f.kode}
+                    <Fagfirkant farge={f.farge} /> {f.kode}
                   </span>
                 ))}
               </p>
@@ -674,7 +674,7 @@ export function ElevPanel({
                     className="mt-0.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-svak"
                   >
                     {a.navn}
-                    {a.klasse && ` · ${a.klasse}`}
+                    {a.klasse && `, ${a.klasse}`}
                   </p>
                 ))}
 
@@ -1282,7 +1282,7 @@ function Innsatsrute({
     rute.notat,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
   return (
     <button onClick={onKlikk} title={tittel} className="h-2 w-2">
       {slag && (

@@ -158,7 +158,7 @@ export function Sidemeny({
             aktiv={aktiv === "okter" && valgtFag === f.id}
             merke={<Firkant farge={f.farge ? fagfarge(f.farge) : null} />}
             tast={i < 9 ? visTast(`⌘${i + 1}`) : undefined}
-            tittel={`${f.kode} · ${f.navn}`}
+            tittel={`${f.kode}, ${f.navn}`}
             onKlikk={() => onVelgFag(f.id)}
             onMeny={
               onFagMeny
@@ -177,7 +177,7 @@ export function Sidemeny({
     klassekart: (
       <>
         {klassekart.map((k) => {
-          const meta = `${k.romNavn ?? "Uten rom"} · ${k.antall} elever`;
+          const meta = `${k.romNavn ?? "Uten rom"}, ${k.antall} elever`;
           return (
             <Underpunkt
               key={k.id}
@@ -190,7 +190,7 @@ export function Sidemeny({
                 )
               }
               meta={meta}
-              tittel={`${k.kildeNavn} · ${meta}`}
+              tittel={`${k.kildeNavn}, ${meta}`}
               onKlikk={() => onApneKart(k.id)}
             >
               {k.kildeNavn}
@@ -266,7 +266,7 @@ export function Sidemeny({
                 }}
                 onClick={() => onGa(p.id)}
                 // Snarveien står i ⌘K og «?» (38.3), og som hint her.
-                title={`${p.navn} · ${p.tast}`}
+                title={`${p.navn}, ${p.tast}`}
                 aria-current={erAktiv ? "page" : undefined}
                 data-hover
                 className={`relative z-[1] flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[calc(14px*var(--tekst-skala))] text-blekk ${

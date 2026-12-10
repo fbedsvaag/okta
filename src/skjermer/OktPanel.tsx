@@ -282,7 +282,7 @@ export function OktPanel({
   function ferdig() {
     if (antallSkaret > 0 && antallIkkeSett > 0)
       visToast(
-        `${antallIkkeSett} ${antallIkkeSett === 1 ? "elev er" : "elever er"} ikke skåret · regnes som til stede`,
+        `${antallIkkeSett} ${antallIkkeSett === 1 ? "elev er" : "elever er"} ikke skåret, regnes som til stede`,
         {
           handling: {
             tekst: "Vis",
@@ -602,7 +602,7 @@ export function OktPanel({
               className="uten-fokusring min-w-0 flex-1 overflow-auto px-[22px] pt-3 outline-none"
             >
               {/*
-                «Elever · 9 av 16 skåret · 1 borte» og filteret til høyre
+                «Elever, 9 av 16 skåret, 1 borte» og filteret til høyre
                 (30.3). Fremdrift, ikke statistikk (DESIGN.md §12).
               */}
               <div className="mx-2 mb-2 mt-1 flex items-center gap-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet">
@@ -839,7 +839,7 @@ export function OktPanel({
                   />
                 </div>
                 <p className="mt-1 text-[calc(12px*var(--tekst-skala))] leading-snug text-blekk-svak">
-                  # overskrift · - punkt · [] blir gjøremål på I dag · / meny
+                  # overskrift, - punkt, [] blir gjøremål på I dag, / meny
                 </p>
               </div>
               {/* Kladden står foran deg i økta når du har skrevet noe (16.7). */}
@@ -873,7 +873,7 @@ export function OktPanel({
               {plott
                 .filter((v) => v.rang > 0)
                 .map((v) => v.kode.toLowerCase())
-                .join(" · ")}
+                .join(", ")}
             </Tasthint>
             {nullverdi && (
               <Tasthint taster={[tastekart.get(nullverdi.id) ?? ""]}>
@@ -1052,7 +1052,7 @@ function ElevRad({
       </span>
       {/*
         Med musa: alle valgene kommer fram til høyre i raden, så man kan
-        skåre uten tastaturet. Fast rekkefølge: rød · gul · grønn · ikke i
+        skåre uten tastaturet. Fast rekkefølge: rød, gul, grønn, ikke i
         økta.
       */}
       <div className="absolute right-14 top-1/2 z-[2] hidden -translate-y-1/2 gap-1 rounded-vanlig bg-ark px-1 shadow-[0_0_0_1px_var(--color-linje)] group-hover:flex">

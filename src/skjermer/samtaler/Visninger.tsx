@@ -42,8 +42,8 @@ export function Historikkoversikt({
       <ul className="mt-1.5 space-y-1">
         {[...grupper].map(([notis, navn]) => (
           <li key={notis} className="text-liten">
-            <span className="text-blekk-dempet">{notis}</span>{" "}
-            <span className="text-blekk-svak">· {navn.join(", ")}</span>
+            <span className="text-blekk-dempet">{notis}:</span>{" "}
+            <span className="text-blekk-svak">{navn.join(", ")}</span>
           </li>
         ))}
       </ul>

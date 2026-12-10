@@ -266,7 +266,7 @@ function Fagmaler({ fag }: { fag: Fagtimer }) {
           )}
         </div>
         <span className="w-28 shrink-0 text-right text-liten tabular-nums text-blekk-svak">
-          {fag.antallOkter} økter · {fag.avholdte} holdt
+          {fag.antallOkter} økter, {fag.avholdte} holdt
         </span>
       </div>
 
@@ -297,7 +297,7 @@ export function Glipper({
     <Panel
       tittel="Elever som glipper"
       nokkel="forside-glipper"
-      hjelp="to røde av de fem siste · lavest snitt først"
+      hjelp="to røde av de fem siste, lavest snitt først"
     >
       {elever.length === 0 ? (
         <Tomtilstand tekst="Ingen elever glipper nå." />
@@ -707,7 +707,7 @@ function Logg({
                   tekst={p.tekst}
                   hvem={
                     p.slag === "oppfolging"
-                      ? [p.navn, p.fagKode].filter(Boolean).join(" · ")
+                      ? [p.navn, p.fagKode].filter(Boolean).join(", ")
                       : null
                   }
                   klokke={p.klokke}

@@ -403,14 +403,14 @@ export function begrens<T extends Planpunkt & { id: string }>(
 }
 
 /**
- * «Film · 15 min» eller «Film 15 min» skrevet i tittelen: minuttene tas ut
+ * «Film, 15 min», «Film 15 min» eller den gamle «Film · 15 min» skrevet i tittelen: minuttene tas ut
  * av teksten (15.10). Uten minutter står tittelen som den er.
  */
 export function lesTittel(tekst: string): {
   tekst: string;
   min: number | null;
 } {
-  const m = tekst.match(/^(.*?)\s*(?:·\s*)?(\d+)\s*min\s*$/);
+  const m = tekst.match(/^(.*?)\s*(?:[·,]\s*)?(\d+)\s*min\s*$/);
   if (!m || !m[1].trim()) return { tekst: tekst.trim(), min: null };
   return { tekst: m[1].trim(), min: Number(m[2]) };
 }
@@ -548,7 +548,7 @@ export function livetekst(
       etter: 0,
     };
   }
-  const status = `Pågår · ${igjen} min igjen`;
+  const status = `Pågår, ${igjen} min igjen`;
   if (!punkter.length)
     return {
       etikett: "Ingen plan",
@@ -583,8 +583,8 @@ export function livetekst(
     under:
       etter > 0
         ? over > 0
-          ? `${etter} min forlenget · siste går ${over} min over`
-          : `${etter} min etter planen · ${igjen} min igjen`
+          ? `${etter} min forlenget, siste går ${over} min over`
+          : `${etter} min etter planen, ${igjen} min igjen`
         : `${igjen} min igjen av økta`,
     status,
     etter: Math.max(0, etter),

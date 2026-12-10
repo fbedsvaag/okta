@@ -86,7 +86,7 @@ export function Periodefiltre({
             farge={p.farge}
             tall={tall.get(p.id)}
             aktiv={filter === p.id}
-            tittel="Vis bare denne perioden · dobbeltklikk for nytt navn"
+            tittel="Vis bare denne perioden, dobbeltklikk for nytt navn"
             onKlikk={() => onFilter(filter === p.id ? null : p.id)}
             onDobbeltklikk={() => {
               // De to klikkene har slått filteret av og på igjen.
@@ -202,7 +202,7 @@ function Merkelapp({
         />
         {navn}
         <span className="tabular-nums text-blekk-svak">
-          {tall?.antall ?? 0} · {timerKort(tall?.minutter ?? 0)}
+          {tall?.antall ?? 0}, {timerKort(tall?.minutter ?? 0)}
         </span>
       </button>
       {/* Nytt navn uten å måtte vite om dobbeltklikket (21.10). */}

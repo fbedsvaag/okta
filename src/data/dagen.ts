@@ -86,7 +86,7 @@ export function enLinje(tekst: string): string | null {
         .trim(),
     )
     .filter(Boolean);
-  return linjer.length > 0 ? linjer.join(" · ") : null;
+  return linjer.length > 0 ? linjer.join(", ") : null;
 }
 
 /**

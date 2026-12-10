@@ -574,8 +574,8 @@ function Arsheatmap({
                   return (
                     <span
                       key={i}
-                      title={`${dato}${b ? ` · ${b.navn}` : ""}${
-                        n > 0 ? ` · ${n}` : ""
+                      title={`${dato}${b ? `, ${b.navn}` : ""}${
+                        n > 0 ? `, ${n}` : ""
                       }`}
                       className="aspect-square rounded-[2px]"
                       style={{ background: bakgrunn }}
@@ -824,14 +824,14 @@ function Dag({
             .map(
               (d) =>
                 `${d.fagKode ?? "Mentorsamtaler"} ${d.fra}–${d.til}` +
-                (d.antall > 0 ? ` · ${d.antall} elever` : " · ikke trukket"),
+                (d.antall > 0 ? `, ${d.antall} elever` : ", ikke trukket"),
             )
             .join("\n")}
         >
           <span className="font-semibold text-aksent">
             {samtaledager[0].fagKode ?? "Mentorsamtaler"}
           </span>
-          {elever > 0 && <span className="text-blekk-dempet"> · {elever}</span>}
+          {elever > 0 && <span className="text-blekk-dempet">, {elever}</span>}
         </p>
       )}
 
@@ -859,7 +859,7 @@ function Dag({
             }}
             title={[o.fagKode, o.klokkeslett, o.tema]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
             className="block w-full min-w-0 px-[7px] pb-[5px] pt-1 text-left"
           >
             <span className="flex min-w-0 items-baseline gap-1.5 text-mikro leading-[1.2]">
@@ -907,7 +907,7 @@ function Dag({
           title={okter
             .slice(synlige.length)
             .map((o) =>
-              [o.fagKode, o.klokkeslett, o.tema].filter(Boolean).join(" · "),
+              [o.fagKode, o.klokkeslett, o.tema].filter(Boolean).join(", "),
             )
             .join("\n")}
           className="w-full shrink-0 px-0.5 text-left text-mikro tabular-nums text-blekk-svak hover:text-blekk"

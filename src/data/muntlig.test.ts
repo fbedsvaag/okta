@@ -83,7 +83,7 @@ describe("tidsplanen", () => {
     ]);
     expect(ut[0].lunsj).toBeNull();
     expect(ut[1].rader.map((r) => r.elevId)).toEqual(["e", "f", "g"]);
-    expect(t.oppsummering(ut)).toBe("7 elever · ferdig 13:10");
+    expect(t.oppsummering(ut)).toBe("7 elever, ferdig 13:10");
   });
 
   it("flytter og regner tidene på nytt", () => {

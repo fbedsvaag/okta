@@ -151,9 +151,9 @@ export function GjennomforGruppe({
   const tidTekst = rad
     ? `${rad.fra}–${rad.til}` +
       (p !== null
-        ? ` · pågår · ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} av ${data.oppsett.samtaleMin}:00`
+        ? `, pågår, ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} av ${data.oppsett.samtaleMin}:00`
         : alleFerdig
-          ? " · ferdig"
+          ? ", ferdig"
           : "")
     : "";
 
@@ -166,7 +166,7 @@ export function GjennomforGruppe({
           </div>
           <div className="text-[13px] tabular-nums text-blekk-svak">
             Gruppe på {elever.length}
-            {tidTekst ? ` · ${tidTekst}` : ""}
+            {tidTekst ? `, ${tidTekst}` : ""}
           </div>
         </div>
         <span className="flex-1" />
@@ -307,7 +307,7 @@ export function GjennomforGruppe({
                             }
                             title={
                               (x.etikett ?? x.kode) +
-                              (t && erAktiv ? ` · tast ${t}` : "")
+                              (t && erAktiv ? `, tast ${t}` : "")
                             }
                             className={`rounded-[10px] font-semibold transition-colors duration-200 ${
                               pa
@@ -392,7 +392,7 @@ function Kriterier({
         className="text-liten text-blekk-dempet hover:text-blekk"
       >
         {apen ? "▾" : "▸"} {form === "rubrikk" ? "Rubrikk" : "Kriterier"}
-        {antall > 0 ? ` · ${antall} vurdert` : ""}
+        {antall > 0 ? `, ${antall} vurdert` : ""}
       </button>
       {apen && (
         <div className="mt-2">

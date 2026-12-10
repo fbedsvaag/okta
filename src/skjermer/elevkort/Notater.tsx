@@ -148,7 +148,7 @@ export function Motelogg({
         bytt: () => settApen(!apen),
         etikett:
           notater.length + oktnotater.length > 0
-            ? `· ${notater.length + oktnotater.length}`
+            ? `${notater.length + oktnotater.length}`
             : undefined,
       }}
       handling={
@@ -192,8 +192,8 @@ export function Motelogg({
             settVerdi={(v) => setFilter(v as Notatfilter)}
             valg={[
               { id: "alle", navn: "Alle" },
-              { id: "motelogg", navn: `Møtelogg · ${notater.length}` },
-              { id: "okt", navn: `Fra øktene · ${oktnotater.length}` },
+              { id: "motelogg", navn: `Møtelogg (${notater.length})` },
+              { id: "okt", navn: `Fra øktene (${oktnotater.length})` },
             ]}
           />
         </div>

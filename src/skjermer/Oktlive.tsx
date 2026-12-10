@@ -307,7 +307,7 @@ export function Tidsstripe({ okt, na }: { okt: Okt; na: Date }) {
           return (
             <span
               key={i}
-              title={`${p.tekst} · ${kl(l.s)}–${kl(l.e)}`}
+              title={`${p.tekst}, ${kl(l.s)}–${kl(l.e)}`}
               className="absolute top-1.5 h-3 rounded-[4px]"
               style={{
                 left: `${pst(l.s)}%`,

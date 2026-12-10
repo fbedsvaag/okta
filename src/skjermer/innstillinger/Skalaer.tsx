@@ -438,7 +438,7 @@ export function Skalaer() {
                   + Legg til verdi
                 </Knapp>
                 <span className="text-etikett text-blekk-svak">
-                  ↵ i siste felt lager en ny · dra ⋮⋮ for rekkefølge, øverst er
+                  ↵ i siste felt lager en ny, dra ⋮⋮ for rekkefølge, øverst er
                   lavest
                 </span>
                 <span className="grow" />
@@ -585,7 +585,7 @@ function NySkala({
     {
       navn: "Egen liste",
       under:
-        "Skriv inn verdiene selv, for eksempel Ikke vist · Under utvikling · Godt",
+        "Skriv inn verdiene selv, for eksempel Ikke vist, Under utvikling, Godt",
       velg: () => onVelg(utkast("Ny skala", malVerdier("liste"))),
     },
     {

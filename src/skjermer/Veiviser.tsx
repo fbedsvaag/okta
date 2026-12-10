@@ -197,7 +197,7 @@ function StegVelkommen({
           <button onClick={() => setFil(true)} className="w-full text-left">
             <p className="text-brod font-medium">
               Bruk en oppsettfil fra en kollega{" "}
-              <span className="font-normal text-blekk-dempet">· anbefalt</span>
+              <span className="font-normal text-blekk-dempet">(anbefalt)</span>
             </p>
             <p className="mt-1 text-liten text-blekk-dempet">
               Skoleåret, fridagene og fagene som kollegaen har satt opp. Fila

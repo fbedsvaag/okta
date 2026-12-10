@@ -765,7 +765,7 @@ export function Klassen({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
                 return (
                   <div className="mt-2 flex flex-col gap-0.5 text-blekk-dempet">
                     <span>
-                      I gruppe med {g} · sidemann med {s}
+                      I gruppe med {g}, sidemann med {s}
                     </span>
                     {vil.length > 0 && (
                       <span>

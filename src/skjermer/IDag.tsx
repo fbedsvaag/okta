@@ -510,7 +510,7 @@ function Innsatsdel({ rader, fag }: { rader: Oktrad[]; fag: FagIAr[] }) {
         <div
           key={x.f.id}
           className="grid grid-cols-[minmax(0,auto)_1fr] items-center gap-x-2 text-etikett"
-          title={`${pst(x.g)} grønn · ${pst(x.y)} gul · ${pst(x.r)} rød · ${pst(x.t)} ikke sett, av dem som var til stede`}
+          title={`${pst(x.g)} grønn, ${pst(x.y)} gul, ${pst(x.r)} rød, ${pst(x.t)} ikke sett, av dem som var til stede`}
         >
           <span className="flex items-center gap-1 font-medium text-blekk-dempet">
             <Fagfirkant farge={x.f.farge} />
@@ -518,7 +518,7 @@ function Innsatsdel({ rader, fag }: { rader: Oktrad[]; fag: FagIAr[] }) {
           </span>
           <span className="text-right tabular-nums">
             {pst(x.g)}
-            <span className="ml-1 text-blekk-svak">· {pst(x.t)}</span>
+            <span className="ml-1 text-blekk-svak">({pst(x.t)})</span>
           </span>
           <span className="col-span-2 flex h-2 gap-px overflow-hidden rounded">
             <span style={{ flex: x.g, background: "var(--color-lys-gronn)" }} />

@@ -318,7 +318,7 @@ export default function App() {
         ut.push({
           id: `fag:${f.id}:${v}`,
           gruppe: "Gå til",
-          navn: `${f.kode} · ${navn}`,
+          navn: `${f.kode}, ${navn}`,
           hint: "fagsiden",
           ord: `${f.navn} ${f.fagkode}`,
           gjor: () => {

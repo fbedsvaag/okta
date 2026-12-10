@@ -205,7 +205,7 @@ export function Resultater({
                 <section key={x.elevId} className="break-after-page">
                   <h1 className="text-[16pt] font-semibold">{x.navn}</h1>
                   <p className="mb-4">
-                    {data.vurdering.fagKode} · {data.vurdering.tittel}
+                    {data.vurdering.fagKode}, {data.vurdering.tittel}
                   </p>
                   {x.oppgave && (
                     <p>

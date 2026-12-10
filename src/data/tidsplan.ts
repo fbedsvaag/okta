@@ -234,8 +234,8 @@ export function oppsummering(utlagt: Utlagtdag[]): string {
   const grupper = plasser.filter((p) => medlemmerAv(p).length > 1).length;
   const slutt = [...utlagt].reverse().find((d) => d.slutt)?.slutt;
   return (
-    (grupper > 0 ? `${plasser.length} grupper · ` : "") +
-    `${n} ${n === 1 ? "elev" : "elever"}${slutt ? ` · ferdig ${slutt}` : ""}`
+    (grupper > 0 ? `${plasser.length} grupper, ` : "") +
+    `${n} ${n === 1 ? "elev" : "elever"}${slutt ? `, ferdig ${slutt}` : ""}`
   );
 }
 

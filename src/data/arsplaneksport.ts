@@ -22,7 +22,7 @@ export function tittel(ark: Ark): string {
   const kode = ark.offisiellKode
     ? `${ark.fagKode} (${ark.offisiellKode})`
     : ark.fagKode;
-  return `${kode} · ${ark.fagNavn}`;
+  return `${kode}, ${ark.fagNavn}`;
 }
 
 /** Linja under tittelen: år, skole, faglærer og rom — det som finnes av dem. */
@@ -34,7 +34,7 @@ export function undertittel(ark: Ark): string {
     ark.rom && `Rom: ${ark.rom}`,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 /** «17.08.26–18.12.26 · 14 økter · 42 timer» for en periodeoverskrift. */
@@ -44,7 +44,7 @@ export function bolktekst(b: Arkbolk): string {
   const til = formatDato(datoer[datoer.length - 1]);
   const spenn = fra === til ? fra : `${fra}–${til}`;
   const n = b.rader.length;
-  return `${spenn} · ${n} ${n === 1 ? "økt" : "økter"} · ${formatTimer(b.timer)} t`;
+  return `${spenn}, ${n} ${n === 1 ? "økt" : "økter"}, ${formatTimer(b.timer)} t`;
 }
 
 /** Kolonnene arket har — valgt, og med innhold. */

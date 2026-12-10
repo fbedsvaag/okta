@@ -102,7 +102,7 @@ export function Malvelger({
                     {m.tekst}
                     {fraPerioden && (
                       <span className="ml-1.5 text-liten text-blekk-svak">
-                        · fra perioden «{arvet!.fra}»
+                        fra perioden «{arvet!.fra}»
                       </span>
                     )}
                     {annetsteds && (
@@ -110,7 +110,7 @@ export function Malvelger({
                         title="Dekket et annet sted i faget. Det er lov: repetisjon er ikke en dobbeltføring."
                         className="ml-1.5 text-liten text-blekk-svak"
                       >
-                        · dekket ellers
+                        dekket ellers
                       </span>
                     )}
                   </span>

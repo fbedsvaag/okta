@@ -277,7 +277,7 @@ export function KlassekartRom({
         />
         <span className="truncate text-liten text-blekk-dempet">
           {plasser.length} plasser
-          {brukesAv.length > 0 && ` · brukes av ${ogListe(brukesAv)}`}
+          {brukesAv.length > 0 && `, brukes av ${ogListe(brukesAv)}`}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <button
@@ -337,9 +337,9 @@ export function KlassekartRom({
           ))}
         </div>
         <p className="mt-auto px-1 text-[calc(12px*var(--tekst-skala))] leading-[1.7] text-blekk-dempet">
-          <Kbd>{visTast("⌘D")}</Kbd> dupliser · <Kbd>⌫</Kbd> slett
+          <Kbd>{visTast("⌘D")}</Kbd> dupliser, <Kbd>⌫</Kbd> slett
           <br />
-          <Kbd>R</Kbd> roter · piltaster flytter én rute
+          <Kbd>R</Kbd> roter, piltaster flytter én rute
         </p>
       </aside>
 
@@ -387,7 +387,7 @@ export function KlassekartRom({
           )}
         </div>
         <span className="pointer-events-none sticky bottom-3 float-right mr-4 text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
-          Rutenett 20 px · delene fester seg
+          Rutenett 20 px, delene fester seg
         </span>
       </div>
 

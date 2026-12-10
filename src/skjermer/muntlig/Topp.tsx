@@ -92,8 +92,8 @@ export function Vurderingstopp({
             </div>
           )}
         </Klikkbar>
-        <span aria-hidden className="text-blekk-svak">
-          ·
+        <span aria-hidden className="-ml-1 text-blekk-svak">
+          ,
         </span>
         <Klikkbar liten tittel="Skala" tekst={v.skalaNavn}>
           {(lukk) => (
@@ -123,8 +123,8 @@ export function Vurderingstopp({
             </div>
           )}
         </Klikkbar>
-        <span aria-hidden className="text-blekk-svak">
-          ·
+        <span aria-hidden className="-ml-1 text-blekk-svak">
+          ,
         </span>
         <Klikkbar
           liten
@@ -155,8 +155,8 @@ export function Vurderingstopp({
         </Klikkbar>
         {ekstra && (
           <>
-            <span aria-hidden className="text-blekk-svak">
-              ·
+            <span aria-hidden className="-ml-1 text-blekk-svak">
+              ,
             </span>
             {ekstra}
           </>

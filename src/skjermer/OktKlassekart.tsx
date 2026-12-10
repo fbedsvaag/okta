@@ -111,10 +111,10 @@ export function OktKlassekart({
           <>
             <div className="mb-3 flex items-center gap-2.5">
               <b className="whitespace-nowrap text-[13.5px] font-semibold">
-                Klassekart{data.kart.romNavn ? ` · ${data.kart.romNavn}` : ""}
+                Klassekart{data.kart.romNavn ? `, ${data.kart.romNavn}` : ""}
               </b>
               <span className="whitespace-nowrap text-etikett tabular-nums text-blekk-svak">
-                {elever.length - borte.size} til stede · {borte.size} borte ·{" "}
+                {elever.length - borte.size} til stede, {borte.size} borte,{" "}
                 {skaret} skåret
               </span>
               <span className="flex-1" />
@@ -153,7 +153,7 @@ export function OktKlassekart({
               />
               <span className="flex-1" />
               <span className="whitespace-nowrap text-etikett text-blekk-svak">
-                Klikk en elev for å finne hen · K lukker
+                Klikk en elev for å finne hen, K lukker
               </span>
               <button
                 onClick={() => onApneFull(data.kart.id)}
