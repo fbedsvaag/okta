@@ -1,3 +1,4 @@
+import type { Kolonnehendelse } from "../data/egenkolonne";
 import { useEffect, useMemo, useState } from "react";
 import { blokkering, type Fridag } from "../data/kalender";
 import {
@@ -35,6 +36,7 @@ export function Kalenderuke({
   fridager,
   rode,
   samtaledager,
+  hendelser = [],
   onApneOkt,
   onEndret,
 }: {
@@ -46,6 +48,8 @@ export function Kalenderuke({
   fridager: Fridag[];
   rode: Map<string, string>;
   samtaledager: Samtaledag[];
+  /** kolonner ført inn i Karakterer, bare for læreren (43.2) */
+  hendelser?: Kolonnehendelse[];
   onApneOkt: (id: string) => void;
   onEndret: () => void;
 }) {
@@ -86,9 +90,15 @@ export function Kalenderuke({
           type: "samtale",
         });
       }
+      for (const h of hendelser)
+        if (h.dato === dato)
+          ut.push({
+            navn: `${h.fagKode}: ${h.tittel}, ført inn`,
+            type: "hendelse",
+          });
       return ut;
     };
-  }, [fridager, rode, samtaledager]);
+  }, [fridager, rode, samtaledager, hendelser]);
 
   const okt = valgt ? okter.find((o) => o.id === valgt) : undefined;
 

@@ -429,6 +429,7 @@ export function Skolekalender({
           fridager={fridager}
           rode={rode}
           samtaledager={synligeSamtaler}
+          hendelser={hendelser.filter((h) => !skjult.has(h.skolearFagId))}
           onApneOkt={onApneOkt}
           onEndret={() => void last()}
         />

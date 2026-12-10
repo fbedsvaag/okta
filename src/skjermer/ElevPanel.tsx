@@ -1,3 +1,4 @@
+import { Delinnsats } from "./elevkort/Delinnsats";
 import { Plassholder, visesElevbilder } from "../ui/Elevfoto";
 import { ElevSamarbeid } from "./ElevSamarbeid";
 import { useEffect, useRef, useState } from "react";
@@ -151,6 +152,10 @@ export function ElevPanel({
     });
   }, [elevId]);
   const [elev, setElev] = useState<ElevGrunnlag | null>(null);
+  // «Del med eleven» ved Innsats (43.4): faget som deles.
+  const [delFag, setDelFag] = useState<{ id: string; kode: string } | null>(
+    null,
+  );
   const [ar, setAr] = useState<ElevAr[]>([]);
   const [skolearene, setSkolearene] = useState<Skolear[]>([]);
   // I år | Alle år (§4.5): inneværende år når kortet åpnes.
@@ -841,8 +846,39 @@ export function ElevPanel({
                 Innsats gjennom året
               </h2>
               <span className="flex-1" />
+              {/* Del med eleven (43.4): ett fag om gangen. */}
+              {(() => {
+                const iAr = data.find((d) => d.skolearId === aktivtSkolearId);
+                const fag = iAr?.fagRader ?? [];
+                if (fag.length === 0) return null;
+                return (
+                  <span className="flex items-center gap-2 text-[calc(13px*var(--tekst-skala))]">
+                    <span className="text-blekk-dempet">Del med eleven:</span>
+                    {fag.map((f) => (
+                      <button
+                        key={f.skolearFagId}
+                        onClick={() =>
+                          setDelFag({ id: f.skolearFagId, kode: f.fagKode })
+                        }
+                        className="text-aksent hover:underline"
+                      >
+                        {f.fagKode}
+                      </button>
+                    ))}
+                  </span>
+                );
+              })()}
               <Tegnforklaring />
             </div>
+            {delFag && elev && (
+              <Delinnsats
+                elevId={elevId}
+                fornavn={elev.fornavn}
+                skolearFagId={delFag.id}
+                fagKode={delFag.kode}
+                onLukk={() => setDelFag(null)}
+              />
+            )}
             {data.map((d) => {
               const s = skolearene.find((x) => x.id === d.skolearId);
               if (!s) return null;
