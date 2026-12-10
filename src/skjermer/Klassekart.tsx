@@ -71,12 +71,21 @@ export function Klassekart({
     );
   if (id)
     return (
-      <KlassekartKart
-        key={id}
-        kartId={id}
-        skolearId={skolearId}
-        onRedigerRom={(romId) => onGa(romId ? `rom:${romId}` : `rom:ny:${id}`)}
-      />
+      // Kartlista og rommene i en smal kolonne til venstre, kartet til
+      // høyre (44.6).
+      <div className="flex min-h-0 flex-1">
+        <Kartliste skolearId={skolearId} valgt={id} onGa={onGa} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <KlassekartKart
+            key={id}
+            kartId={id}
+            skolearId={skolearId}
+            onRedigerRom={(romId) =>
+              onGa(romId ? `rom:${romId}` : `rom:ny:${id}`)
+            }
+          />
+        </div>
+      </div>
     );
   return <Faner skolearId={skolearId} onGa={onGa} />;
 }
@@ -449,5 +458,73 @@ function NyttKart({
         </button>
       </div>
     </div>
+  );
+}
+
+/** Kartene og rommene, i den smale kolonnen ved et åpent kart (44.6). */
+function Kartliste({
+  skolearId,
+  valgt,
+  onGa,
+}: {
+  skolearId: string;
+  valgt: string;
+  onGa: (id: string | null) => void;
+}) {
+  const [rom, setRom] = useState<Rom[]>([]);
+  const [kart, setKart] = useState<Kart[]>([]);
+  useEffect(() => {
+    void hentRom().then(setRom);
+    void hentKart(skolearId).then(setKart);
+  }, [skolearId, valgt]);
+  const rad =
+    "flex w-full items-center gap-2 rounded-vanlig px-2.5 py-1.5 text-left";
+  return (
+    <aside className="flex w-[210px] shrink-0 flex-col gap-1 overflow-auto border-r border-linje-svak px-2 py-3 text-brod">
+      <p className="px-2.5 pb-1 text-etikett font-semibold text-blekk-dempet">
+        Kart
+      </p>
+      {kart.map((k) => (
+        <button
+          key={k.id}
+          onClick={() => onGa(k.id)}
+          className={`${rad} ${k.id === valgt ? "bg-valgt font-medium" : "hover:bg-flate-svak"}`}
+        >
+          {k.kildeType === "mentorgruppe" ? (
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-aksent" />
+          ) : (
+            <Fagfirkant farge={k.farge} storrelse={10} />
+          )}
+          <span className="min-w-0 flex-1 truncate">{k.kildeNavn}</span>
+          <span className="shrink-0 text-etikett text-blekk-svak">
+            {k.romNavn ?? ""}
+          </span>
+        </button>
+      ))}
+      <button
+        onClick={() => onGa("nytt")}
+        className={`${rad} text-aksent hover:bg-flate-svak`}
+      >
+        + Nytt kart
+      </button>
+      <p className="mt-3 px-2.5 pb-1 text-etikett font-semibold text-blekk-dempet">
+        Rom
+      </p>
+      {rom.map((r) => (
+        <button
+          key={r.id}
+          onClick={() => onGa(`rom:${r.id}`)}
+          className={`${rad} hover:bg-flate-svak`}
+        >
+          <span className="min-w-0 flex-1 truncate">{r.navn}</span>
+        </button>
+      ))}
+      <button
+        onClick={() => onGa("rom:ny")}
+        className={`${rad} text-aksent hover:bg-flate-svak`}
+      >
+        + Nytt rom
+      </button>
+    </aside>
   );
 }

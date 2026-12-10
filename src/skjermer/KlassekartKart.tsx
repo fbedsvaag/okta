@@ -1222,17 +1222,17 @@ export function KlassekartKart({
                       top: py(q.y) - 27 * skala,
                       width: 96 * skala,
                       height: 54 * skala,
+                      // Pultene er hvite; en gruppe er en svak tone med tynn
+                      // kant i gruppefargen, ingen strek (44.6).
                       background: pf
-                        ? `color-mix(in srgb, ${pf} 16%, var(--color-ark))`
+                        ? `color-mix(in srgb, ${pf} 12%, var(--color-ark))`
                         : tone
-                          ? `color-mix(in srgb, ${tone} 12%, transparent)`
-                          : last
-                            ? "var(--color-ark)"
-                            : undefined,
+                          ? `color-mix(in srgb, ${tone} 12%, var(--color-ark))`
+                          : "var(--color-ark)",
                       boxShadow: uthev.has(id)
                         ? "0 0 0 2.5px var(--color-aksent)"
                         : pf
-                          ? `inset 3px 0 0 ${pf}`
+                          ? `inset 0 0 0 1px ${pf}`
                           : last
                             ? "inset 0 0 0 1.5px var(--color-aksent)"
                             : undefined,
@@ -1290,6 +1290,12 @@ export function KlassekartKart({
             </div>
           )}
         </div>
+        {/* Sett fra kateteret står tavla bak deg (44.6). */}
+        {rom && innst && !innst.fraElevene && (
+          <p className="-mt-1 text-center text-etikett text-blekk-svak">
+            Tavle, du står her
+          </p>
+        )}
         <p className="flex items-center gap-3.5 text-[calc(12px*var(--tekst-skala))] text-blekk-svak">
           <span className="ml-auto">
             {malPa
