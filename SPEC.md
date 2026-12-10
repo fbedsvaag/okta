@@ -419,10 +419,11 @@ ikke historikk. Notatet på eleven i økta bor i `oktnotat`, ikke på
 skåringsraden, og fjernes ikke når skåringen fjernes.
 
 **Økta er avholdt så snart minst én elev er skåret.** Det utledes, det er ikke
-et felt. I en avholdt økt har hver elev en verdi mellom `0` og `3`: de du har
-trykket på har den verdien du satte, resten er `0`. Bare det du faktisk trykker
-lagres — resten fylles ut ved visning, slik at en økt ikke legger igjen 30 rader
-som bare sier at ingenting skjedde.
+et felt. Bare det du faktisk trykker, lagres, slik at en økt ikke legger igjen
+30 rader som bare sier at ingenting skjedde. En elev du ikke har gitt en skår,
+telles som til stede i undervisningen, men du har ikke observert nok av eleven
+til å kunne vurdere hen («ikke sett», §4.4). Det er ikke fravær og teller ikke
+i snittet. Bare «ikke i økta» (tast 4, lagret som `0`) er fravær (§4.12).
 
 **Tellingen av avholdte økter går på dato.** I fagpanelet og årsoversikten er
 en økt holdt når datoen er i dag eller passert, enten den er skåret eller
