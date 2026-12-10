@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Delinnsats } from "./Delinnsats";
 import {
   hentElevAr,
   hentElevGrunnlag,
@@ -103,6 +104,8 @@ export function Elevpanel({
 }) {
   const [elev, setElev] = useState<ElevGrunnlag | null>(null);
   const [ar, setAr] = useState<ElevAr | null>(null);
+  // «Del med eleven» ved Innsats (43.4).
+  const [deler, setDeler] = useState(false);
   const [ruter, setRuter] = useState<HeatmapRute[]>([]);
   const [notater, setNotater] = useState<Tidslinjepunkt[]>([]);
   const [vurderinger, setVurderinger] = useState<ElevVurdering[]>([]);
@@ -299,7 +302,31 @@ export function Elevpanel({
       </section>
 
       {/* Innsats (40.5): månedene så langt, med de vanlige merkene. */}
-      <Seksjon tittel="Innsats" hoyre={telling(maneder)}>
+      <Seksjon
+        tittel="Innsats"
+        hoyre={
+          <>
+            {telling(maneder)}
+            {maneder.length > 0 && (
+              <button
+                onClick={() => setDeler(true)}
+                className="ml-3 text-aksent hover:underline"
+              >
+                Del med eleven
+              </button>
+            )}
+          </>
+        }
+      >
+        {deler && (
+          <Delinnsats
+            elevId={elevId}
+            fornavn={elev.fornavn}
+            skolearFagId={skolearFagId}
+            fagKode={fagKode}
+            onLukk={() => setDeler(false)}
+          />
+        )}
         {maneder.length === 0 ? (
           <p className="text-blekk-svak">Ingen økter er holdt ennå.</p>
         ) : (
