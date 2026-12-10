@@ -362,6 +362,7 @@ export function Samtalenotat({
         {/* Den felles editoren (29.1): skriver rett på flaten, Markdown. */}
         <div className="min-h-0 flex-1 overflow-auto border-y border-linje-medium/70 px-6 py-4 text-medium leading-relaxed">
           <Notat
+            gjoremal
             autoFocus
             verdi={tekst}
             plassholder="Notat fra samtalen … ( / for meny )"

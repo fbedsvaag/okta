@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Kontekstmeny, Menyskille, Menyvalg } from "./felles";
 import { visToast } from "./Toast";
 import { tast } from "./taster";
+import { NOTATFORMER, notatEditor } from "./Notat";
 
 /**
  * Høyreklikk der ingen skjerm har sin egen meny (§33.2).
  *
  * - I et tekstfelt eller i notat-editoren: appens meny med Klipp ut,
  *   Kopier, Lim inn og Lim inn som ren tekst, ikke systemmenyen.
+ * - I notat-editoren også «Gjør til ›» (overskrift, lister, sjekkliste),
+ *   og der avkryssingsbokser blir gjøremål (øktlogg, elevnotat): «Gjør til
+ *   gjøremål på I dag» (33.9).
  * - Ellers, i den ferdige appen: ingen meny. Nettleserens «Inspiser» og
  *   «Last inn på nytt» hører ikke hjemme i Økta. Under utvikling står den.
  *
@@ -110,6 +114,10 @@ export function Tekstmeny() {
     return !!f.range && !f.range.collapsed;
   })();
 
+  // Notat-editoren under pekeren, om det er den. Kommandoene går via
+  // editoren, som husker markeringen selv om menyen har tatt fokus.
+  const notat = felt.current ? notatEditor(felt.current.el) : undefined;
+
   return (
     <Kontekstmeny x={meny.x} y={meny.y} onLukk={() => setMeny(null)}>
       {harMarkering && (
@@ -140,6 +148,35 @@ export function Tekstmeny() {
       <Menyvalg tast={tast("⌘⇧V")} onKlikk={() => void limInn(true)}>
         Lim inn som ren tekst
       </Menyvalg>
+      {notat && (
+        <>
+          <Menyskille />
+          <Menyvalg
+            undermeny={NOTATFORMER.map((v) => (
+              <Menyvalg
+                key={v.id}
+                tast={v.hint || undefined}
+                onKlikk={() => v.gjor(notat.editor)}
+              >
+                {v.navn}
+              </Menyvalg>
+            ))}
+          >
+            Gjør til
+          </Menyvalg>
+          {notat.gjoremal && (
+            <Menyvalg
+              hint="krysses av på I dag"
+              onKlikk={() => {
+                if (!notat.editor.isActive("taskList"))
+                  notat.editor.chain().focus().toggleTaskList().run();
+              }}
+            >
+              Gjør til gjøremål på I dag
+            </Menyvalg>
+          )}
+        </>
+      )}
       <Menyskille />
       <Menyvalg
         tast={tast("⌘A")}

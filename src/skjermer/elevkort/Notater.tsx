@@ -286,6 +286,7 @@ function Oktnotatrad({
         </div>
         <div className="-mx-2">
           <Markdownfelt
+            gjoremal
             verdi={notat.tekst}
             onLagre={async (v) => {
               await settSkaringsnotat(elevId, notat.oktId, v ?? "");
@@ -380,6 +381,7 @@ function Notatrad({
         */}
         <div className="-mx-2">
           <Markdownfelt
+            gjoremal
             verdi={notat.tekst}
             onLagre={async (v) => {
               if (!v) return;
@@ -443,6 +445,7 @@ function NyttNotat({
       <div className="mt-2">
         <div className="rounded-vanlig bg-ark px-2.5 py-1.5">
           <Notat
+            gjoremal
             autoFocus
             verdi={tekst}
             onEndre={setTekst}

@@ -157,12 +157,15 @@ export function Markdownfelt({
   onLagre,
   plassholder,
   minRader = 3,
+  gjoremal,
 }: {
   verdi: string | null;
   /** tom tekst lagres som null */
   onLagre: (v: string | null) => Promise<void> | void;
   plassholder?: string;
   minRader?: number;
+  /** avkryssingsbokser her blir gjøremål på I dag (33.9) */
+  gjoremal?: boolean;
 }) {
   const lagret = useRef(verdi ?? "");
   const tid = useRef(0);
@@ -180,6 +183,7 @@ export function Markdownfelt({
   return (
     <Notat
       verdi={verdi ?? ""}
+      gjoremal={gjoremal}
       plassholder={plassholder}
       minHoyde={minRader * 24}
       onEndre={(md) => {

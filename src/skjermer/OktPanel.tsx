@@ -827,6 +827,7 @@ export function OktPanel({
                 </p>
                 <div className="text-[calc(14px*var(--tekst-skala))] leading-[1.6]">
                   <Markdownfelt
+                    gjoremal
                     key={`logg-${okt.id}`}
                     verdi={okt.logg}
                     minRader={5}

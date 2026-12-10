@@ -1426,6 +1426,7 @@ function Fagslogg({ fag, skolearId }: { fag: FagIAr; skolearId: string }) {
                   </button>
                   <div className="-mx-2">
                     <Markdownfelt
+                      gjoremal
                       key={l.oktId}
                       verdi={l.logg}
                       onLagre={async (v) => {

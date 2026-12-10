@@ -39,7 +39,21 @@ type Valg = {
   gjor: (e: Editor) => void;
 };
 
-const MENY: Valg[] = [
+/**
+ * Editorene som står i vinduet nå, etter flaten de skriver i, så
+ * høyreklikk-menyen (`Tekstmeny`, 33.9) kan gjøre om markert tekst.
+ * `gjoremal`: avkryssingsbokser her blir gjøremål på I dag (§3.5).
+ */
+const EDITORER = new WeakMap<Element, { editor: Editor; gjoremal: boolean }>();
+
+export function notatEditor(
+  el: Element,
+): { editor: Editor; gjoremal: boolean } | undefined {
+  return EDITORER.get(el);
+}
+
+/** Formene «/»-menyen og «Gjør til ›» i høyreklikk-menyen gir. */
+export const NOTATFORMER: readonly Valg[] = [
   {
     id: "tekst",
     navn: "Tekst",
@@ -77,6 +91,7 @@ const MENY: Valg[] = [
     gjor: (e) => e.chain().focus().toggleTaskList().run(),
   },
 ];
+const MENY = NOTATFORMER;
 
 /**
  * Editoren. Kontrollert på vei inn: `verdi` leses når den endres utenfra
@@ -91,6 +106,7 @@ export function Notat({
   autoFocus,
   minHoyde = 72,
   klasse = "",
+  gjoremal = false,
 }: {
   verdi: string;
   onEndre?: (markdown: string) => void;
@@ -100,6 +116,8 @@ export function Notat({
   /** px */
   minHoyde?: number;
   klasse?: string;
+  /** avkryssingsbokser her blir gjøremål på I dag (øktlogg, elevnotat) */
+  gjoremal?: boolean;
 }) {
   const sist = useRef(verdi);
   const fersk = useRef({ onEndre, onForlat });
@@ -156,6 +174,15 @@ export function Notat({
       fersk.current.onForlat?.(e.getMarkdown());
     },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    const flate = editor.view.dom;
+    EDITORER.set(flate, { editor, gjoremal });
+    return () => {
+      EDITORER.delete(flate);
+    };
+  }, [editor, gjoremal]);
 
   // Ny verdi utenfra (en annen elev, en angring): skriv den inn.
   useEffect(() => {
