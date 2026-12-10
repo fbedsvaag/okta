@@ -605,7 +605,9 @@ export function Okter({
                     await invoke("skriv_ut");
                   }}
                 />
-                <Knapp onClick={() => setLagerSerie(true)}>+ Serie</Knapp>
+                <Knapp variant="stille" onClick={() => setLagerSerie(true)}>
+                  + Serie
+                </Knapp>
               </div>
             </div>
           </div>
@@ -1404,12 +1406,17 @@ function Liste({
         className="okter-hode sticky top-0 z-20 grid h-[26px] items-center gap-x-3 border-b border-linje px-2 text-etikett text-blekk-dempet"
         style={kolonner}
       >
-        <Avkrysning
-          pa={okter.length > 0 && okter.every((o) => merket.has(o.id))}
-          delvis={merket.size > 0 && okter.some((o) => !merket.has(o.id))}
-          etikett="Velg alle"
-          onKlikk={onKryssAlle}
-        />
+        {/* Ingen avkrysningskolonne å se (44.3): boksene kommer fram når
+            noe er valgt, og ved musa, så ⇧-klikk, ⌘-klikk og å dra over
+            boksene virker som før. */}
+        <span className={merket.size > 0 ? "" : "invisible"}>
+          <Avkrysning
+            pa={okter.length > 0 && okter.every((o) => merket.has(o.id))}
+            delvis={merket.size > 0 && okter.some((o) => !merket.has(o.id))}
+            etikett="Velg alle"
+            onKlikk={onKryssAlle}
+          />
+        </span>
         <span title="Ukenummer">Uke</span>
         <span>Dato</span>
         <span>Tid</span>
@@ -1512,7 +1519,7 @@ function Liste({
                       : merket.has(o.id)
                         ? "border-b border-linje-svak bg-valgt"
                         : fast
-                          ? "border-b border-linje-svak bg-vurdering-flate hover:bg-flate-svak"
+                          ? "border-b border-linje-svak hover:bg-flate-svak"
                           : "border-b border-linje-svak hover:bg-flate-svak"
                   }`}
                 >
@@ -1596,7 +1603,9 @@ function Liste({
                     </span>
                   )}
                   <span
-                    className="flex"
+                    className={`flex transition-opacity ${
+                      merket.size > 0 ? "" : "opacity-0 group-hover:opacity-100"
+                    }`}
                     onPointerDown={(e) => begynnMaling(e, o.id)}
                   >
                     <Avkrysning
@@ -1801,7 +1810,7 @@ function Idaglinje({ dato }: { dato: string }) {
       <span className="absolute inset-x-0 -top-[0.75px] h-[1.5px] bg-blekk" />
       <span className="absolute -left-1 -top-1 h-2 w-2 rounded-full bg-blekk" />
       <span className="absolute -top-2.5 right-0 rounded-full bg-blekk px-2 py-px text-[calc(11.5px*var(--tekst-skala))] font-medium tabular-nums text-ark">
-        I dag · {ukedag(dato)} {kortDato(dato)}
+        I dag, {ukedag(dato)} {kortDato(dato)}
       </span>
     </div>
   );
