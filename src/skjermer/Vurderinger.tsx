@@ -37,6 +37,7 @@ import { oktetikett } from "./Vurderingsfelter";
 import type { FagIAr } from "../data/fag";
 import type { Skala } from "../skala";
 import {
+  Bryter,
   Fagfirkant,
   Felt,
   Kappet,
@@ -69,11 +70,7 @@ import {
 import { leggTilAngring } from "../ui/angre";
 import { visToast } from "../ui/Toast";
 import { slettVurderingHelt } from "../data/slettvurdering";
-import {
-  Utkastmerke,
-  Vurderingsikon,
-  vurderingstype,
-} from "../ui/Vurderingsikon";
+import { Utkastmerke, Vurderingsikon } from "../ui/Vurderingsikon";
 
 /**
  * Vurderinger og samtaler (SPEC §4.6, ARBEIDSLISTE 28.0, lerretet
@@ -849,6 +846,13 @@ function Rad({
   );
 }
 
+/**
+ * Ny vurdering (44.5, lerretet UnslopNyVurdering): en dialog i den
+ * rekkefølgen den fylles ut. Fag og navn; type, med «Ført inn» for det som
+ * er holdt utenfor Økta (43.1); når; skala; hvem (muntlig: én og én eller
+ * i grupper); teller i karaktergrunnlaget; og for ført inn «Vis i
+ * kalenderen». Kriterier, oppgaver og tidsplan kommer under Planlegg.
+ */
 function NyVurdering({
   fag,
   skalaer,
@@ -866,125 +870,265 @@ function NyVurdering({
 }) {
   const [fagId, setFagId] = useState(startFagId ?? fag[0]?.id ?? "");
   const [tittel, setTittel] = useState("");
-  const [type, setType] = useState<Vurderingstype | "">(startType);
+  const [type, setType] = useState<Vurderingstype | "fort">(startType);
   const [frist, setFrist] = useState("");
   const [skalaId, setSkalaId] = useState("");
-  // Økta prøven holdes i (skriftlig og innlevering). Muntlig velger øktene
-  // i tidsplanen, så der står ikke feltet.
+  const [grupper, setGrupper] = useState(false);
+  const [teller, setTeller] = useState(true);
+  const [kalender, setKalender] = useState(false);
+  // Økta prøven holdes i (skriftlig, innlevering, praktisk). Muntlig velger
+  // øktene i tidsplanen, og ført inn har bare en dato.
   const [oktId, setOktId] = useState("");
   const [okter, setOkter] = useState<Oktvalg[]>([]);
   useEffect(() => {
     setOktId("");
     if (fagId) void hentOktvalg(fagId).then(setOkter);
   }, [fagId]);
+  useEffect(() => {
+    const tast = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      onAvbryt();
+    };
+    window.addEventListener("keydown", tast, true);
+    return () => window.removeEventListener("keydown", tast, true);
+  }, [onAvbryt]);
 
   // Fagets standard for nye vurderinger (29.2), ellers den første.
   const fagSkala = fag.find((f) => f.id === fagId)?.vurderingsskalaId;
   const valgtSkala = skalaId || fagSkala || skalaer[0]?.id || "";
+  const valgtFag = fag.find((f) => f.id === fagId);
 
   async function lagre() {
     if (!fagId || tittel.trim() === "" || !valgtSkala) return;
+    if (type === "fort") {
+      const { lagKolonne } = await import("../data/egenkolonne");
+      await lagKolonne({
+        skolearFagId: fagId,
+        tittel: tittel.trim(),
+        dato: frist || null,
+        innforing: "karakter",
+        skalaId: valgtSkala,
+        vekt: teller ? 1 : 0,
+        visIKalender: kalender,
+      });
+      visToast(
+        `«${tittel.trim()}» står i Karakterer for ${valgtFag?.kode ?? "faget"}`,
+      );
+      onAvbryt();
+      return;
+    }
     const okt = okter.find((o) => o.id === oktId);
     const id = await opprettVurdering(
       fagId,
       valgtSkala,
       tittel.trim(),
-      type || null,
+      type,
       frist || okt?.dato || null,
     );
     if (okt && type !== "muntlig") await knyttOkt(id, okt.id);
+    if (!teller) {
+      const { settVekt } = await import("../data/karakterer");
+      await settVekt(id, 0);
+    }
+    if (type === "muntlig" && grupper) {
+      const { settMuntlig } = await import("../data/muntlig");
+      await settMuntlig(id, { gruppe: 3 });
+    }
     onLagret(id);
   }
 
-  return (
-    <div className="mb-4 flex flex-wrap items-end gap-3 border border-linje bg-flate p-3">
-      <label className="block">
-        <Etikett>Fag</Etikett>
-        <Velger
-          verdi={fagId}
-          settVerdi={setFagId}
-          valg={fag.map((f) => ({
-            verdi: f.id,
-            tekst: f.kode,
-            farge: f.farge,
-            firkant: true,
-          }))}
-        />
-      </label>
+  const TYPER: { id: Vurderingstype | "fort"; navn: string; hint: string }[] = [
+    { id: "skriftlig", navn: "Skriftlig", hint: "prøve" },
+    { id: "innlevering", navn: "Innlevering", hint: "levert innen en frist" },
+    { id: "muntlig", navn: "Muntlig", hint: "med tidsplan" },
+    { id: "praktisk", navn: "Praktisk", hint: "framføring, produkt" },
+    { id: "fort", navn: "Ført inn", hint: "holdt utenfor Økta" },
+  ];
 
-      <Felt
-        etikett="Tittel"
-        verdi={tittel}
-        settVerdi={setTittel}
-        plassholder="Fagartikkel: markedsanalyse"
-        bredde="w-72"
-        autoFocus
-        onEnter={lagre}
-      />
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-blekk/20 p-6"
+      onMouseDown={(e) => e.target === e.currentTarget && onAvbryt()}
+    >
+      <div
+        role="dialog"
+        aria-label="Ny vurdering"
+        data-esc-forst
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !(e.target as HTMLElement).closest("button"))
+            void lagre();
+        }}
+        className="flex max-h-full w-[520px] max-w-full flex-col gap-4 overflow-auto rounded-[12px] bg-ark p-6 text-brod shadow-[0_24px_60px_rgba(28,28,26,.25)]"
+      >
+        <div className="flex items-center">
+          <h2 className="text-[calc(18px*var(--tekst-skala))] font-medium">
+            Ny vurdering
+          </h2>
+          <span className="flex-1" />
+          <button
+            onClick={onAvbryt}
+            aria-label="Lukk"
+            className="grid h-7 w-7 place-items-center rounded-full text-blekk-dempet hover:bg-flate"
+          >
+            ×
+          </button>
+        </div>
 
-      <label className="block">
-        <Etikett>Type</Etikett>
-        <Velger
-          verdi={type}
-          settVerdi={(v) => setType(v as Vurderingstype | "")}
-          valg={[
-            { verdi: "", tekst: "Ingen type", dempet: true },
-            ...(
-              ["skriftlig", "muntlig", "innlevering", "praktisk"] as const
-            ).map((t) => ({
-              verdi: t,
-              tekst: vurderingstype(t),
-              ikon: <Vurderingsikon type={t} />,
-            })),
-          ]}
-        />
-      </label>
-
-      {type !== "muntlig" && (
         <label className="block">
-          <Etikett>Økt</Etikett>
+          <Etikett>Fag</Etikett>
           <Velger
-            verdi={oktId}
-            settVerdi={setOktId}
-            bredde="w-56"
-            valg={[
-              { verdi: "", tekst: "Ingen økt", dempet: true },
-              ...okter
-                .filter((o) => o.dato >= iDag())
-                .map((o) => ({ verdi: o.id, tekst: oktetikett(o) })),
-            ]}
+            verdi={fagId}
+            settVerdi={setFagId}
+            valg={fag.map((f) => ({
+              verdi: f.id,
+              tekst: f.kode,
+              farge: f.farge,
+              firkant: true,
+            }))}
           />
         </label>
-      )}
-
-      <Felt
-        etikett="Frist"
-        verdi={frist}
-        settVerdi={setFrist}
-        type="date"
-        bredde="w-40"
-      />
-
-      <label className="block">
-        <Etikett>Skala</Etikett>
-        <Velger
-          verdi={valgtSkala}
-          settVerdi={setSkalaId}
-          valg={skalaer.map((s) => ({ verdi: s.id, tekst: s.navn }))}
+        <Felt
+          etikett="Navn"
+          verdi={tittel}
+          settVerdi={setTittel}
+          plassholder="Fagartikkel: markedsanalyse"
+          autoFocus
         />
-      </label>
 
-      <Knapp
-        variant="primar"
-        onClick={lagre}
-        disabled={!fagId || tittel.trim() === ""}
-      >
-        Opprett
-      </Knapp>
-      <Knapp variant="stille" onClick={onAvbryt}>
-        Avbryt
-      </Knapp>
-    </div>
+        <div>
+          <Etikett>Type</Etikett>
+          <div className="grid grid-cols-2 gap-1.5">
+            {TYPER.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setType(t.id)}
+                className={`flex items-center gap-2 rounded-[8px] px-2.5 py-2 text-left ${
+                  type === t.id
+                    ? "bg-valgt shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
+                    : "bg-flate-svak hover:bg-flate"
+                }`}
+              >
+                {t.id !== "fort" && <Vurderingsikon type={t.id} />}
+                <span className="min-w-0">
+                  <span className="block font-medium">{t.navn}</span>
+                  <span className="block text-etikett text-blekk-svak">
+                    {t.hint}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {type !== "muntlig" && type !== "fort" && (
+            <label className="block">
+              <Etikett>Økt</Etikett>
+              <Velger
+                verdi={oktId}
+                settVerdi={setOktId}
+                bredde="w-56"
+                valg={[
+                  { verdi: "", tekst: "Ingen økt", dempet: true },
+                  ...okter
+                    .filter((o) => o.dato >= iDag())
+                    .map((o) => ({ verdi: o.id, tekst: oktetikett(o) })),
+                ]}
+              />
+            </label>
+          )}
+          <Felt
+            etikett={type === "fort" ? "Dato" : "Frist"}
+            verdi={frist}
+            settVerdi={setFrist}
+            type="date"
+            bredde="w-40"
+          />
+        </div>
+
+        <label className="block">
+          <Etikett>Skala</Etikett>
+          <Velger
+            verdi={valgtSkala}
+            settVerdi={setSkalaId}
+            valg={skalaer.map((s) => ({ verdi: s.id, tekst: s.navn }))}
+          />
+        </label>
+
+        {type === "muntlig" && (
+          <div>
+            <Etikett>Hvem</Etikett>
+            <Bryter
+              verdi={grupper ? "grupper" : "en"}
+              settVerdi={(v) => setGrupper(v === "grupper")}
+              valg={[
+                {
+                  id: "en",
+                  navn: "Én og én",
+                },
+                { id: "grupper", navn: "I grupper" },
+              ]}
+            />
+            {grupper && (
+              <p className="mt-1.5 text-etikett text-blekk-svak">
+                Bruk lagrede grupper eller lag nye i tidsplanen etterpå, under
+                Planlegg.
+              </p>
+            )}
+          </div>
+        )}
+
+        <label className="flex items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={teller}
+            onChange={(e) => setTeller(e.target.checked)}
+            className="mt-1 accent-[var(--color-aksent)]"
+          />
+          <span>
+            <span className="block">Teller i karaktergrunnlaget</span>
+            <span className="block text-etikett text-blekk-svak">
+              Tas med når «Beregnet» regnes ut i Karakterer.
+            </span>
+          </span>
+        </label>
+        {type === "fort" && (
+          <label className="flex items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={kalender}
+              onChange={(e) => setKalender(e.target.checked)}
+              className="mt-1 accent-[var(--color-aksent)]"
+            />
+            <span>
+              <span className="block">Vis i kalenderen</span>
+              <span className="block text-etikett text-blekk-svak">
+                Som en hendelse bare du ser. Den sendes ikke til elevene.
+              </span>
+            </span>
+          </label>
+        )}
+
+        <p className="text-etikett text-blekk-svak">
+          Kriterier, oppgaver og tidsplan legger du til etterpå, under Planlegg.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Knapp variant="stille" onClick={onAvbryt}>
+            Avbryt
+          </Knapp>
+          <Knapp
+            variant="primar"
+            onClick={() => void lagre()}
+            disabled={!fagId || tittel.trim() === ""}
+          >
+            Lag vurdering ↵
+          </Knapp>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
