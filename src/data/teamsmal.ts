@@ -1,4 +1,5 @@
 import { ukenummer } from "./kalender";
+import { hent } from "../db";
 import { hentInnstilling, settInnstilling } from "./skolear";
 
 /**
@@ -8,6 +9,9 @@ import { hentInnstilling, settInnstilling } from "./skolear";
  * ulik fra lærer til lærer. Feltene er bare det som står under «Til
  * elevene» og når økta er: aldri plan, kladd, logg eller noe om elevene —
  * samme grense som kalenderen (SPEC §8.1).
+ *
+ * `{neste}` er dag og dato for neste økt i samme fag, `{nestetema}` temaet
+ * der (43.6). Finnes ingen neste økt, faller linja bort som andre tomme felt.
  *
  * `#` foran en linje gir overskrift, `**…**` gir fet skrift. En linje der et
  * felt er tomt, tas ikke med. Det kopieres som HTML med ren tekst som
@@ -24,6 +28,8 @@ export const MALFELT = [
   "tema",
   "agenda",
   "lekse",
+  "neste",
+  "nestetema",
 ] as const;
 export type Malfelt = (typeof MALFELT)[number];
 
@@ -32,7 +38,7 @@ export const STANDARDMAL = [
   "# {dag} {dato}, kl. {tid}",
   "**Agenda:** {agenda}",
   "",
-  "**Lekse til neste gang:** {lekse}",
+  "**Lekse til {neste}:** {lekse}",
 ].join("\n");
 
 const NOKKEL = "teamsmal";
@@ -54,6 +60,11 @@ export type Teamsokt = {
   tema: string | null;
   agenda: string | null;
   lekse?: string | null;
+  /** neste økt i samme fag, til {neste} og {nestetema} (43.6) */
+  neste?: { dato: string; tema: string | null } | null;
+  /** til å slå opp neste økt når `neste` ikke er gitt */
+  id?: string;
+  skolearFagId?: string;
 };
 
 export function feltverdier(okt: Teamsokt): Record<Malfelt, string> {
@@ -68,7 +79,32 @@ export function feltverdier(okt: Teamsokt): Record<Malfelt, string> {
     tema: okt.tema?.trim() ?? "",
     agenda: okt.agenda?.trim() ?? "",
     lekse: okt.lekse?.trim() ?? "",
+    neste: okt.neste ? dagOgDato(okt.neste.dato) : "",
+    nestetema: okt.neste?.tema?.trim() ?? "",
   };
+}
+
+/** «tirsdag 15.12» */
+function dagOgDato(dato: string): string {
+  const d = new Date(`${dato}T12:00:00`);
+  return `${d.toLocaleDateString("nb-NO", { weekday: "long" })} ${d.getDate()}.${d.getMonth() + 1}`;
+}
+
+/** Neste økt i samme fag etter denne (dato, så klokkeslett), eller null. */
+export async function nesteOkt(okt: {
+  id: string;
+  skolearFagId: string;
+  dato: string;
+  klokkeslett: string | null;
+}): Promise<{ dato: string; tema: string | null } | null> {
+  const [neste] = await hent<{ dato: string; tema: string | null }>(
+    `SELECT dato, tema FROM okt
+      WHERE skolear_fag_id = $1 AND slettet IS NULL AND id <> $2
+        AND (dato > $3 OR (dato = $3 AND COALESCE(klokkeslett, '') > $4))
+      ORDER BY dato, klokkeslett LIMIT 1`,
+    [okt.skolearFagId, okt.id, okt.dato, okt.klokkeslett ?? ""],
+  );
+  return neste ?? null;
 }
 
 /**
@@ -146,6 +182,16 @@ export function somHtml(linjer: string[]): string {
 
 /** Kopierer økta etter malen: HTML, med ren tekst som reserve. */
 export async function kopierTilTeams(okt: Teamsokt): Promise<void> {
+  if (okt.neste === undefined && okt.id && okt.skolearFagId)
+    okt = {
+      ...okt,
+      neste: await nesteOkt({
+        id: okt.id,
+        skolearFagId: okt.skolearFagId,
+        dato: okt.dato,
+        klokkeslett: okt.klokkeslett,
+      }),
+    };
   const linjer = fyllMal(await hentTeamsmal(), okt);
   const tekst = somTekst(linjer);
   try {

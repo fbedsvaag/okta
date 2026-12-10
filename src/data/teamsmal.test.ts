@@ -9,6 +9,7 @@ const okt = {
   tema: "Kildeoppgave",
   agenda: "Repetisjon, kilde fra Manchester",
   lekse: "Les s. 112–118",
+  neste: { dato: "2026-12-02", tema: "Industrialiseringen" },
 };
 
 describe("Teams-malen (41.8)", () => {
@@ -18,7 +19,21 @@ describe("Teams-malen (41.8)", () => {
       "# mandag 30.11, kl. 12:30",
       "**Agenda:** Repetisjon, kilde fra Manchester",
       "",
-      "**Lekse til neste gang:** Les s. 112–118",
+      "**Lekse til onsdag 2.12:** Les s. 112–118",
+    ]);
+  });
+
+  it("{neste} og {nestetema}, og uten neste økt faller linja bort (43.6)", () => {
+    const mal = "Neste gang: {nestetema}\n**Lekse til {neste}:** {lekse}";
+    expect(fyllMal(mal, okt)).toEqual([
+      "Neste gang: Industrialiseringen",
+      "**Lekse til onsdag 2.12:** Les s. 112–118",
+    ]);
+    expect(fyllMal(mal, { ...okt, neste: null })).toEqual([]);
+    expect(fyllMal(STANDARDMAL, { ...okt, neste: null })).toEqual([
+      "# Uke 49",
+      "# mandag 30.11, kl. 12:30",
+      "**Agenda:** Repetisjon, kilde fra Manchester",
     ]);
   });
 

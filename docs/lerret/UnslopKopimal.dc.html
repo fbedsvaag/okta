@@ -103,9 +103,9 @@ kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:
 # {dag} {dato}, kl. {tid}
 **Agenda:** {agenda}
 
-**Lekse til neste gang:** {lekse}</textarea>
-<div class="felt3"><span class="t2">Sett inn:</span><button data-k="uke">Uke</button><button data-k="dag">Dag</button><button data-k="dato">Dato</button><button data-k="tid">Tid</button><button data-k="rom">Rom</button><button data-k="fag">Fag</button><button data-k="tema">Tema</button><button data-k="agenda">Agenda</button><button data-k="lekse">Lekse</button></div>
-<div class="hint2" style="margin-top:10px"># gir overskrift og **to stjerner** gir fet skrift. Linjer der feltet er tomt, tas ikke med.</div>
+**Lekse til {neste}:** {lekse}</textarea>
+<div class="felt3"><span class="t2">Sett inn:</span><button data-k="uke">Uke</button><button data-k="dag">Dag</button><button data-k="dato">Dato</button><button data-k="tid">Tid</button><button data-k="rom">Rom</button><button data-k="fag">Fag</button><button data-k="tema">Tema</button><button data-k="agenda">Agenda</button><button data-k="lekse">Lekse</button><button data-k="neste">Neste økt</button><button data-k="nestetema">Tema neste økt</button></div>
+<div class="hint2" style="margin-top:10px"># gir overskrift og **to stjerner** gir fet skrift. «Neste økt» hentes fra neste økt i samme fag. Linjer der feltet er tomt, tas ikke med.</div>
 <div class="under"><button class="lenke" id="std">Tilbakestill til standard</button></div>
 </div><div>
 <div class="lab2">Slik ser det ut i Teams<span class="t3">mandag 30.11, HIS3</span></div>
@@ -113,7 +113,7 @@ kbd.k{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:
 </div></div></div>
 </div></main></div>
 </x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
-var V = { uke: '49', dag: 'Mandag', dato: '30.11', tid: '12:30–14:00', rom: '118', fag: 'HIS3', tema: 'Industrialiseringen', agenda: 'Repetisjon, kilde fra Manchester, gruppearbeid om kildekritikk', lekse: 'Les s. 112–118 og noter to spørsmål til kilden' }, STD = '# Uke {uke}\n# {dag} {dato}, kl. {tid}\n**Agenda:** {agenda}\n\n**Lekse til neste gang:** {lekse}';
+var V = { uke: '49', dag: 'Mandag', dato: '30.11', tid: '12:30–14:00', rom: '118', fag: 'HIS3', tema: 'Industrialiseringen', agenda: 'Repetisjon, kilde fra Manchester, gruppearbeid om kildekritikk', lekse: 'Les s. 112–118 og noter to spørsmål til kilden', neste: 'onsdag 2.12', nestetema: 'Natur og ressurser i industrialiseringen' }, STD = '# Uke {uke}\n# {dag} {dato}, kl. {tid}\n**Agenda:** {agenda}\n\n**Lekse til {neste}:** {lekse}';
 function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function vis() { var m = document.getElementById('mal'), ut = document.getElementById('forh'); if (!m) return;
   var linjer = m.value.split('\n'), h = '';
