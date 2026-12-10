@@ -5,6 +5,7 @@ import type { Samtaledag } from "./samtale";
 
 const v = (o: Partial<Vurdering>): Vurdering => ({
   id: "v",
+  fortInn: 0,
   skolearFagId: "f1",
   fagKode: "MFL1",
   farge: null,

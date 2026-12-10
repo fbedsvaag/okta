@@ -25,6 +25,8 @@ const v = (
   vektSatt: null,
   tall: true,
   rubrikk: null,
+  fortInn: false,
+  innforing: null,
   ...over,
 });
 const r = (vurderingId: string, tall: number | null, tellerIkke = false) =>
@@ -110,6 +112,44 @@ describe("i basen (migrasjon 037)", () => {
       karakter: "5",
       kommentar: "Sterk muntlig",
     });
+  });
+  it("«Beregnet» regner bare med kolonnene som teller, med vekta (43.3)", async () => {
+    const { lagKolonne, settCelle } = await import("./egenkolonne");
+    const KARAKTER = "5ca1a000-0000-4000-8000-000000000004";
+    const kolonne = (tittel: string, vekt: number, innforing = "karakter") =>
+      lagKolonne({
+        skolearFagId: fag,
+        tittel,
+        dato: "2026-12-01",
+        innforing: innforing as never,
+        skalaId: KARAKTER,
+        vekt,
+        visIKalender: false,
+      });
+    const prove = await kolonne("Prøve", 1);
+    const midttermin = await kolonne("Midttermin", 2);
+    const teller = await kolonne("Ikke med", 0);
+    const tekst = await kolonne("Logg", 1, "tekst");
+    expect(await settCelle(prove, tony, { kode: "3" })).toBe(true);
+    expect(await settCelle(midttermin, tony, { kode: "6" })).toBe(true);
+    expect(await settCelle(teller, tony, { kode: "1" })).toBe(true);
+    expect(await settCelle(tekst, tony, { kommentar: "Levert to av tre" })).toBe(
+      true,
+    );
+    // En kode som ikke finnes på skalaen, lagres ikke.
+    expect(await settCelle(prove, tony, { kode: "7" })).toBe(false);
+
+    const d = await k.hentKarakterdata(fag);
+    expect(d.vurderinger.every((x) => x.fortInn)).toBe(true);
+    expect(d.vurderinger.find((x) => x.id === tekst)).toMatchObject({
+      tall: false,
+      innforing: "tekst",
+    });
+    expect(d.resultater.get(`${tekst}:${tony}`)?.kommentar).toBe(
+      "Levert to av tre",
+    );
+    // (3 × 1 + 6 × 2) / 3 = 5. «Ikke med» (vekt 0) og teksten er utenfor.
+    expect(k.vektetSnitt(tony, d.vurderinger, d.resultater)).toBe(5);
   });
 });
 

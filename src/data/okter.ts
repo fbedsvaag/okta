@@ -288,6 +288,7 @@ export async function opprettOkt(
     const uten = await hent<{ id: string }>(
       `SELECT v.id FROM vurdering v
         WHERE v.skolear_fag_id = $1 AND v.frist = $2 AND v.slettet IS NULL
+          AND v.fort_inn = 0
           AND NOT EXISTS (SELECT 1 FROM vurdering_okt vo
                            WHERE vo.vurdering_id = v.id AND vo.slettet IS NULL)`,
       [skolearFagId, dato],

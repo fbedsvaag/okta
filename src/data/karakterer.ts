@@ -2,6 +2,7 @@ import { hent, oppdater, settInnEllerOppdater } from "../db";
 import { lesJson } from "./json";
 import { varsleVurderinger } from "./endringer";
 import type { Leveranse, Rubrikkvalg } from "./muntlig";
+import { harSkala, type Innforing } from "./egenkolonne";
 
 /**
  * Karakterer i faget (ARBEIDSLISTE 29.4, lerretet Karakterer): alle elever
@@ -23,6 +24,9 @@ export type Karaktervurdering = {
   /** skalaen har tallkarakterer */
   tall: boolean;
   rubrikk: string | null;
+  /** ført inn for hånd i Karakterer (43.2), og hva som føres inn */
+  fortInn: boolean;
+  innforing: Innforing | null;
 };
 
 export type Karakterresultat = {
@@ -96,13 +100,19 @@ export async function hentKarakterdata(
   skolearFagId: string,
 ): Promise<Karakterdata> {
   const [vurderinger, elever, resultater, innsats, halvar] = await Promise.all([
-    hent<Omit<Karaktervurdering, "tall"> & { tall: number }>(
+    hent<
+      Omit<Karaktervurdering, "tall" | "fortInn"> & {
+        tall: number;
+        fortInn: number;
+      }
+    >(
       `SELECT v.id, v.tittel, v.type,
                 COALESCE((SELECT MIN(o.dato) FROM vurdering_okt vo
                             JOIN okt o ON o.id = vo.okt_id AND o.slettet IS NULL
                            WHERE vo.vurdering_id = v.id AND vo.slettet IS NULL),
                          v.frist) AS dato,
                 sk.navn AS skalaNavn, v.vekt AS vektSatt, v.rubrikk,
+                v.fort_inn AS fortInn, v.innforing,
                 EXISTS (SELECT 1 FROM skalaverdi sv
                          WHERE sv.skala_id = v.skala_id AND sv.slettet IS NULL
                            AND sv.teller_ikke = 0 AND sv.kode GLOB '[1-6]*')
@@ -170,7 +180,12 @@ export async function hentKarakterdata(
     inn.set(i.elevId, [...(inn.get(i.elevId) ?? []), i.farge]);
 
   return {
-    vurderinger: vurderinger.map((v) => ({ ...v, tall: v.tall === 1 })),
+    vurderinger: vurderinger.map((v) => ({
+      ...v,
+      // Tekst og avkrysning har ingen karakter, uansett skalaen bak.
+      tall: v.tall === 1 && (v.innforing === null || harSkala(v.innforing)),
+      fortInn: v.fortInn === 1,
+    })),
     elever,
     resultater: new Map(
       resultater.map((r) => {

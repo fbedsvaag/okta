@@ -14,6 +14,8 @@ export type Vurderingstype =
 
 export type Vurdering = {
   id: string;
+  /** 1 = en kolonne ført inn for hånd i Karakterer (43.2) */
+  fortInn: number;
   skolearFagId: string;
   fagKode: string;
   farge: string | null;
@@ -71,7 +73,7 @@ export async function hentVurderinger(skolearId: string): Promise<Vurdering[]> {
             f.farge          AS farge,
             v.skala_id       AS skalaId,
             sk.navn          AS skalaNavn,
-            v.tittel, v.type, v.frist, v.beskrivelse, v.utkast,
+            v.tittel, v.type, v.frist, v.beskrivelse, v.utkast, v.fort_inn AS fortInn,
             (SELECT group_concat(vo.okt_id) FROM vurdering_okt vo
                JOIN okt o ON o.id = vo.okt_id AND o.slettet IS NULL
               WHERE vo.vurdering_id = v.id AND vo.slettet IS NULL) AS oktIder,

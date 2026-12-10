@@ -280,6 +280,12 @@ fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/043_grupper_i_fag.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 44,
+            description: "egne kolonner i Karakterer",
+            sql: include_str!("../migrations/044_egne_kolonner.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

@@ -147,7 +147,8 @@ export function Vurderinger({
       hentSamtalelinjer(skolearId),
       hentRunder(skolearId),
     ]);
-    setVurderinger(v);
+    // Kolonner ført inn i Karakterer er ikke noe å føre eller holde (43.2).
+    setVurderinger(v.filter((x) => !x.fortInn));
     setDager(d);
     setLinjer(l);
     setRunder(r);
