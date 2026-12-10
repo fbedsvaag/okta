@@ -29,7 +29,13 @@ beforeEach(async () => {
 describe("dupliser til et annet fag (33.6)", () => {
   it("tar med oppsettet og oppgavekortene, men ikke frist, økt eller resultater", async () => {
     const okt = await opprettOkt(his, "HIS3", "2026-10-01", "08:30", 90);
-    const v = await opprettVurdering(his, KARAKTER, "Fagsamtale", "muntlig", null);
+    const v = await opprettVurdering(
+      his,
+      KARAKTER,
+      "Fagsamtale",
+      "muntlig",
+      null,
+    );
     await endreVurdering(v, { beskrivelse: "Om revolusjonene" });
     await knyttOkt(v, okt);
     await settInn("oppgavekort", {
@@ -63,7 +69,9 @@ describe("dupliser til et annet fag (33.6)", () => {
       "SELECT tittel, sporsmal FROM oppgavekort WHERE vurdering_id = $1",
       [ny],
     );
-    expect(kort).toEqual([{ tittel: "Den franske", sporsmal: '["Hvorfor 1789?"]' }]);
+    expect(kort).toEqual([
+      { tittel: "Den franske", sporsmal: '["Hvorfor 1789?"]' },
+    ]);
     const [{ n }] = await hent<{ n: number }>(
       `SELECT (SELECT COUNT(*) FROM vurdering_okt WHERE vurdering_id = $1)
             + (SELECT COUNT(*) FROM vurderingsresultat WHERE vurdering_id = $1) AS n`,

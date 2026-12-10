@@ -133,9 +133,9 @@ describe("i basen (migrasjon 037)", () => {
     expect(await settCelle(prove, tony, { kode: "3" })).toBe(true);
     expect(await settCelle(midttermin, tony, { kode: "6" })).toBe(true);
     expect(await settCelle(teller, tony, { kode: "1" })).toBe(true);
-    expect(await settCelle(tekst, tony, { kommentar: "Levert to av tre" })).toBe(
-      true,
-    );
+    expect(
+      await settCelle(tekst, tony, { kommentar: "Levert to av tre" }),
+    ).toBe(true);
     // En kode som ikke finnes på skalaen, lagres ikke.
     expect(await settCelle(prove, tony, { kode: "7" })).toBe(false);
 

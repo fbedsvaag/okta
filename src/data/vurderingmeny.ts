@@ -56,7 +56,11 @@ export async function dupliserVurdering(
   return ny;
 }
 
-export type Fristvalg = { dato: string; klokkeslett: string | null; tema: string | null };
+export type Fristvalg = {
+  dato: string;
+  klokkeslett: string | null;
+  tema: string | null;
+};
 
 /** Fagets økter fra i dag og framover, de første `antall`: forslag til ny frist. */
 export async function fristvalg(

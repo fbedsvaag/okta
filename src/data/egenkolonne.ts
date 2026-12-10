@@ -13,10 +13,7 @@ import { varsleVurderinger } from "./endringer";
  */
 
 export type Innforing =
-  | "karakter"
-  | "karakter_kommentar"
-  | "tekst"
-  | "avkrysning";
+  "karakter" | "karakter_kommentar" | "tekst" | "avkrysning";
 
 export const INNFORINGER: { id: Innforing; navn: string; hint: string }[] = [
   { id: "karakter", navn: "Karakter", hint: "på en skala" },

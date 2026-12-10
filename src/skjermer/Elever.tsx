@@ -404,14 +404,11 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
     );
   }
 
-
   // Valgene for fag og klasse, i menyen over linja og i høyreklikk (33.10).
   const fagvalg = (
     <>
       {fag.map((f) => {
-        const har = valgteElever.filter((e) =>
-          e.fagIder.includes(f.id),
-        ).length;
+        const har = valgteElever.filter((e) => e.fagIder.includes(f.id)).length;
         return (
           <Menyvalg key={f.id} onKlikk={() => void fagForValgte(f, true)}>
             <Menylinje
@@ -431,9 +428,9 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
           </Menyvalg>
         );
       })}
-      {fag.some((f) =>
-        valgteElever.some((e) => e.fagIder.includes(f.id)),
-      ) && <Menyskille />}
+      {fag.some((f) => valgteElever.some((e) => e.fagIder.includes(f.id))) && (
+        <Menyskille />
+      )}
       {fag
         .filter((f) => valgteElever.some((e) => e.fagIder.includes(f.id)))
         .map((f) => (

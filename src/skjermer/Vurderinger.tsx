@@ -239,11 +239,7 @@ export function Vurderinger({
       className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col overflow-auto"
     >
       {tomrom.pos && (
-        <Kontekstmeny
-          x={tomrom.pos.x}
-          y={tomrom.pos.y}
-          onLukk={tomrom.lukk}
-        >
+        <Kontekstmeny x={tomrom.pos.x} y={tomrom.pos.y} onLukk={tomrom.lukk}>
           {fag.length > 0 && (
             <>
               <Menyvalg onKlikk={() => setNy("skriftlig")}>
@@ -812,10 +808,7 @@ function Rad({
               {andreFag.length > 0 && (
                 <Menyvalg
                   undermeny={andreFag.map((f) => (
-                    <Menyvalg
-                      key={f.id}
-                      onKlikk={() => void dupliserTil(f)}
-                    >
+                    <Menyvalg key={f.id} onKlikk={() => void dupliserTil(f)}>
                       <span className="inline-flex items-center gap-2">
                         <Fagfirkant farge={f.farge} />
                         {f.kode}

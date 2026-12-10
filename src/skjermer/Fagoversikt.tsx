@@ -115,9 +115,7 @@ export function Fagoversikt({
       setPerioder(p.filter((x) => x.skolearFagId === fag.id));
       setPeriodemal(pm);
       setOktmal(om);
-      setVurderinger(
-        v.filter((x) => x.skolearFagId === fag.id && !x.fortInn),
-      );
+      setVurderinger(v.filter((x) => x.skolearFagId === fag.id && !x.fortInn));
       setOktvurd(ov);
     };
     void last();

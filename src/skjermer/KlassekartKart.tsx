@@ -1195,7 +1195,11 @@ export function KlassekartKart({
                     onPointerEnter={malPa ? () => mal(nr, false) : undefined}
                     onContextMenu={(ev) => {
                       ev.preventDefault();
-                      setPlassmeny({ elevId: id, x: ev.clientX, y: ev.clientY });
+                      setPlassmeny({
+                        elevId: id,
+                        x: ev.clientX,
+                        y: ev.clientY,
+                      });
                     }}
                     onKeyDown={(ev) => {
                       if (historisk) return;

@@ -71,11 +71,7 @@ import { enLinje, forrigeOkt } from "../data/dagen";
 import { hovedtast, harModifikator, tast as visTast } from "../ui/taster";
 import { useIdag } from "../ui/useIdag";
 import { Avkrysning, nyttValg } from "../ui/Flervalg";
-import {
-  Oktvalg,
-  settPeriodeMedAngre,
-  type Oktvalghandling,
-} from "./Oktvalg";
+import { Oktvalg, settPeriodeMedAngre, type Oktvalghandling } from "./Oktvalg";
 import { DRATID, useDra } from "../ui/dra";
 import { leggTilAngring } from "../ui/angre";
 import { kopierTilTeams } from "../data/teamsmal";
