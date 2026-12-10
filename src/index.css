@@ -924,16 +924,6 @@ html {
   }
 }
 
-/* «Pågår»: en rolig puls, av med redusert bevegelse. */
-.puls {
-  animation: puls 2s ease-in-out infinite;
-}
-@keyframes puls {
-  50% {
-    opacity: 0.35;
-  }
-}
-
 /*
  * Bevegelse (Innstillinger › Utseende, DESIGN.md §8). Dempet: kortere og
  * uten sprett. Av: alt skjer umiddelbart. «Som macOS» følger «Reduser
@@ -1339,9 +1329,8 @@ html {
 }
 .menygruppe {
   padding: 8px 9px 3px;
-  font-size: calc(11px * var(--tekst-skala));
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: calc(12px * var(--tekst-skala));
+  font-weight: 600;
   color: var(--color-blekk-svak);
 }
 .menyskille {

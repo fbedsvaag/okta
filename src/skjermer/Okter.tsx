@@ -1868,7 +1868,7 @@ function Titt({
                     className="text-left font-medium text-vurdering-tekst hover:underline"
                   >
                     {v.tittel}
-                    {v.utkast === 1 && " (utkast)"} →
+                    {v.utkast === 1 && " (utkast)"}
                   </button>
                 ))}
               </span>

@@ -375,7 +375,7 @@ function Mal({
               }
               className="text-[calc(12.5px*var(--tekst-skala))] text-blekk-svak hover:text-blekk hover:underline"
             >
-              {udir} →
+              {udir}
             </button>
           )}
           {liste.length > synlige.length || visAlle ? (

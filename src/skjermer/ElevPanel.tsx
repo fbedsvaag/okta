@@ -1350,7 +1350,7 @@ function Vurderingsrad({
           onClick={onApne}
           className="whitespace-nowrap text-right text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet hover:text-blekk hover:underline"
         >
-          Åpne tidsplanen →
+          Åpne tidsplanen
         </button>
       ) : (
         <span className="text-right font-semibold tabular-nums">

@@ -1114,7 +1114,7 @@ export function KlassekartKart({
                       height: 54 * skala,
                       ...(pf && {
                         background: `color-mix(in srgb, ${pf} 16%, transparent)`,
-                        boxShadow: `inset 3px 0 0 ${pf}`,
+                        boxShadow: `inset 0 0 0 1px ${pf}`,
                       }),
                     }}
                   >

@@ -159,7 +159,7 @@ export function OktKlassekart({
                 onClick={() => onApneFull(data.kart.id)}
                 className="whitespace-nowrap text-[13px] text-aksent hover:underline"
               >
-                Åpne i Plasser og grupper ↗
+                Åpne i Plasser og grupper
               </button>
             </div>
           </>
