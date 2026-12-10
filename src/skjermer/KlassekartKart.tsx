@@ -58,6 +58,10 @@ import { Velger } from "../ui/Velger";
 import { fyllPulter, gruppeorden, PULTFARGER } from "../data/pultfarger";
 import { Gruppebilde } from "./Gruppebilde";
 import { Avtalelinje, useAvtaler } from "./Avtaler";
+import { fjernAvtale, leggTilAvtale } from "../data/onsker";
+import { useArk } from "../ui/Arkstabel";
+import { leggTilAngring } from "../ui/angre";
+import { visToast } from "../ui/Toast";
 
 /**
  * Klassekartet — Plasser (SPEC §4.11, lerretet «Klassekart»).
@@ -137,6 +141,13 @@ export function KlassekartKart({
   const [melding, setMelding] = useState<string | null>(null);
   const [lagret, setLagret] = useState(true);
   const [delMeny, setDelMeny] = useState<{ x: number; y: number } | null>(null);
+  // Høyreklikk på en elev i kartet (33.7).
+  const [plassmeny, setPlassmeny] = useState<{
+    elevId: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const arkstabel = useArk();
 
   const [gruppesett, setGruppesett] = useState<Gruppesett[]>([]);
   const plasser = useMemo(() => plasserIRom(rom?.deler ?? []), [rom]);
@@ -531,6 +542,48 @@ export function KlassekartKart({
     setLagret(false);
   }
 
+  /** L, eller fra menyen: låst blir sittende når det stokkes. */
+  function vekslLas(elevId: string) {
+    if (!plass.has(elevId)) return;
+    const l = new Set(laste);
+    if (l.has(elevId)) l.delete(elevId);
+    else l.add(elevId);
+    setLaste(l);
+    setLagret(false);
+  }
+
+  /** Gruppefargen på én pult fra menyen (25.11), eller ingen. */
+  function settPultfarge(nr: number, f: string | null) {
+    setPultfarge((pf) => {
+      const ny = new Map(pf);
+      if (f) ny.set(nr, f);
+      else ny.delete(nr);
+      lagreFarger(ny);
+      return ny;
+    });
+  }
+
+  /**
+   * «Skal sitte med …» (26.13): en avtale som holdes neste gang det
+   * stokkes, og fjernes når kartet brukes. Finnes bare for fag.
+   */
+  async function sittMed(elevId: string, medElevId: string) {
+    if (kart?.kildeType !== "fag") return;
+    const id = await leggTilAvtale({
+      elevId,
+      medElevId,
+      skolearFagId: kart.kildeId,
+      gjelder: "klassekart",
+      kilde: "jeg",
+    });
+    const a = elevAv.get(elevId);
+    const b = elevAv.get(medElevId);
+    const tekst = `${a?.fornavn ?? "Eleven"} skal sitte med ${b?.fornavn ?? "eleven"} neste gang du stokker`;
+    const angring = { tekst, angre: () => fjernAvtale(id) };
+    leggTilAngring(angring);
+    visToast(tekst, { angring });
+  }
+
   // En elev dras til en annen plass, eller til «ikke til stede»
   // (useDraTil). Kortet følger pekeren, lander på plassen og byttes da.
   // Et trykk uten å dra låser eller låser opp. Esc glir tilbake.
@@ -723,6 +776,106 @@ export function KlassekartKart({
           </button>
         </span>
       </IVerktoylinja>
+
+      {plassmeny &&
+        (() => {
+          const id = plassmeny.elevId;
+          const e = elevAv.get(id);
+          const nr = plass.get(id);
+          if (!e) return null;
+          const andre = [...plass.keys()]
+            .filter((x) => x !== id)
+            .map((x) => elevAv.get(x))
+            .filter((x): x is Kartelev => !!x)
+            .sort((a, b) => a.fornavn.localeCompare(b.fornavn, "nb"));
+          const navn = (x: Kartelev) => `${x.fornavn} ${x.etternavn}`;
+          return (
+            <Kontekstmeny
+              x={plassmeny.x}
+              y={plassmeny.y}
+              tittel={navn(e)}
+              onLukk={() => setPlassmeny(null)}
+            >
+              {!historisk && nr !== undefined && (
+                <>
+                  <Menyvalg
+                    undermeny={andre.map((x) => (
+                      <Menyvalg
+                        key={x.id}
+                        onKlikk={() => flytt(id, plass.get(x.id)!)}
+                      >
+                        {navn(x)}
+                      </Menyvalg>
+                    ))}
+                  >
+                    Bytt plass med
+                  </Menyvalg>
+                  <Menyvalg
+                    tast="L"
+                    hint="stokk hopper over"
+                    onKlikk={() => vekslLas(id)}
+                  >
+                    {laste.has(id) ? "Lås opp plassen" : "Lås plassen"}
+                  </Menyvalg>
+                  <Menyvalg
+                    tast="⌫"
+                    hint="eleven står under Ikke til stede"
+                    onKlikk={() => flytt(id, "borte")}
+                  >
+                    Gjør plassen tom
+                  </Menyvalg>
+                  <Menyskille />
+                  <Menyvalg
+                    undermeny={
+                      <>
+                        {PULTFARGER.map((f, i) => (
+                          <Menyvalg
+                            key={f}
+                            farge={f}
+                            onKlikk={() => {
+                              settPultfarge(nr, f);
+                              setFarge("grupper");
+                            }}
+                          >
+                            {gruppenavn.get(f) ?? `Gruppe ${i + 1}`}
+                          </Menyvalg>
+                        ))}
+                        <Menyskille />
+                        <Menyvalg
+                          farge=""
+                          onKlikk={() => settPultfarge(nr, null)}
+                        >
+                          Ingen farge
+                        </Menyvalg>
+                      </>
+                    }
+                  >
+                    Farge på gruppa
+                  </Menyvalg>
+                  {kart.kildeType === "fag" && (
+                    <Menyvalg
+                      hint="gjelder neste gang"
+                      undermeny={andre.map((x) => (
+                        <Menyvalg
+                          key={x.id}
+                          onKlikk={() => void sittMed(id, x.id)}
+                        >
+                          {navn(x)}
+                        </Menyvalg>
+                      ))}
+                    >
+                      Skal sitte med
+                    </Menyvalg>
+                  )}
+                  <Menyskille />
+                </>
+              )}
+              <Menyvalg tast="↵" onKlikk={() => arkstabel.apneElev(id)}>
+                Åpne elevkort
+              </Menyvalg>
+            </Kontekstmeny>
+          );
+        })()}
 
       {delMeny && (
         <Kontekstmeny
@@ -1028,6 +1181,10 @@ export function KlassekartKart({
                     title={`${e.fornavn} ${e.etternavn}${last ? " (låst)" : ""}`}
                     onPointerDown={(ev) => {
                       ev.preventDefault();
+                      // ctrl-klikk er høyreklikk på Mac (33.1), ikke et trykk.
+                      if (ev.ctrlKey) return;
+                      // Fokus, så L, ⌫ og ↵ virker på plassen etterpå (33.7).
+                      ev.currentTarget.focus({ preventScroll: true });
                       // Med gruppefarger maler et klikk pulten (25.11).
                       if (malPa) return mal(nr, true);
                       // En gammel plassering er dokumentasjon: den står.
@@ -1036,6 +1193,19 @@ export function KlassekartKart({
                     }}
                     data-kart-elev={id}
                     onPointerEnter={malPa ? () => mal(nr, false) : undefined}
+                    onContextMenu={(ev) => {
+                      ev.preventDefault();
+                      setPlassmeny({ elevId: id, x: ev.clientX, y: ev.clientY });
+                    }}
+                    onKeyDown={(ev) => {
+                      if (historisk) return;
+                      if (ev.key.toLowerCase() === "l") vekslLas(id);
+                      else if (ev.key === "Backspace" || ev.key === "Delete")
+                        flytt(id, "borte");
+                      else if (ev.key === "Enter") arkstabel.apneElev(id);
+                      else return;
+                      ev.preventDefault();
+                    }}
                     className={`kartelev absolute flex cursor-grab items-center gap-2 overflow-hidden rounded-[7px] px-2 text-left transition-opacity duration-150 hover:bg-ark/70 ${
                       dra?.flyttet && dra.elevId === id
                         ? "opacity-30"
