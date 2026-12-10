@@ -62,6 +62,7 @@ import { IVerktoylinja } from "../ui/Verktoylinje";
 import {
   dupliserVurdering,
   flyttFrist,
+  karakterraderFor,
   fristvalg,
   type Fristvalg,
 } from "../data/vurderingmeny";
@@ -681,6 +682,17 @@ function Rad({
     visToast(tekst, { angring });
   }
 
+  async function kopierTeams() {
+    if (!vurderingId) return;
+    const { kopierKarakterliste } = await import("./muntlig/eksport");
+    await kopierKarakterliste(
+      r.tittel,
+      await karakterraderFor(vurderingId),
+      true,
+    );
+    visToast(`Karakterlista for «${r.tittel}» er kopiert`);
+  }
+
   const slettetekst =
     "vurdering" in r.apner
       ? "Slett vurderingen…"
@@ -819,6 +831,12 @@ function Rad({
                   <Menylinje>Dupliser til et annet fag</Menylinje>
                 </Menyvalg>
               )}
+              <Menyskille />
+              <Menyvalg onKlikk={() => void kopierTeams()}>
+                <Menylinje under="Karakter og kommentar per elev">
+                  Kopier til Teams
+                </Menylinje>
+              </Menyvalg>
             </>
           )}
           <Menyskille />

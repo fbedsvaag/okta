@@ -95,3 +95,47 @@ export async function flyttFrist(
     varsleVurderinger();
   };
 }
+
+/**
+ * Karakter og kommentar per elev for én vurdering, til «Kopier til Teams»
+ * fra raden i Vurderinger og samtaler (33.6). Samme innhold som Føring og
+ * Karakterer kopierer: navn, karakter (eller levert / ikke levert) og
+ * kommentar. Aldri innsats eller notater.
+ */
+export async function karakterraderFor(
+  vurderingId: string,
+): Promise<
+  { navn: string; oppgave: string; karakter: string; notat: string }[]
+> {
+  const rader = await hent<{
+    fornavn: string;
+    etternavn: string;
+    kode: string | null;
+    leveranse: string | null;
+    kommentar: string | null;
+  }>(
+    `SELECT e.fornavn, e.etternavn, sv.kode, r.leveranse, r.kommentar
+       FROM vurdering v
+       JOIN elev_fag ef ON ef.skolear_fag_id = v.skolear_fag_id
+                       AND ef.slettet IS NULL
+       JOIN elev e ON e.id = ef.elev_id AND e.slettet IS NULL
+       LEFT JOIN vurderingsresultat r ON r.vurdering_id = v.id
+                                     AND r.elev_id = e.id AND r.slettet IS NULL
+       LEFT JOIN skalaverdi sv ON sv.id = r.skalaverdi_id
+      WHERE v.id = $1
+      ORDER BY e.fornavn, e.etternavn`,
+    [vurderingId],
+  );
+  return rader.map((r) => ({
+    navn: `${r.fornavn} ${r.etternavn}`,
+    oppgave: "",
+    karakter:
+      r.kode ??
+      (r.leveranse === "levert"
+        ? "levert"
+        : r.leveranse === "ikke"
+          ? "ikke levert"
+          : ""),
+    notat: r.kommentar?.replace(/\s+/g, " ").trim() ?? "",
+  }));
+}

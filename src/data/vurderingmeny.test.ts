@@ -97,3 +97,26 @@ describe("forslag til ny frist", () => {
     vi.useRealTimers();
   });
 });
+
+describe("Kopier til Teams fra raden (33.6)", () => {
+  it("én rad per elev i faget, med karakter og kommentar", async () => {
+    const { opprettElev, koblePaFag } = await import("./elever");
+    const { settCelle } = await import("./egenkolonne");
+    const { karakterraderFor } = await import("./vurderingmeny");
+    const tony = await opprettElev("Tony", "Soprano");
+    const ada = await opprettElev("Ada", "Ås");
+    await koblePaFag(tony, his);
+    await koblePaFag(ada, his);
+    const v = await opprettVurdering(his, KARAKTER, "Prøve", "skriftlig", null);
+    await settCelle(v, tony, { kode: "5", kommentar: "Godt\nforklart" });
+    expect(await karakterraderFor(v)).toEqual([
+      { navn: "Ada Ås", oppgave: "", karakter: "", notat: "" },
+      {
+        navn: "Tony Soprano",
+        oppgave: "",
+        karakter: "5",
+        notat: "Godt forklart",
+      },
+    ]);
+  });
+});
