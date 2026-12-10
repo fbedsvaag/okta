@@ -1252,14 +1252,27 @@ Tegninger i docs/lerret/: UnslopOktPlanlegging, UnslopFolgOpp, UnslopFagoversikt
 - [x] 41.8 Kopiering til Teams: malen ligger i Innstillinger › Kopiering og kan være ulik fra lærer til lærer. Felt: {uke} {dag} {dato} {tid} {rom} {fag} {tema} {agenda} {lekse}. # = overskrift, **…** = fet. Linjer med tomt felt utelates. Standard: «# Uke {uke}», «# {dag} {dato}, kl. {tid}», «**Agenda:** {agenda}», tom linje, «**Lekse til neste gang:** {lekse}». Kopieres som HTML med ren tekst som reserve. Bare Til elevene, aldri plan, kladd eller elevdata.
 - [x] 41.9 Slett-handlinger ligger i ⋯-menyen og høyreklikk, aldri som løs grå tekst nederst på siden. *Gjort i øktkortet, Føring, muntlig, mentor, fagsiden og samtaletrekkeren.*
 
+## 42. Mot lansering i juleferien (10.12)
+
+Lærere har tid i juleferien, og da skal Økta kunne selges. Rekkefølge:
+høyreklikk (§33) først, så midtprikkene og 38.10, så §0.
+
+- [ ] **42.1 Oppsettfila virker ikke.** Fredrik prøvde den med kolleger i
+  oktober, og det gikk ikke. Finn feilen med en ekte fil mellom to baser
+  før den rettes.
+- [ ] **42.2 Hjemmesiden for salg.** Ny runde mot lansering: hva som
+  selges, til hvem og hvordan. Bildene er fra oktober (lilla og glass), og
+  siden bruker fortsatt Geist. Tegnes før den bygges.
+- [ ] **42.3 Bidragskalkyle for et abonnement.** Pris, kostnader og hva
+  som blir igjen per lærer, inkludert Claude-abonnementet med flere tokens.
+
 ## Ikke nå
 
 Ting som er vurdert og lagt bort med vilje. Står her så de ikke dukker opp
 igjen som nye ideer.
 
-- Mørk modus for det nye fra runde 7–11 (arkene, vurderingsgull,
-  plassholdere, bevegelsesbrettet) — avventer eieren; bruk tokens så det
-  er lett å legge til
+- Mørk modus — nedprioritert 10.12, tas skikkelig senere. Bruk tokens, så
+  det er lett å legge til.
 - Lekse i kalenderen (CalDAV, SPEC §8.1) — avventer; i dag går bare
   agendaen ut
 - Klasseopprykk — avventer; eieren er usikker på om det trengs

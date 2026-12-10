@@ -1,6 +1,6 @@
 # Status
 
-Pr. 2026-12-01 (§28–35, 38.1–38.7, §39–40 og kartleggingens gruppe A og B bygget; siste utgivelse 0.6.0). Beskriver hvor appen faktisk står, ikke hva
+Pr. 2026-12-10 (§28–41 og kartleggingens gruppe A og B bygget; siste utgivelse 0.6.1, intern pre-release for Apple Silicon). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
 **954 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
@@ -8,6 +8,33 @@ den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Prioritert nå (10.12)
+
+Mot lansering i juleferien, når lærere har tid til å se på appen.
+
+1. **Høyreklikk (§33)** — viktigst. Gjenstår 33.3, resten av 33.5, 33.6,
+   33.7, 33.9 og 33.10.
+2. **Midtprikkene og 38.10.** Rundt 180 « · » står igjen i koden, pluss
+   versaler, farget venstrekant og piler på knapper.
+3. **Uleselig database (ARBEIDSLISTE §0).** Basen er ikke ødelagt når den
+   er laget av en nyere versjon; feilskjermen har bare ingen vei ut. Det
+   eneste stedet å bytte database er Innstillinger › Sikkerhetskopi, som
+   ikke kan nås derfra (`App.tsx`, `if (feil)`).
+4. **Oppsettfila virker ikke** hos kolleger (oktober). Finn feilen.
+5. **Hjemmesiden og salg**, med en bidragskalkyle. Bildene er fra oktober
+   og siden bruker fortsatt Geist.
+6. **Mørk modus** er nedprioritert og tas skikkelig senere.
+
+**Nærvær (avgjort 20.10, bekreftet 10.12):** en elev som ikke er skåret,
+var til stede, men læreren har ikke sett noe å vurdere i økta. Bare tast 4
+(«ikke i økta», lagret som `0`) er fravær. Koden regner allerede slik
+(fravær = skåringsrader med `teller_ikke = 1`). SPEC §3.3 (avsnittet «Økta
+er avholdt …») sier fortsatt at elever uten trykk er `0`; forslag til ny
+tekst er gitt Fredrik.
+
+**ARBEIDSLISTE §5–§20** har mange åpne bokser for ting som er bygget (se
+rundene under). Lista er ikke ryddet.
 
 ## Sju sider uten slop, §41 (02.12)
 
@@ -28,7 +55,7 @@ Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
 ## Kartleggingen, gruppe A og B (01.12)
 
 - Alle skjermer er gått gjennom med skjermbilde mot dummybasen
-  (`docs/kartlegging/`, ikke i git). C-sidene er tegnet som §41.
+  (`docs/kartlegging/`, i git fra 07.12; bare oppdiktede elever). C-sidene er tegnet som §41.
 - A, felles: etiketter i vanlig skrift, ikoner uten ruter, fagfiltre som
   tekst, knapper med radius 6, ingen emoji eller esc-pille.
 - B, side for side: I dag, Økter, Kalender, Elever, Vurderinger, Føring
@@ -77,7 +104,8 @@ Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
 - Prøvd i systemets WebKit mot en kopi av dummybasen, med klokka satt til
   13:20 (`?naa=` i prøvebenken). Ikke prøvd i selve appen eller i mørk
   modus.
-- Venter: 38.8–38.11, og SPEC-linjene for tast 4, I dag og oppsettfila.
+- 38.8, 38.9 og 38.11 er bygget senere, og SPEC har tast 4, I dag og
+  `palett_egen`. Gjenstår: 38.10 og midtprikkene (regelen fra 30.11).
 
 ## Sletting, gruppesamtaler og elevkortet (15.11, ARBEIDSLISTE §34–35)
 
@@ -94,8 +122,8 @@ Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
   kortet; utkast er dempet og merket.
 - Prøvd i systemets WebKit mot en kopi av dummybasen (klikk, taster og dra
   med syntetiske pekere). Ikke prøvd i selve appen med mus.
-- Ikke gjort: §35.1 (slå sammen elever), 35.4–35.7, og §33 (høyreklikk).
-  Gruppesamtalen viser ikke «Tidligere i faget» per elev.
+- §35 ble bygget samme dag. §33 (høyreklikk) er delvis bygget 30.11; se
+  «Prioritert nå» øverst. Gruppesamtalen viser ikke «Tidligere i faget» per elev.
 - ARBEIDSLISTE har mange åpne bokser i §5–§20 som er bygget; lista er ikke
   ryddet.
 
@@ -788,7 +816,8 @@ Prøvd i `npm run tauri dev`, skjerm for skjerm mot lerretet.
 
 ## Test-dmg til kolleger (0.2.0)
 
-- **Oppsettfila (§8.2, 5.13):** bygget, men ikke prøvd i appen ennå.
+- **Oppsettfila (§8.2, 5.13):** virket ikke da Fredrik prøvde den med
+  kolleger i oktober. Feilen er ikke funnet.
   Innstillinger › Del oppsett lager og leser inn; veiviseren har «Bruk en
   oppsettfil fra en kollega» med fagene som forslag; dobbeltklikk på
   `.okta` åpner Økta (egen filtype `no.elevtracking.oppsett`).
