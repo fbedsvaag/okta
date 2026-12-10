@@ -266,13 +266,15 @@ export function ArsTavle({
               }}
             >
               <header className="border-b border-linje-svak px-3 pb-2 pt-3">
-                <div
-                  className="mb-2 h-1 rounded-sm"
-                  style={{ background: farge }}
-                />
+                {/* Periodens farge som liten firkant, ingen strek (44.4). */}
                 <b
-                  className={`text-brod font-semibold ${k.periode ? "" : "text-blekk-dempet"}`}
+                  className={`flex items-center gap-2 text-brod font-semibold ${k.periode ? "" : "text-blekk-dempet"}`}
                 >
+                  <span
+                    aria-hidden
+                    className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                    style={{ background: farge }}
+                  />
                   {k.periode ? (
                     <Redigerbartnavn
                       verdi={k.periode.navn}
@@ -292,13 +294,14 @@ export function ArsTavle({
                 )}
               </header>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 py-1">
                 {k.plasser.map((p, j) => {
                   if (p.slag === "ferie")
                     return (
                       <div
                         key={`f-${j}`}
-                        className="px-2 py-0.5 text-etikett italic text-blekk-svak"
+                        // Ferien som grå rad (44.4).
+                        className="my-0.5 rounded-[4px] bg-flate-svak px-2 py-1 text-etikett text-blekk-svak"
                       >
                         {p.navn}
                       </div>
@@ -322,7 +325,8 @@ export function ArsTavle({
                     <div
                       key={okt.id}
                       data-tavle-kort={nr}
-                      className={`grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 rounded-vanlig bg-flate-svak px-2 py-[7px] text-[calc(13px*var(--tekst-skala))]`}
+                      // En rad, ikke et kort (44.4); grepet kommer ved hover.
+                      className={`group grid grid-cols-[10px_58px_minmax(0,1fr)_14px] items-center gap-1.5 border-b border-linje-svak px-2 py-[7px] text-[calc(13px*var(--tekst-skala))] hover:bg-flate-svak`}
                       style={
                         erFra
                           ? {
@@ -347,7 +351,7 @@ export function ArsTavle({
                         className={`select-none text-[11px] tracking-[-1px] ${
                           fast
                             ? "text-transparent"
-                            : "cursor-grab touch-none text-blekk-svakest active:cursor-grabbing"
+                            : "cursor-grab touch-none text-blekk-svakest opacity-0 active:cursor-grabbing group-hover:opacity-100"
                         }`}
                       >
                         ⋮⋮
@@ -428,7 +432,7 @@ export function ArsTavle({
                       onClick={() => void grense(i, "minus")}
                       disabled={k.okter.length <= 1}
                       title="Gi siste økt til neste kolonne"
-                      className="h-[22px] rounded-vanlig bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate disabled:opacity-40"
+                      className="h-[22px] rounded-vanlig px-1.5 text-aksent hover:bg-flate disabled:text-blekk-svak disabled:opacity-60"
                     >
                       − økt
                     </button>
@@ -436,7 +440,7 @@ export function ArsTavle({
                       onClick={() => void grense(i, "pluss")}
                       disabled={kol[i + 1].okter.length <= 1}
                       title="Ta første økt fra neste kolonne"
-                      className="h-[22px] rounded-vanlig bg-ark px-2 shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate disabled:opacity-40"
+                      className="h-[22px] rounded-vanlig px-1.5 text-aksent hover:bg-flate disabled:text-blekk-svak disabled:opacity-60"
                     >
                       + økt
                     </button>
