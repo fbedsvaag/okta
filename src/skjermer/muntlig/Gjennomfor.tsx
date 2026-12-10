@@ -1,3 +1,4 @@
+import { Skarprikk } from "../../ui/Skarprikk";
 import { useEffect, useRef, useState } from "react";
 import { oppdater } from "../../db";
 import { settMotte } from "../../data/samtale";
@@ -77,8 +78,18 @@ export function Gjennomfor({
   const ordskala = data.verdier.some(
     (x) => x.teller_ikke === 0 && x.kode.length > 2,
   );
-  const fersk = useRef({ settKarakter, fraTast, onNeste });
-  fersk.current = { settKarakter, fraTast, onNeste };
+  /** Møtte ikke, eller møtte likevel (M). Videre til neste når den ikke møtte. */
+  async function motteIkke() {
+    if (!samtale) return;
+    const borte = samtale.motte === false;
+    await settMotte(samtale.id, borte);
+    varsleVurderinger();
+    await last();
+    if (!borte) onNeste();
+  }
+
+  const fersk = useRef({ settKarakter, fraTast, onNeste, motteIkke });
+  fersk.current = { settKarakter, fraTast, onNeste, motteIkke };
   useEffect(() => {
     const tast = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -87,6 +98,12 @@ export function Gjennomfor({
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey || iFelt(e.target)) return;
+      // M: møtte ikke (44.1).
+      if (e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        void fersk.current.motteIkke();
+        return;
+      }
       const x = fersk.current.fraTast.get(e.key);
       if (x) {
         e.preventDefault();
@@ -134,9 +151,9 @@ export function Gjennomfor({
   const tidTekst = rad
     ? `${rad.fra}–${rad.til}` +
       (p !== null
-        ? ` · pågår · ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} av ${data.oppsett.samtaleMin}:00`
+        ? `, pågår, ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} av ${data.oppsett.samtaleMin}:00`
         : ferdig
-          ? " · ferdig"
+          ? ", ferdig"
           : "")
     : "";
 
@@ -146,12 +163,12 @@ export function Gjennomfor({
         <button onClick={() => onApneElev(elevId)} title="Åpne elevkortet">
           <Elevfoto
             elevId={elevId}
-            storrelse={52}
+            storrelse={48}
             navn={`${elev.fornavn} ${elev.etternavn}`}
           />
         </button>
         <div className="min-w-0">
-          <div className="truncate text-[24px] font-light tracking-[-.01em]">
+          <div className="truncate text-[20px] font-medium">
             {elev.fornavn} {elev.etternavn}
           </div>
           <div className="text-[13px] tabular-nums text-blekk-svak">
@@ -161,15 +178,11 @@ export function Gjennomfor({
         <span className="flex-1" />
         {samtale && (
           <button
-            onClick={async () => {
-              await settMotte(samtale.id, borte);
-              varsleVurderinger();
-              await last();
-              if (!borte) onNeste();
-            }}
-            className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+            onClick={() => void motteIkke()}
+            className="flex h-[30px] items-center gap-1.5 rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
           >
             {borte ? "Møtte likevel" : "Møtte ikke"}
+            <span className="text-[11px] text-blekk-svak">M</span>
           </button>
         )}
         <button
@@ -189,7 +202,7 @@ export function Gjennomfor({
 
       <div className="grid grid-cols-[minmax(0,1fr)_260px] gap-[22px]">
         <div className="min-w-0">
-          <Overskrift>Trukket oppgave</Overskrift>
+          <Overskrift>Oppgave</Overskrift>
           <div className="flex items-baseline gap-1.5 text-[15px] font-medium">
             {samtale?.tema ? samtale.tema : "Ingen oppgave trukket ennå"}
             {data.kort.some((k) => k.tittel.trim()) && samtale && (
@@ -271,7 +284,7 @@ export function Gjennomfor({
             className={
               ordskala
                 ? "flex flex-col gap-1.5"
-                : "grid grid-cols-[repeat(3,46px)] gap-2"
+                : "grid grid-cols-[repeat(6,38px)] gap-1.5"
             }
           >
             {data.verdier
@@ -289,7 +302,7 @@ export function Gjennomfor({
                     } ${
                       ordskala
                         ? "flex h-9 items-center px-3 text-left text-[calc(13.5px*var(--tekst-skala))]"
-                        : "grid h-[46px] w-[46px] place-items-center text-[17px]"
+                        : "grid h-[38px] w-[38px] place-items-center text-[16px]"
                     }`}
                   >
                     {x.kode}
@@ -315,33 +328,39 @@ export function Gjennomfor({
 
           <div className="mt-[22px]">
             <Overskrift>Tidligere i faget</Overskrift>
-            <div className="text-liten leading-[1.7] text-blekk-dempet">
+            {/* Tittel til venstre, karakter til høyre (44.1). */}
+            <div className="text-liten leading-[1.9] text-blekk-dempet">
               {tidligere?.vurderinger.map((t, i) => (
-                <div key={i}>
-                  {t.tittel}
-                  {t.dato ? ` ${kort2(t.dato)}` : ""} · <b>{t.kode}</b>
+                <div key={i} className="flex items-baseline gap-2">
+                  <span className="min-w-0 flex-1 truncate">
+                    {t.tittel}
+                    {t.dato ? ` ${kort2(t.dato)}` : ""}
+                  </span>
+                  <b className="font-semibold tabular-nums text-blekk">
+                    {t.kode}
+                  </b>
                 </div>
               ))}
               {tidligere && tidligere.innsats.length > 0 && (
-                <div>
-                  Innsats siste {tidligere.innsats.length} økter ·{" "}
-                  {tidligere.innsats.map((f, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        color:
+                <div className="flex items-center gap-2">
+                  <span className="flex-1">Innsats</span>
+                  <span className="inline-flex gap-[3px]">
+                    {tidligere.innsats.map((f, i) => (
+                      <Skarprikk
+                        key={i}
+                        slag={
                           f === "gronn"
-                            ? "var(--color-lys-gronn)"
+                            ? "g"
                             : f === "gul"
-                              ? "var(--color-lys-gul)"
+                              ? "y"
                               : f === "rod"
-                                ? "var(--color-lys-rod)"
-                                : "var(--color-lys-borte)",
-                      }}
-                    >
-                      ●
-                    </span>
-                  ))}
+                                ? "r"
+                                : "o"
+                        }
+                        storrelse={8}
+                      />
+                    ))}
+                  </span>
                 </div>
               )}
               {tidligere &&

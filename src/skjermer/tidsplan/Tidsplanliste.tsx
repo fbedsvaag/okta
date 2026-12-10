@@ -376,14 +376,19 @@ export function Tidsplanliste({
                       <span
                         className={`min-w-0 truncate ${
                           borte
-                            ? "text-blekk-svakest line-through"
+                            ? "text-blekk-dempet"
                             : info.fylt
                               ? "text-blekk-dempet"
                               : ""
                         }`}
                       >
                         {navn.get(r.elevId) ?? "?"}
-                        <small className="mt-px block truncate text-[11.5px] text-blekk-svak no-underline">
+                        {/* «møtte ikke» i rødt (44.1). */}
+                        <small
+                          className={`mt-px block truncate text-[11.5px] ${
+                            borte ? "text-feil" : "text-blekk-svak"
+                          }`}
+                        >
                           {info.under}
                         </small>
                       </span>
@@ -400,10 +405,12 @@ export function Tidsplanliste({
                         </span>
                       ) : (
                         <span
-                          className={`inline-grid h-7 min-w-7 place-items-center justify-self-end rounded-lg px-1.5 text-[13px] font-semibold ${
+                          // Karakteren som tall til høyre (44.1); en rute
+                          // som ikke er fylt ennå, står stiplet.
+                          className={`inline-grid h-7 min-w-7 place-items-center justify-self-end px-1.5 text-[14px] font-semibold tabular-nums ${
                             info.fylt
-                              ? "bg-flate"
-                              : "shadow-[inset_0_0_0_1.5px_var(--color-linje)] [border-style:dashed]"
+                              ? ""
+                              : "rounded-lg shadow-[inset_0_0_0_1.5px_var(--color-linje)] [border-style:dashed]"
                           }`}
                         >
                           {info.merke}
