@@ -74,8 +74,24 @@ export async function byttInnhold(
   til: number,
 ): Promise<boolean> {
   if (fra === til) return false;
-  const spenn = [rekke[fra], rekke[til]];
-  if (spenn.some((o) => o.skaret > 0)) return false;
+  return omfordel(rekke, kilder(fra, til));
+}
+
+/**
+ * Flytter innholdet mellom øktene i rekka etter `kart` (plass → plassen
+ * innholdet kommer fra), med de samme reglene som `byttInnhold`: perioden
+ * står, en frist på den gamle dagen følger med. Brukes av byttet og av
+ * avlysningen (33.5), der innholdet rykker én økt fram i en kjede. Er én
+ * av øktene skåret, skjer ingenting, og svaret er false.
+ */
+export async function omfordel(
+  rekke: Pick<Okt, "id" | "dato" | "skaret">[],
+  kart: Map<number, number>,
+): Promise<boolean> {
+  const spenn = [...new Set([...kart.keys(), ...kart.values()])].map(
+    (i) => rekke[i],
+  );
+  if (spenn.length < 2 || spenn.some((o) => !o || o.skaret > 0)) return false;
   const ider = spenn.map((o) => o.id);
   const plass = ider.map((_, i) => `$${i + 1}`).join(", ");
 
@@ -103,7 +119,7 @@ export async function byttInnhold(
   const malEndr: { okt: string; kode: string; pa: boolean }[] = [];
   const vurdEndr: { okt: string; v: string; pa: boolean }[] = [];
   const frister = new Map<string, string>();
-  for (const [i, k] of kilder(fra, til)) {
+  for (const [i, k] of kart) {
     const mot = rekke[i];
     const kilde = rekke[k];
     const r = rad.get(kilde.id);

@@ -77,6 +77,8 @@ import { leggTilAngring } from "../ui/angre";
 import { kopierTilTeams } from "../data/teamsmal";
 import { visToast } from "../ui/Toast";
 import { Fagbrytere, useSkjulteFag } from "./Fagbrytere";
+import { avlysOkt, kopierInnhold, tommeOkter } from "../data/oktflytt";
+import { byttInnhold } from "../data/tavle";
 
 /**
  * Årsplan — økter, SPEC §4.2.
@@ -146,6 +148,19 @@ export function Okter({
   const [meny, setMeny] = useState<{ okt: Okt; x: number; y: number } | null>(
     null,
   );
+  // De tomme øktene i faget til økta menyen gjelder, til «Dupliser til»
+  // (33.5). Hentes når menyen åpnes.
+  const [menyTomme, setMenyTomme] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!meny) return;
+    let gjeldende = true;
+    void tommeOkter(rekkeFor(meny.okt.skolearFagId).map((o) => o.id)).then(
+      (t) => gjeldende && setMenyTomme(t),
+    );
+    return () => {
+      gjeldende = false;
+    };
+  }, [meny]);
   // Fagene som er skjult under «Alle fag», huskes for lista (17.1).
   const [skjultFag, vekslFag] = useSkjulteFag("okter_skjulte_fag");
   // Perioden lista er filtrert på (merkelappene over lista).
@@ -208,6 +223,109 @@ export function Okter({
       tekst,
       angre: async () => {
         await byttOkter(a.id, b.id);
+        await last();
+      },
+    };
+    leggTilAngring(angring);
+    visToast(tekst, { angring });
+  }
+
+  /** Øktene i faget, i rekkefølge: rekka innholdet flyttes langs (33.5). */
+  function rekkeFor(skolearFagId: string): Okt[] {
+    const nokkel = (o: Okt) => `${o.dato} ${o.klokkeslett ?? ""}`;
+    return okter
+      .filter((o) => o.skolearFagId === skolearFagId)
+      .sort((a, b) => nokkel(a).localeCompare(nokkel(b)));
+  }
+
+  /**
+   * Flytter innholdet i økta til en annen økt i faget (33.5). Står det
+   * noe der, bytter de to, som på tavla: perioden står, og en frist på
+   * den gamle dagen følger med.
+   */
+  async function flyttInnhold(okt: Okt, mal: Okt) {
+    const rekke = rekkeFor(okt.skolearFagId);
+    const fra = rekke.findIndex((o) => o.id === okt.id);
+    const til = rekke.findIndex((o) => o.id === mal.id);
+    if (!(await byttInnhold(rekke, fra, til))) {
+      visToast("Skårede økter ligger fast");
+      return;
+    }
+    await last();
+    setBlink(new Set([okt.id, mal.id]));
+    window.setTimeout(() => setBlink(new Set()), 950);
+    const tekst =
+      `«${okt.tema || "Innholdet"}» er flyttet til ${ukedag(mal.dato)} ${kortDato(mal.dato)}` +
+      (mal.tema ? `, og «${mal.tema}» til ${kortDato(okt.dato)}` : "");
+    const angring = {
+      tekst,
+      angre: async () => {
+        await byttInnhold(rekke, fra, til);
+        await last();
+      },
+    };
+    leggTilAngring(angring);
+    visToast(tekst, { angring });
+  }
+
+  /** Kopierer innholdet til en tom økt i faget (33.5, ⌘D). */
+  async function dupliser(okt: Okt, mal?: Okt) {
+    if (!mal) {
+      const rekke = rekkeFor(okt.skolearFagId);
+      const etter = rekke.slice(rekke.findIndex((o) => o.id === okt.id) + 1);
+      const tomme = await tommeOkter(etter.map((o) => o.id));
+      mal = etter.find((o) => tomme.has(o.id));
+    }
+    if (!mal) {
+      visToast("Det er ingen tom økt etter denne å kopiere til");
+      return;
+    }
+    const tilbake = await kopierInnhold(okt.id, mal.id);
+    await last();
+    setValgt(mal.id);
+    setBlink(new Set([mal.id]));
+    window.setTimeout(() => setBlink(new Set()), 950);
+    const tekst = `«${okt.tema || "Innholdet"}» er kopiert til ${ukedag(mal.dato)} ${kortDato(mal.dato)}`;
+    const angring = {
+      tekst,
+      angre: async () => {
+        await tilbake();
+        await last();
+      },
+    };
+    leggTilAngring(angring);
+    visToast(tekst, { angring });
+  }
+
+  /**
+   * Avlyser økta (33.5): datoen står, og innholdet rykker én økt fram, til
+   * den første tomme. Skårede økter ligger fast og hoppes over.
+   */
+  async function avlys(okt: Okt) {
+    const rekke = rekkeFor(okt.skolearFagId);
+    const svar = await avlysOkt(
+      rekke,
+      rekke.findIndex((o) => o.id === okt.id),
+    );
+    if (!svar.ok) {
+      visToast(
+        svar.grunn === "skaret"
+          ? "Skårede økter ligger fast"
+          : svar.grunn === "tom"
+            ? "Økta er tom, så det er ingenting å skyve"
+            : "Det er ingen tom økt å skyve innholdet inn i. Legg til en økt først.",
+      );
+      return;
+    }
+    await last();
+    const til = rekke.find((o) => o.id === svar.til);
+    const tekst = `${ukedag(okt.dato)} ${kortDato(okt.dato)} er avlyst. Innholdet er skjøvet fram${
+      til ? ` til ${ukedag(til.dato)} ${kortDato(til.dato)}` : ""
+    }.`;
+    const angring = {
+      tekst,
+      angre: async () => {
+        await svar.angre();
         await last();
       },
     };
@@ -631,6 +749,7 @@ export function Okter({
                   perioder.filter((p) => p.skolearFagId === o.skolearFagId)
                 }
                 onBytt={(a, b) => void bytt(a, b)}
+                onDupliser={(o) => void dupliser(o)}
                 blink={blink}
                 onPeriode={(o, periode) => {
                   // Klikker man perioden på en valgt rad, gjelder valget
@@ -665,6 +784,39 @@ export function Okter({
                   (o) => o.skolearFagId === okt.skolearFagId,
                 );
                 const neste = iFaget[iFaget.indexOf(okt) + 1];
+                // Målene for flytting og duplisering: øktene etter denne i
+                // faget, uansett filter. Skårede ligger fast.
+                const rekke = rekkeFor(okt.skolearFagId);
+                const etter = rekke
+                  .slice(rekke.findIndex((o) => o.id === okt.id) + 1)
+                  .filter((o) => o.skaret === 0);
+                const nesteOkt = etter[0];
+                const uke = ukenummer(okt.dato);
+                const nesteUke = etter.find(
+                  (o) => ukenummer(o.dato) !== uke && o !== nesteOkt,
+                );
+                const andre = etter
+                  .filter((o) => o !== nesteOkt && o !== nesteUke)
+                  .slice(0, 6);
+                const tommeEtter = etter
+                  .filter((o) => menyTomme.has(o.id))
+                  .slice(0, 6);
+                const dag = (o: Okt) => `${ukedag(o.dato)} ${kortDato(o.dato)}`;
+                const flyttvalg = (o: Okt, navn?: string) => (
+                  <Menyvalg
+                    key={o.id}
+                    hint={
+                      navn
+                        ? `${dag(o)}, ${o.tema || "tom"}`
+                        : o.tema
+                          ? `bytter med «${o.tema}»`
+                          : "tom"
+                    }
+                    onKlikk={() => void flyttInnhold(okt, o)}
+                  >
+                    {navn ?? dag(o)}
+                  </Menyvalg>
+                );
                 return (
                   <Kontekstmeny
                     x={meny.x}
@@ -692,6 +844,51 @@ export function Okter({
                         Bytt med neste økt
                       </Menyvalg>
                     )}
+                    {nesteOkt && (
+                      <Menyvalg
+                        undermeny={
+                          <>
+                            {flyttvalg(nesteOkt, "Neste økt")}
+                            {nesteUke && flyttvalg(nesteUke, "Neste uke")}
+                            {andre.length > 0 && <Menyskille />}
+                            {andre.map((o) => flyttvalg(o))}
+                          </>
+                        }
+                      >
+                        Flytt innholdet til
+                      </Menyvalg>
+                    )}
+                    {tommeEtter.length > 0 ? (
+                      <Menyvalg
+                        tast={visTast("⌘D")}
+                        undermeny={tommeEtter.map((o) => (
+                          <Menyvalg
+                            key={o.id}
+                            hint="tom"
+                            onKlikk={() => void dupliser(okt, o)}
+                          >
+                            {dag(o)}
+                          </Menyvalg>
+                        ))}
+                      >
+                        Dupliser til
+                      </Menyvalg>
+                    ) : (
+                      <Menyvalg
+                        tast={visTast("⌘D")}
+                        hint="ingen tom økt etter denne"
+                        onKlikk={() => void dupliser(okt)}
+                      >
+                        Dupliser
+                      </Menyvalg>
+                    )}
+                    <Menyvalg
+                      hint="datoen står, innholdet skyves"
+                      onKlikk={() => void avlys(okt)}
+                    >
+                      Avlys økta
+                    </Menyvalg>
+                    <Menyskille />
                     <Menyvalg
                       onKlikk={async () => {
                         await kopierTilTeams(okt);
@@ -798,6 +995,7 @@ function Liste({
   onMerkAlle,
   onApneVurdering,
   onMeny,
+  onDupliser,
   onKryss,
   onKryssAlle,
   periodevalg,
@@ -828,6 +1026,8 @@ function Liste({
   /** muntlig: trekningen i Samtaler; ellers vurderingskortet */
   onApneVurdering: (v: OktVurdering) => void;
   onMeny: (okt: Okt, x: number, y: number) => void;
+  /** ⌘D: innholdet til neste tomme økt i faget (33.5) */
+  onDupliser: (okt: Okt) => void;
   /** avkrysningen i raden; spenn: ⇧ holdt inne */
   onKryss: (id: string, spenn: boolean) => void;
   onKryssAlle: () => void;
@@ -1070,6 +1270,14 @@ function Liste({
       return;
     }
     if ((e.target as HTMLElement).closest("input, textarea, select")) return;
+    if (hovedtast(e) && e.key.toLowerCase() === "d") {
+      const okt = okter.find((o) => o.id === valgt);
+      if (okt) {
+        e.preventDefault();
+        onDupliser(okt);
+      }
+      return;
+    }
     if (hovedtast(e) && e.key.toLowerCase() === "a") {
       e.preventDefault();
       onMerkAlle();
