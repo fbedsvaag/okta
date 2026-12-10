@@ -57,6 +57,7 @@ import { useArk } from "../ui/Arkstabel";
 import { lyttVurderinger, varsleVurderinger } from "../data/endringer";
 import { Velger } from "../ui/Velger";
 import { useLagretInnstilling } from "../ui/useLagretInnstilling";
+import { useTomromsmeny } from "../ui/tomrom";
 import { IVerktoylinja } from "../ui/Verktoylinje";
 import {
   dupliserVurdering,
@@ -136,6 +137,7 @@ export function Vurderinger({
     (v) => v.join(","),
   );
   const [ny, setNy] = useState<Vurderingstype | null>(null);
+  const tomrom = useTomromsmeny();
   const ark = useArk();
 
   async function last() {
@@ -231,7 +233,43 @@ export function Vurderinger({
   const utkast = synlige.filter((r) => r.utkast);
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col overflow-auto">
+    <div
+      onContextMenu={tomrom.onContextMenu}
+      className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col overflow-auto"
+    >
+      {tomrom.pos && (
+        <Kontekstmeny
+          x={tomrom.pos.x}
+          y={tomrom.pos.y}
+          onLukk={tomrom.lukk}
+        >
+          {fag.length > 0 && (
+            <>
+              <Menyvalg onKlikk={() => setNy("skriftlig")}>
+                Ny skriftlig prøve
+              </Menyvalg>
+              <Menyvalg onKlikk={() => setNy("muntlig")}>
+                Ny muntlig vurdering
+              </Menyvalg>
+              <Menyvalg onKlikk={() => setNy("innlevering")}>
+                Ny innlevering
+              </Menyvalg>
+            </>
+          )}
+          {harMentor && (
+            <Menyvalg
+              onKlikk={() =>
+                void opprettRunde(
+                  skolearId,
+                  rundenavn(iDag(), MENTORORD.samtaler),
+                ).then((id) => ark.apneRunde(id))
+              }
+            >
+              Ny runde med {MENTORORD.samtaler.toLowerCase()}
+            </Menyvalg>
+          )}
+        </Kontekstmeny>
+      )}
       <IVerktoylinja>
         {arNavn && (
           <span className="text-[calc(14px*var(--tekst-skala))] tabular-nums text-blekk-svak">

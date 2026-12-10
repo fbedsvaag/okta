@@ -68,17 +68,23 @@ export async function settPeriodeMedAngre(
 
 type Apen = "periode" | "tid" | "lekse" | "vurdering" | "flytt" | null;
 
+/** Det høyreklikk på en av de valgte øktene kan be linja om (33.10). */
+export type Oktvalghandling = Exclude<Apen, null> | "slett";
+
 export function Oktvalg({
   valgte,
   perioder,
   onEndret,
   onTom,
+  foresporsel,
 }: {
   valgte: Okt[];
   /** alle periodene i året; de som passer faget, filtreres her */
   perioder: Periode[];
   onEndret: () => void;
   onTom: () => void;
+  /** fra høyreklikk-menyen: åpne et av valgene, eller slett (33.10) */
+  foresporsel?: { hva: Oktvalghandling; nr: number } | null;
 }) {
   const [apen, setApen] = useState<Apen>(null);
   const fagene = new Set(valgte.map((o) => o.skolearFagId));
@@ -110,6 +116,12 @@ export function Oktvalg({
     window.addEventListener("keydown", tast);
     return () => window.removeEventListener("keydown", tast);
   }, [valgte.length]);
+
+  useEffect(() => {
+    if (!foresporsel || valgte.length === 0) return;
+    if (foresporsel.hva === "slett") void slett();
+    else setApen(foresporsel.hva);
+  }, [foresporsel?.nr]);
 
   /** Endrer felter på alle, og legger igjen en angring med det de hadde. */
   async function endreAlle(

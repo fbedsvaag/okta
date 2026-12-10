@@ -71,7 +71,11 @@ import { enLinje, forrigeOkt } from "../data/dagen";
 import { hovedtast, harModifikator, tast as visTast } from "../ui/taster";
 import { useIdag } from "../ui/useIdag";
 import { Avkrysning, nyttValg } from "../ui/Flervalg";
-import { Oktvalg, settPeriodeMedAngre } from "./Oktvalg";
+import {
+  Oktvalg,
+  settPeriodeMedAngre,
+  type Oktvalghandling,
+} from "./Oktvalg";
 import { DRATID, useDra } from "../ui/dra";
 import { leggTilAngring } from "../ui/angre";
 import { kopierTilTeams } from "../data/teamsmal";
@@ -79,6 +83,7 @@ import { visToast } from "../ui/Toast";
 import { Fagbrytere, useSkjulteFag } from "./Fagbrytere";
 import { avlysOkt, kopierInnhold, tommeOkter } from "../data/oktflytt";
 import { byttInnhold } from "../data/tavle";
+import { useTomromsmeny } from "../ui/tomrom";
 
 /**
  * Årsplan — økter, SPEC §4.2.
@@ -151,6 +156,14 @@ export function Okter({
   // De tomme øktene i faget til økta menyen gjelder, til «Dupliser til»
   // (33.5). Hentes når menyen åpnes.
   const [menyTomme, setMenyTomme] = useState<Set<string>>(new Set());
+  // Høyreklikk på en av flere valgte økter ber linja nederst om et valg.
+  const [valgForesporsel, setValgForesporsel] = useState<{
+    hva: Oktvalghandling;
+    nr: number;
+  } | null>(null);
+  const tomrom = useTomromsmeny();
+  const beLinja = (hva: Oktvalghandling) =>
+    setValgForesporsel((f) => ({ hva, nr: (f?.nr ?? 0) + 1 }));
   useEffect(() => {
     if (!meny) return;
     let gjeldende = true;
@@ -679,8 +692,21 @@ export function Okter({
             månedene festet seg til DEN i stedet for til denne. */}
           <div
             ref={rullesone}
+            onContextMenu={tomrom.onContextMenu}
             className="min-h-0 flex-1 scroll-pt-[64px] overflow-auto"
           >
+            {tomrom.pos && (
+              <Kontekstmeny
+                x={tomrom.pos.x}
+                y={tomrom.pos.y}
+                onLukk={tomrom.lukk}
+              >
+                <Menyvalg onKlikk={() => setLagerNy(true)}>Ny økt</Menyvalg>
+                <Menyvalg onKlikk={() => setLagerSerie(true)}>
+                  Ny serie
+                </Menyvalg>
+              </Kontekstmeny>
+            )}
             {okter.length === 0 && !lagerNy && !lagerSerie ? (
               <Tomtilstand
                 tekst={
@@ -776,7 +802,36 @@ export function Okter({
               />
             )}
 
+            {meny && merket.has(meny.okt.id) && merket.size > 1 && (
+              // Flere valgt (33.10): bare det som gir mening for alle, de
+              // samme valgene som linja nederst.
+              <Kontekstmeny
+                x={meny.x}
+                y={meny.y}
+                tittel={`${merket.size} økter`}
+                onLukk={() => setMeny(null)}
+              >
+                <Menyvalg tast="P" onKlikk={() => beLinja("periode")}>
+                  Periode …
+                </Menyvalg>
+                <Menyvalg tast="T" onKlikk={() => beLinja("tid")}>
+                  Tid og rom …
+                </Menyvalg>
+                <Menyvalg tast="L" onKlikk={() => beLinja("lekse")}>
+                  Lekse …
+                </Menyvalg>
+                <Menyvalg tast="V" onKlikk={() => beLinja("vurdering")}>
+                  Vurdering …
+                </Menyvalg>
+                <Menyvalg onKlikk={() => beLinja("flytt")}>Flytt …</Menyvalg>
+                <Menyskille />
+                <Menyvalg farlig onKlikk={() => beLinja("slett")}>
+                  Slett {merket.size} økter
+                </Menyvalg>
+              </Kontekstmeny>
+            )}
             {meny &&
+              !(merket.has(meny.okt.id) && merket.size > 1) &&
               (() => {
                 const okt = meny.okt;
                 // Neste økt i faget, slik lista står (33.5).
@@ -937,6 +992,7 @@ export function Okter({
               perioder={perioder}
               onEndret={() => void last()}
               onTom={() => setMerket(new Set())}
+              foresporsel={valgForesporsel}
             />
 
             {okter.length > 0 && (

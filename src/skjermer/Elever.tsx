@@ -45,6 +45,7 @@ import {
   nyttValg,
 } from "../ui/Flervalg";
 import { visToast } from "../ui/Toast";
+import { useTomromsmeny } from "../ui/tomrom";
 import { Skarprikk } from "../ui/Skarprikk";
 import { hovedtast } from "../ui/taster";
 import {
@@ -403,6 +404,72 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
     );
   }
 
+
+  // Valgene for fag og klasse, i menyen over linja og i høyreklikk (33.10).
+  const fagvalg = (
+    <>
+      {fag.map((f) => {
+        const har = valgteElever.filter((e) =>
+          e.fagIder.includes(f.id),
+        ).length;
+        return (
+          <Menyvalg key={f.id} onKlikk={() => void fagForValgte(f, true)}>
+            <Menylinje
+              under={
+                har === valgteElever.length
+                  ? "Alle står der fra før"
+                  : har > 0
+                    ? `${har} står der fra før`
+                    : undefined
+              }
+            >
+              <span className="inline-flex items-center gap-2">
+                <Fagfirkant farge={f.farge} />
+                Legg i {f.kode}
+              </span>
+            </Menylinje>
+          </Menyvalg>
+        );
+      })}
+      {fag.some((f) =>
+        valgteElever.some((e) => e.fagIder.includes(f.id)),
+      ) && <Menyskille />}
+      {fag
+        .filter((f) => valgteElever.some((e) => e.fagIder.includes(f.id)))
+        .map((f) => (
+          <Menyvalg
+            key={f.id}
+            farlig
+            onKlikk={() => void fagForValgte(f, false)}
+          >
+            <Menylinje>Ta ut av {f.kode}</Menylinje>
+          </Menyvalg>
+        ))}
+    </>
+  );
+  const klassevalg = (
+    <>
+      {klasser.map((k) => (
+        <Menyvalg key={k.id} onKlikk={() => void klasseForValgte(k)}>
+          <Menylinje>Flytt til {k.navn}</Menylinje>
+        </Menyvalg>
+      ))}
+      {klasser.length > 0 && <Menyskille />}
+      <Menyvalg onKlikk={() => void klasseForValgte(null)}>
+        <Menylinje under="Mentormerket følger klassen og faller bort">
+          Ingen klasse
+        </Menylinje>
+      </Menyvalg>
+    </>
+  );
+  const tomrom = useTomromsmeny();
+  // Høyreklikk på en rad: én elev, eller alle de valgte (33.10).
+  const [radmeny, setRadmeny] = useState<{
+    id: string;
+    x: number;
+    y: number;
+  } | null>(null);
+
   const trengerOppfolging = synlige.filter(
     (e) => tall.get(e.id)?.glipper || forfalte.has(e.id),
   ).length;
@@ -652,7 +719,22 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
             <span />
           </div>
 
-          <div className="min-h-0 flex-1 overflow-auto pb-6">
+          <div
+            onContextMenu={tomrom.onContextMenu}
+            className="min-h-0 flex-1 overflow-auto pb-6"
+          >
+            {tomrom.pos && (
+              <Kontekstmeny
+                x={tomrom.pos.x}
+                y={tomrom.pos.y}
+                onLukk={tomrom.lukk}
+              >
+                <Menyvalg tast="N" onKlikk={() => setNyApen(true)}>
+                  Ny elev
+                </Menyvalg>
+                <Menyvalg onKlikk={onLimInn}>Lim inn liste</Menyvalg>
+              </Kontekstmeny>
+            )}
             <div ref={liste} className="relative">
               {/* Hover glir fra rad til rad (10.3). */}
               <Hovermarkor
@@ -700,6 +782,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
                       glipper={tall.get(e.id)?.glipper ?? false}
                       forfalt={forfalte.has(e.id)}
                       onApne={() => apneElev(e.id)}
+                      onMeny={(x, y) => setRadmeny({ id: e.id, x, y })}
                     />
                   ))}
                 </div>
@@ -745,49 +828,64 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
           Slett
         </Linjeknapp>
       </Flervalgslinje>
+      {radmeny &&
+        (() => {
+          const e = elever.find((x) => x.id === radmeny.id);
+          if (!e) return null;
+          const lukk = () => setRadmeny(null);
+          if (valgte.has(e.id) && valgte.size > 1)
+            return (
+              <Kontekstmeny
+                x={radmeny.x}
+                y={radmeny.y}
+                tittel={flere(valgte.size)}
+                onLukk={lukk}
+              >
+                <Menyvalg undermeny={fagvalg}>Fag</Menyvalg>
+                <Menyvalg undermeny={klassevalg}>Klasse</Menyvalg>
+                <Menyvalg onKlikk={() => void mentorForValgte()}>
+                  {valgteErMentor ? "Ikke mentorelever" : "Mentorelever"}
+                </Menyvalg>
+                <Menyskille />
+                <Menyvalg farlig onKlikk={() => void slettValgte()}>
+                  Slett {flere(valgte.size)} …
+                </Menyvalg>
+              </Kontekstmeny>
+            );
+          return (
+            <Kontekstmeny
+              x={radmeny.x}
+              y={radmeny.y}
+              tittel={`${e.fornavn} ${e.etternavn}`}
+              onLukk={lukk}
+            >
+              <Menyvalg tast="↵" onKlikk={() => apneElev(e.id)}>
+                Åpne elevkort
+              </Menyvalg>
+              <Menyvalg
+                hint="⇧-klikk velger et spenn"
+                onKlikk={() => {
+                  setValgte((f) => {
+                    const ny = new Set(f);
+                    if (ny.has(e.id)) ny.delete(e.id);
+                    else ny.add(e.id);
+                    return ny;
+                  });
+                  sistValgt.current = e.id;
+                }}
+              >
+                {valgte.has(e.id) ? "Fjern fra valget" : "Velg"}
+              </Menyvalg>
+            </Kontekstmeny>
+          );
+        })()}
       {valgmeny?.hva === "fag" && (
         <Kontekstmeny
           x={valgmeny.x}
           y={Math.max(8, valgmeny.y)}
           onLukk={() => setValgmeny(null)}
         >
-          {fag.map((f) => {
-            const har = valgteElever.filter((e) =>
-              e.fagIder.includes(f.id),
-            ).length;
-            return (
-              <Menyvalg key={f.id} onKlikk={() => void fagForValgte(f, true)}>
-                <Menylinje
-                  under={
-                    har === valgteElever.length
-                      ? "Alle står der fra før"
-                      : har > 0
-                        ? `${har} står der fra før`
-                        : undefined
-                  }
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Fagfirkant farge={f.farge} />
-                    Legg i {f.kode}
-                  </span>
-                </Menylinje>
-              </Menyvalg>
-            );
-          })}
-          {fag.some((f) =>
-            valgteElever.some((e) => e.fagIder.includes(f.id)),
-          ) && <Menyskille />}
-          {fag
-            .filter((f) => valgteElever.some((e) => e.fagIder.includes(f.id)))
-            .map((f) => (
-              <Menyvalg
-                key={f.id}
-                farlig
-                onKlikk={() => void fagForValgte(f, false)}
-              >
-                <Menylinje>Ta ut av {f.kode}</Menylinje>
-              </Menyvalg>
-            ))}
+          {fagvalg}
         </Kontekstmeny>
       )}
       {valgmeny?.hva === "klasse" && (
@@ -796,17 +894,7 @@ Skåringene og vurderingene deres i faget blir liggende, og kommer tilbake om el
           y={Math.max(8, valgmeny.y)}
           onLukk={() => setValgmeny(null)}
         >
-          {klasser.map((k) => (
-            <Menyvalg key={k.id} onKlikk={() => void klasseForValgte(k)}>
-              <Menylinje>Flytt til {k.navn}</Menylinje>
-            </Menyvalg>
-          ))}
-          {klasser.length > 0 && <Menyskille />}
-          <Menyvalg onKlikk={() => void klasseForValgte(null)}>
-            <Menylinje under="Mentormerket følger klassen og faller bort">
-              Ingen klasse
-            </Menylinje>
-          </Menyvalg>
+          {klassevalg}
         </Kontekstmeny>
       )}
     </div>
@@ -857,6 +945,7 @@ function Elevlinje({
   glipper,
   forfalt,
   onApne,
+  onMeny,
 }: {
   /** nettopp lagt til: glir inn med et blink */
   ny: boolean;
@@ -870,6 +959,8 @@ function Elevlinje({
   glipper: boolean;
   forfalt: boolean;
   onApne: () => void;
+  /** høyreklikk (33.10) */
+  onMeny: (x: number, y: number) => void;
 }) {
   const navn = `${elev.fornavn} ${elev.etternavn}`;
   return (
@@ -879,6 +970,10 @@ function Elevlinje({
       data-hover
       onClick={onApne}
       onKeyDown={(e) => e.key === "Enter" && onApne()}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onMeny(e.clientX, e.clientY);
+      }}
       className={`${RUTENETT} relative z-[1] h-[46px] cursor-default border-b border-linje-svak px-2.5 text-[calc(14px*var(--tekst-skala))] ${
         valgt ? "bg-valgt" : ""
       } ${ny ? "elev-inn" : ""}`}
