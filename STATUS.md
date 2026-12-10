@@ -9,6 +9,17 @@ den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
 
+## Egne kolonner og deling med eleven, §43 (10.12)
+
+- Migrasjon 044 legger til `vurdering.fort_inn`, `innforing` og
+  `vis_i_kalender` (bare nye felt, test i `migrering044.test.ts`). En
+  kolonne ført inn i Karakterer er en vanlig vurdering; «teller» er vekta.
+- Kolonnene holdes utenfor fristene på I dag, Vurderinger og samtaler,
+  fagoversikten og den automatiske koblingen til økter. Kalenderstrømmen og
+  CalDAV leser aldri vurderinger (test i `egenkolonne.test.ts`).
+- {neste} og {nestetema} i kopimalen. «Del med eleven» i elevpanelet.
+- Ikke prøvd i selve appen; bare tester og typesjekk.
+
 ## Prioritert nå (10.12)
 
 Mot lansering i juleferien, når lærere har tid til å se på appen.

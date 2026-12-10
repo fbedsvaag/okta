@@ -1276,6 +1276,18 @@ Tegninger: docs/lerret/UnslopKarakterer.dc.html, UnslopElevkort.dc.html (Del med
 - 43.5 Prinsipp (bekreftet 4.12): læreren kan alltid ta ut sine egne data. Regelen om at innsats ikke kopieres til Teams gjelder bare det som vises for flere elever samtidig (klassekart, grupper, bilde til elevene).
 - 43.6 Kopimalen (41.8) får feltene {neste} (dag og dato for neste økt i samme fag) og {nestetema}. Standardmalen sier «**Lekse til {neste}:** {lekse}». Finnes ingen neste økt, utelates linja.
 
+Bygget 10.12: 43.1–43.3 (migrasjon 044: `fort_inn`, `innforing`, `vis_i_kalender`; «teller» er vekta, 0 = teller ikke), 43.4 i elevpanelet i økta, 43.6. Kolonnene står i Karakterer, på elevkortet og i månedskalenderen. Gjenstår: kolonnene i ukevisningen og i Året (Året viser bare vurderinger knyttet til økter), og «Del med eleven» på det store elevkortet.
+
+## 44. Fire skjermer til (10.12) — tegnet
+Tegninger i docs/lerret/: UnslopMuntligGjennomfor, UnslopOkter, UnslopAret, UnslopNyVurdering, UnslopKlassekart.
+
+- 44.1 Muntlig, Gjennomfør: tidsplanen til venstre (gjennomførte rader viser karakteren til høyre, «møtte ikke» i rødt, valgt rad svakt blå), eleven til høyre. Hode: bilde 48 px, navn, tid og rom, «Møtte ikke (M)» og «Neste elev (⌘↵)». Hovedkolonne: Oppgave (som tekst, ingen terning), Kriterier med avkrysning og antall, Notat. Smal kolonne: Karakter som 1–6-knapper med tast, «Tidligere i faget».
+- 44.2 Muntlig, Resultater: tabell over hele bredden (ingen tidsplan ved siden av): Elev, Dag, Oppgave, Kriterier, Karakter, Notat. Over tabellen: «18 av 24 har fått karakter», snitt og fordeling 1–6 som små søyler. Kopier tabell. Karakterene står også i Karakterer.
+- 44.3 Økter som liste: ingen avkrysningskolonne (velg med shift- eller ⌘-klikk), fagfilter som avkrysning med fagfarge, ikke piller. Nå-strek med «I dag, man 30.11». Vurdering som farget ord, ikke gul rad. Periode med liten prikk og fullt navn. Ny økt er hovedknappen, Årsplan og + Serie er tekstknapper. «Fagene i år» som fane til høyre.
+- 44.4 Året som tavle: periodene som kolonner uten kort og uten fargestreker; overskrift med periodens farge som liten firkant, datoer og kompetansemål som grå tekst. Økter som rader med grep ved hover; tema skrives rett inn. Ferier som grå rad. «− økt / + økt» som tekstknapper nederst. Tidslinje / Tavle som faner, Ny periode og Skriv ut årsplanen som tekstknapper.
+- 44.5 Ny vurdering: dialog i utfyllingsrekkefølge: fag, navn; type (Skriftlig / Muntlig / Praktisk / Ført inn); når; skala; hvem (Én og én / I grupper › bruk lagrede grupper eller lag nye); teller i karaktergrunnlaget; vis i kalenderen (ført inn bare for læreren). Kriterier, oppgaver og tidsplan legges til under Planlegg etterpå.
+- 44.6 Klassekart: kartlista og rommene i en smal kolonne til venstre, kartet til høyre. Fra kateteret / Fra elevene og Farge (Ingen / Dagens skår / Grupper) som faner. Pultene er hvite med bilde og navn; grupper vises som svak tone med tynn kant i gruppefargen, ingen fargestreker. «Tavle, du står her» nederst sett fra kateteret. Ikke til stede vises som linje over kartet og gjennomstreket på plassen. Dra for å bytte plass (dra.ts), høyreklikk for å låse. Stokk er hovedknappen, Del er meny. I økta åpnes samme kart i panelet ved siden av elevlista, ikke som ark.
+
 ## Ikke nå
 
 Ting som er vurdert og lagt bort med vilje. Står her så de ikke dukker opp
