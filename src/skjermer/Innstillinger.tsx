@@ -114,10 +114,12 @@ export function Innstillinger({
   onApneSkoleruta,
   startSide,
   oppsettTekst,
+  oppsettFeil,
   onOppsettLest,
 }: {
   /** en oppsettfil åpnet med dobbeltklikk: vises under Del med kollegaer */
   oppsettTekst?: string | null;
+  oppsettFeil?: string | null;
   onOppsettLest?: () => void;
   skolear: Skolear;
   fag: FagIAr[];
@@ -136,8 +138,8 @@ export function Innstillinger({
     return s && s in SIDENAVN ? (s as Sideid) : "generelt";
   });
   useEffect(() => {
-    if (oppsettTekst) setSide("del");
-  }, [oppsettTekst]);
+    if (oppsettTekst || oppsettFeil) setSide("del");
+  }, [oppsettTekst, oppsettFeil]);
 
   // Markøren i undermenyen glir til siden som er valgt (360 ms).
   const meny = useRef<HTMLDivElement>(null);
@@ -354,6 +356,7 @@ export function Innstillinger({
                   <DelOppsett
                     harAr={!!skolear}
                     startTekst={oppsettTekst}
+                    startFeil={oppsettFeil}
                     onImportert={() => {
                       onOppsettLest?.();
                       onEndret();

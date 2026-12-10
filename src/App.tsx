@@ -851,6 +851,7 @@ export default function App() {
                 {visning === "innstillinger" && (
                   <Innstillinger
                     oppsettTekst={apnetFil.tekst}
+                    oppsettFeil={apnetFil.feil}
                     onOppsettLest={apnetFil.glem}
                     skolear={skolear}
                     fag={fag}

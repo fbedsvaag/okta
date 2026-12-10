@@ -106,6 +106,16 @@ export function Veiviser({
 
       <main className="my-4 mr-4 min-w-0 flex-1 overflow-auto rounded-ark bg-ark px-12 py-12 shadow-[var(--shadow-panel)]">
         <div className="max-w-2xl">
+          {/* Alltid en vei tilbake, også til et annet valg i første steg
+              (42.1). Det som er lagret, står. */}
+          {steg > 0 && steg < 4 && (
+            <button
+              onClick={() => setSteg(steg - 1)}
+              className="mb-4 text-liten text-blekk-dempet hover:text-blekk"
+            >
+              Tilbake til {STEG[steg - 1]}
+            </button>
+          )}
           {steg === 0 && (
             <StegVelkommen
               onSelv={() => setSteg(1)}
@@ -180,6 +190,10 @@ function StegVelkommen({
   onImportert: (r: { skolearId: string | null; oppsett: Oppsett }) => void;
 }) {
   const [fil, setFil] = useState(!!startTekst || !!startFeil);
+  // Fila kan komme fra Finder etter at steget er vist (42.1).
+  useEffect(() => {
+    if (startTekst || startFeil) setFil(true);
+  }, [startTekst, startFeil]);
   return (
     <section>
       <h1 className="text-[calc(30px*var(--tekst-skala))] font-light leading-tight tracking-overskrift">
@@ -206,13 +220,9 @@ function StegVelkommen({
           </button>
           {fil && (
             <div className="mt-4">
-              {startFeil && (
-                <p className="mb-3 text-liten text-feil" role="alert">
-                  {startFeil}
-                </p>
-              )}
               <Oppsettimport
                 startTekst={startTekst}
+                startFeil={startFeil}
                 knappetekst="Legg inn og gå videre"
                 onImportert={onImportert}
               />
