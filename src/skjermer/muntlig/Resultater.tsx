@@ -6,11 +6,20 @@ import type { Muntligdata } from "./MuntligArk";
 import { kopierKarakterliste, renTekst, type Resultatrad } from "./eksport";
 
 /**
- * Resultater (28.5): elev, oppgave, karakter og notat som ren tekst.
+ * Resultater (28.5, 44.2): tabellen over hele bredden med elev, dag,
+ * oppgave, kriterier, karakter og notat, og over den hvor mange som har fått
+ * karakter, snittet og fordelingen 1–6. Klikk en rad for å åpne samtalen.
  * «Skriv ut tilbakemeldinger» gir ett ark per elev med oppgaven, de valgte
  * nivåene i rubrikken, karakteren og notatet.
  */
-export function Resultater({ data }: { data: Muntligdata }) {
+export function Resultater({
+  data,
+  onApne,
+}: {
+  data: Muntligdata;
+  /** åpner samtalen med eleven under Gjennomfør */
+  onApne?: (elevId: string) => void;
+}) {
   const [kopiert, setKopiert] = useState(false);
   const [skriver, setSkriver] = useState(false);
   const verdi = new Map(data.verdier.map((v) => [v.id, v]));
@@ -48,16 +57,92 @@ export function Resultater({ data }: { data: Muntligdata }) {
   const r = data.oppsett.rubrikk;
   const krit = kriterierMedTekst(r);
 
+  // Oppsummeringen over tabellen (44.2).
+  const dagFor = new Map(data.dager.map((d) => [d.id, d.dato]));
+  const fort = rader.filter((x) => x.karakter).length;
+  const ikke = rader.filter((x) => x.oppgave === "møtte ikke").length;
+  const tall = rader
+    .map((x) => Number.parseInt(x.karakter, 10))
+    .filter((n) => n >= 1 && n <= 6);
+  const snitt = tall.length
+    ? (tall.reduce((a, b) => a + b, 0) / tall.length)
+        .toFixed(1)
+        .replace(".", ",")
+    : null;
+  const fordeling = [1, 2, 3, 4, 5, 6].map(
+    (k) => tall.filter((n) => n === k).length,
+  );
+  const hoyest = Math.max(1, ...fordeling);
+  const kriterier = (elevId: string) => {
+    if (krit.length === 0) return "";
+    const valg = data.resultater.get(elevId)?.rubrikkvalg ?? {};
+    const n = krit.filter((k) => valg[k.id]).length;
+    return n ? `${n} av ${krit.length}` : "–";
+  };
+
   return (
     <div>
-      <div className="mb-2 text-[calc(13px*var(--tekst-skala))] font-semibold text-blekk">
-        Resultater
+      <div className="mb-4 flex flex-wrap items-end gap-6">
+        <div className="text-brod">
+          <b className="font-semibold">
+            {fort} av {rader.length} har fått karakter.
+          </b>{" "}
+          <span className="text-blekk-dempet">
+            {ikke > 0 && `${ikke} møtte ikke, `}
+            {rader.length - fort - ikke} gjenstår.
+          </span>
+        </div>
+        {snitt && (
+          <div className="text-brod">
+            <b className="text-[20px] font-medium tabular-nums">{snitt}</b>{" "}
+            <span className="text-blekk-dempet">snitt så langt</span>
+          </div>
+        )}
+        {tall.length > 0 && (
+          <div className="flex items-end gap-1.5" aria-label="Fordeling 1–6">
+            {fordeling.map((n, i) => (
+              <div key={i} className="flex flex-col items-center gap-0.5">
+                <span className="text-[10.5px] tabular-nums text-blekk-svak">
+                  {n}
+                </span>
+                <span
+                  className="block w-4 rounded-[2px] bg-aksent/60"
+                  style={{ height: Math.max(2, (n / hoyest) * 28) }}
+                />
+                <span className="text-[11px] tabular-nums text-blekk-dempet">
+                  {i + 1}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+        <span className="flex-1" />
+        <button
+          onClick={() => setSkriver(true)}
+          className="h-[30px] rounded-vanlig px-3 text-[13px] text-blekk-dempet hover:bg-flate hover:text-blekk"
+        >
+          Skriv ut tilbakemeldinger
+        </button>
+        <button
+          onClick={async () => {
+            await kopierKarakterliste(data.vurdering.tittel, rader, true);
+            setKopiert(true);
+            window.setTimeout(() => setKopiert(false), 1500);
+          }}
+          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
+        >
+          {kopiert ? "Kopiert ✓" : "Kopier tabell"}
+        </button>
       </div>
       <table className="w-full border-collapse text-[13px]">
         <thead>
-          <tr className="text-etikettfelt text-left text-[11px] text-blekk-svak">
+          <tr className="text-left text-[12px] text-blekk-svak">
             <th className="py-1.5 pr-3 font-medium">Elev</th>
+            <th className="py-1.5 pr-3 font-medium">Dag</th>
             <th className="py-1.5 pr-3 font-medium">Oppgave</th>
+            {krit.length > 0 && (
+              <th className="py-1.5 pr-3 font-medium">Kriterier</th>
+            )}
             <th className="py-1.5 pr-3 font-medium">Karakter</th>
             <th className="py-1.5 font-medium">Notat</th>
           </tr>
@@ -70,17 +155,30 @@ export function Resultater({ data }: { data: Muntligdata }) {
             return (
               <tr
                 key={x.elevId}
-                className="border-t border-linje-svak align-top"
+                onClick={() => onApne?.(x.elevId)}
+                className={`border-t border-linje-svak align-top ${
+                  onApne ? "cursor-pointer hover:bg-flate-svak" : ""
+                }`}
               >
                 <td className="whitespace-nowrap py-2 pr-3">{x.navn}</td>
+                <td className="whitespace-nowrap py-2 pr-3 tabular-nums text-blekk-dempet">
+                  {(() => {
+                    const s = data.samtale.get(x.elevId);
+                    const dato = s ? dagFor.get(s.samtaledagId) : undefined;
+                    return dato ? kortdag(dato) : "–";
+                  })()}
+                </td>
                 <td className="py-2 pr-3 text-blekk-dempet">
                   {mott ? x.oppgave || "–" : "–"}
                 </td>
+                {krit.length > 0 && (
+                  <td className="whitespace-nowrap py-2 pr-3 tabular-nums text-blekk-dempet">
+                    {mott ? kriterier(x.elevId) : ""}
+                  </td>
+                )}
                 <td className="py-2 pr-3 font-medium tabular-nums">
                   {!mott ? (
-                    <span className="font-normal text-blekk-dempet">
-                      møtte ikke
-                    </span>
+                    <span className="font-normal text-feil">møtte ikke</span>
                   ) : x.karakter ? (
                     x.karakter
                   ) : (
@@ -93,24 +191,10 @@ export function Resultater({ data }: { data: Muntligdata }) {
           })}
         </tbody>
       </table>
-      <div className="mt-3.5 flex gap-2">
-        <button
-          onClick={() => setSkriver(true)}
-          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
-        >
-          Skriv ut tilbakemeldinger
-        </button>
-        <button
-          onClick={async () => {
-            await kopierKarakterliste(data.vurdering.tittel, rader, true);
-            setKopiert(true);
-            window.setTimeout(() => setKopiert(false), 1500);
-          }}
-          className="h-[30px] rounded-vanlig border border-linje-sterk bg-ark px-3 text-[13px] hover:bg-flate"
-        >
-          {kopiert ? "Kopiert ✓" : "Kopier karakterlista"}
-        </button>
-      </div>
+      <p className="mt-3 text-liten text-blekk-svak">
+        Karakterene står også i Karakterer for {data.vurdering.fagKode}. Klikk
+        en rad for å åpne samtalen.
+      </p>
 
       {skriver &&
         createPortal(
@@ -164,4 +248,13 @@ export function Resultater({ data }: { data: Muntligdata }) {
         )}
     </div>
   );
+}
+
+/** «tor 22.4» */
+function kortdag(dato: string): string {
+  const d = new Date(`${dato}T12:00:00`);
+  const dag = d
+    .toLocaleDateString("nb-NO", { weekday: "short" })
+    .replace(/\.$/, "");
+  return `${dag} ${d.getDate()}.${d.getMonth() + 1}`;
 }

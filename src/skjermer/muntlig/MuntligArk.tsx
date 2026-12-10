@@ -336,7 +336,20 @@ export function MuntligArk({
           tidsplan={tidsplan}
         />
       )}
-      {modus !== "plan" && (
+      {/* Resultater over hele bredden, uten tidsplanen (44.2). */}
+      {modus === "res" && (
+        <div className="min-h-0 flex-1 overflow-auto px-8 pb-5 pt-4">
+          <Resultater
+            data={data}
+            onApne={(id) => {
+              setFerdig(false);
+              setValgt(id);
+              setModus("gj");
+            }}
+          />
+        </div>
+      )}
+      {modus === "gj" && (
         <div
           className={`grid min-h-0 flex-1 gap-[26px] px-8 pt-4 ${
             // Gruppene trenger plass til navnene ved siden av hverandre.
@@ -429,7 +442,6 @@ export function MuntligArk({
                 Ingen tidsplan ennå. Sett den opp under Planlegg.
               </p>
             )}
-            {modus === "res" && <Resultater data={data} />}
           </div>
         </div>
       )}
