@@ -602,7 +602,7 @@ export function OktPanel({
               className="uten-fokusring min-w-0 flex-1 overflow-auto px-[22px] pt-3 outline-none"
             >
               {/*
-                «Elever, 9 av 16 skåret, 1 borte» og filteret til høyre
+                «Elever, 9 av 16 skåret, 1 elev med fravær» og filteret til høyre
                 (30.3). Fremdrift, ikke statistikk (DESIGN.md §12).
               */}
               <div className="mx-2 mb-2 mt-1 flex items-center gap-2.5 text-[calc(12.5px*var(--tekst-skala))] text-blekk-dempet">
@@ -612,7 +612,8 @@ export function OktPanel({
                 {elever.length > 0 && (
                   <span className="tabular-nums">
                     {antallSkaret - antallBorte} av{" "}
-                    {elever.length - antallBorte} skåret, {antallBorte} borte
+                    {elever.length - antallBorte} skåret, {antallBorte}{" "}
+                    {antallBorte === 1 ? "elev" : "elever"} med fravær
                   </span>
                 )}
                 <span className="flex-1" />

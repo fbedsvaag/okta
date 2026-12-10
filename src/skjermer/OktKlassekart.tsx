@@ -114,7 +114,7 @@ export function OktKlassekart({
                 Klassekart{data.kart.romNavn ? `, ${data.kart.romNavn}` : ""}
               </b>
               <span className="whitespace-nowrap text-etikett tabular-nums text-blekk-svak">
-                {elever.length - borte.size} til stede, {borte.size} borte,{" "}
+                {elever.length - borte.size} til stede, {borte.size} med fravær,{" "}
                 {skaret} skåret
               </span>
               <span className="flex-1" />
