@@ -61,3 +61,27 @@ export async function gjenopprettFra(sti: string): Promise<void> {
   await (await db()).close();
   await invoke("gjenopprett_fra", { sti, tidsstempel });
 }
+
+/**
+ * Som `gjenopprettFra`, men fra feilskjermen (§0): basen kunne ikke åpnes,
+ * så det finnes ingen tilkobling å lukke. Å prøve `db()` her ville bare
+ * gitt samme feil en gang til.
+ */
+export async function gjenopprettUtenTilkobling(sti: string): Promise<void> {
+  const tidsstempel = naa().replace(/[:T]/g, "-");
+  await invoke("gjenopprett_fra", { sti, tidsstempel });
+}
+
+/**
+ * Starter med en ny, tom base (§0). Den gamle legges i backup-mappa og kan
+ * hentes tilbake under Sikkerhetskopi. Appen starter på nytt.
+ */
+export async function startTomBase(): Promise<void> {
+  const tidsstempel = naa().replace(/[:T]/g, "-");
+  await invoke("start_tom_base", { tidsstempel });
+}
+
+/** Stien til arbeidsfila, til «Vis i Finder». */
+export async function hentArbeidsfilsti(): Promise<string> {
+  return invoke<string>("arbeidsfilsti");
+}

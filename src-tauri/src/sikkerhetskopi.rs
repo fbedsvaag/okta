@@ -174,8 +174,41 @@ pub fn gjenopprett_fra(
         return Err("Fila er allerede arbeidsfila.".into());
     }
 
+    sikre_og_fjern(&app, &mal, &tidsstempel)?;
+    fs::copy(&kilde, &mal).map_err(|e| format!("klarte ikke skrive arbeidsfila: {e}"))?;
+
+    app.restart();
+}
+
+/// Starter med en ny, tom base (ARBEIDSLISTE §0): arbeidsfila legges i
+/// `backup/` som ved en gjenoppretting, og fjernes. Ved neste oppstart
+/// lager SQL-pluginen en tom base med migrasjonene, og veiviseren starter.
+/// Den gamle fila kan hentes tilbake under Sikkerhetskopi.
+///
+/// Brukes fra feilskjermen, når basen ikke kan åpnes. Det finnes da ingen
+/// tilkobling å lukke.
+#[tauri::command]
+pub fn start_tom_base(app: AppHandle, tidsstempel: String) -> Result<(), String> {
+    let mal = arbeidsfil(&app)?;
+    sikre_og_fjern(&app, &mal, &tidsstempel)?;
     if mal.exists() {
-        let trygg = backupmappe(&app)?.join(format!("for-gjenoppretting-{tidsstempel}.sqlite"));
+        fs::remove_file(&mal).map_err(|e| format!("klarte ikke flytte arbeidsfila: {e}"))?;
+    }
+    app.restart();
+}
+
+/// Stien til arbeidsfila, til «Vis i Finder» på feilskjermen.
+#[tauri::command]
+pub fn arbeidsfilsti(app: AppHandle) -> Result<String, String> {
+    Ok(arbeidsfil(&app)?.to_string_lossy().into_owned())
+}
+
+/// Legger arbeidsfila med loggfilene i `backup/` under navnet
+/// `for-gjenoppretting-<tid>`, og fjerner loggfilene ved arbeidsfila.
+/// Selve arbeidsfila blir stående; den skrives over eller fjernes etterpå.
+fn sikre_og_fjern(app: &AppHandle, mal: &PathBuf, tidsstempel: &str) -> Result<(), String> {
+    if mal.exists() {
+        let trygg = backupmappe(app)?.join(format!("for-gjenoppretting-{tidsstempel}.sqlite"));
         fs::copy(&mal, &trygg)
             .map_err(|e| format!("klarte ikke sikre den nåværende basen: {e}"))?;
 
@@ -201,10 +234,7 @@ pub fn gjenopprett_fra(
             fs::remove_file(&f).map_err(|e| format!("klarte ikke fjerne {f:?}: {e}"))?;
         }
     }
-
-    fs::copy(&kilde, &mal).map_err(|e| format!("klarte ikke skrive arbeidsfila: {e}"))?;
-
-    app.restart();
+    Ok(())
 }
 
 #[cfg(test)]

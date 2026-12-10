@@ -401,6 +401,8 @@ pub fn run() {
             sikkerhetskopi::rydd_sikkerhetskopier,
             sikkerhetskopi::sikkerhetskopimappe,
             sikkerhetskopi::gjenopprett_fra,
+            sikkerhetskopi::start_tom_base,
+            sikkerhetskopi::arbeidsfilsti,
             caldav::caldav_lagre_passord,
             caldav::caldav_har_passord,
             caldav::caldav_glem_passord,

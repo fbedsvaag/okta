@@ -41,6 +41,7 @@ import { leggTilAngring } from "./ui/angre";
 import { idag } from "./db";
 import { Verktoylinjespor } from "./ui/Verktoylinje";
 import { Veiviser } from "./skjermer/Veiviser";
+import { Databasefeil } from "./skjermer/Databasefeil";
 import { IDag } from "./skjermer/IDag";
 import { Elever } from "./skjermer/Elever";
 import { Aret } from "./skjermer/Aret";
@@ -558,14 +559,7 @@ export default function App() {
     return startCaldav(skolear);
   }, [skolear?.id]);
 
-  if (feil) {
-    return (
-      <main className="p-8 font-mono text-brod text-feil">
-        <p className="font-semibold">Databasen svarte ikke som forventet:</p>
-        <pre className="mt-2 whitespace-pre-wrap">{feil}</pre>
-      </main>
-    );
-  }
+  if (feil) return <Databasefeil feil={feil} />;
 
   if (laster) return <main className="p-8 text-brod text-blekk-svak">…</main>;
 

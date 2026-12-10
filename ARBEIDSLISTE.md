@@ -19,7 +19,7 @@ Kryss av underveis. Legg nye punkter nederst i riktig bolk, ikke øverst.
 Dette er ikke en irritasjon. Det er en database som kan bli utilgjengelig,
 og det finnes allerede baser med den døde pekeren i seg.
 
-- [ ] **Uleselig database låser appen.** Når den valgte basen ikke kan åpnes,
+- [x] **Uleselig database låser appen.** Når den valgte basen ikke kan åpnes,
   viser Økta bare «Databasen svarte ikke som forventet» og feilteksten, uten
   knapp, meny eller vei ut. Sett 08.12 på MBP14 etter formatering: v0.6.0
   åpnet en base fra en nyere bygg og stoppet på `migration 41 was previously
@@ -28,6 +28,11 @@ og det finnes allerede baser med den døde pekeren i seg.
   Fila som feilet skal ikke røres. Gjenkjenn «basen er nyere enn appen» og si
   det i klartekst: «Denne databasen er laget med en nyere versjon av Økta.
   Oppdater appen.» Kritisk før betaen.
+  Gjort 10.12 (`skjermer/Databasefeil.tsx`): Prøv igjen, Vis i Finder,
+  sikkerhetskopiene med Åpne, Velg en annen database og Start med en tom
+  base. Fila som feilet røres ikke før du velger noe, og legges da i
+  backup-mappa (`for-gjenoppretting-…`) som ved en vanlig gjenoppretting.
+  Feilen fra sqlx står under Detaljer. Ikke prøvd i en bygget app.
 
 ## 1. Layout — én ordentlig runde
 
@@ -1257,9 +1262,15 @@ Tegninger i docs/lerret/: UnslopOktPlanlegging, UnslopFolgOpp, UnslopFagoversikt
 Lærere har tid i juleferien, og da skal Økta kunne selges. Rekkefølge:
 høyreklikk (§33) først, så midtprikkene og 38.10, så §0.
 
-- [ ] **42.1 Oppsettfila virker ikke.** Fredrik prøvde den med kolleger i
+- [x] **42.1 Oppsettfila virker ikke.** Fredrik prøvde den med kolleger i
   oktober, og det gikk ikke. Finn feilen med en ekte fil mellom to baser
   før den rettes.
+  Gjort 10.12: fila fra dummybasen gikk riktig inn i en tom base, i
+  datalaget og i veiviseren. Feilen satt rundt: feil under lesingen
+  forsvant (så det så ut som ingenting skjedde), en dobbeltklikket fil som
+  ikke kunne leses ga ingen melding når appen var satt opp, og det fantes
+  ingen Avbryt, Velg en annen fil eller Tilbake. Alt det er på plass. Ikke
+  prøvd i en bygget app med en kollega ennå.
 - [ ] **42.2 Hjemmesiden for salg.** Ny runde mot lansering: hva som
   selges, til hvem og hvordan. Bildene er fra oktober (lilla og glass), og
   siden bruker fortsatt Geist. Tegnes før den bygges.
