@@ -97,7 +97,7 @@ export function OktKlassekart({
       <div className="fixed inset-0 z-30" onMouseDown={onLukk} />
       <div
         data-esc-forst
-        className="okt-kart-inn absolute left-0 top-[calc(100%+8px)] z-40 w-[720px] max-w-[calc(100vw-80px)] rounded-[18px] bg-ark px-[18px] pb-3.5 pt-4 text-blekk shadow-[0_22px_60px_rgba(28,28,26,.24),0_0_0_1px_rgba(28,28,26,.07)]"
+        className="okt-kart-inn absolute right-0 top-[calc(100%+8px)] z-40 w-[720px] max-w-full rounded-[18px] bg-ark px-[18px] pb-3.5 pt-4 text-blekk shadow-[0_22px_60px_rgba(28,28,26,.24),0_0_0_1px_rgba(28,28,26,.07)]"
         onClick={(e) => e.stopPropagation()}
       >
         {data === undefined ? null : data === null ? (

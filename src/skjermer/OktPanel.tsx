@@ -423,13 +423,15 @@ export function OktPanel({
         under; stripa med «40 min igjen» i blått i begge fanene.
       */}
       <header className="shrink-0 px-8 pt-5">
-        <div className="flex min-w-0 items-center gap-3">
+        {/* Kortene under Klassekart og Vurdering festes til høyre i raden,
+            så de aldri går ut over arket. */}
+        <div className="relative flex min-w-0 items-center gap-3">
           <span className="flex min-w-0 items-center gap-2 text-[calc(14px*var(--tekst-skala))] text-blekk-dempet">
             <Fagfirkant farge={okt.farge} />
             {okt.fagKode}
           </span>
           <span className="flex-1" />
-          <span className="relative">
+          <span>
             <button
               onClick={() => {
                 setVurdApen(false);
@@ -473,7 +475,7 @@ export function OktPanel({
               />
             )}
           </span>
-          <span className="relative">
+          <span>
             <button
               onClick={() => {
                 setKartApen(false);
