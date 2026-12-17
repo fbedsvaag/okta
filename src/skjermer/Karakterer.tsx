@@ -54,6 +54,8 @@ export function Karakterer({
     y: number;
     tittel: string;
     tekst: string;
+    /** kortet står over raden, ikke under */
+    over: boolean;
   } | null>(null);
   const [kopiert, setKopiert] = useState(false);
   // «+» etter siste kolonne: en kolonne du fører inn selv (43.1).
@@ -154,8 +156,10 @@ export function Karakterer({
     const c = e.currentTarget.getBoundingClientRect();
     if (!o) return;
     const deler: string[] = [];
-    if (!r?.kode) deler.push("Ikke ført ennå.");
-    else deler.push(`Karakter ${r.kode}.`);
+    if (r?.kode) deler.push(`Karakter ${r.kode}.`);
+    else if (r?.leveranse === "levert") deler.push("Levert.");
+    else if (r?.leveranse === "ikke") deler.push("Ikke levert.");
+    else deler.push("Ikke ført ennå.");
     const rub = lesRubrikk(v.rubrikk);
     if (rub && r) {
       const valgte = kriterierMedTekst(rub)
@@ -167,9 +171,12 @@ export function Karakterer({
       if (valgte.length) deler.push(`Rubrikk: ${valgte.join(", ")}.`);
     }
     if (r?.kommentar) deler.push(`Kommentar: ${renTekst(r.kommentar)}`);
+    // Nederst i tabellen står kortet over raden, så det ikke kuttes.
+    const under = c.bottom + 110 < o.bottom;
     setPop({
       x: c.left - o.left - 60,
-      y: c.bottom - o.top + 6,
+      y: under ? c.bottom - o.top + 6 : c.top - o.top - 6,
+      over: !under,
       tittel: `${elev.fornavn} ${elev.etternavn}, ${v.tittel}`,
       tekst: deler.join(" "),
     });
@@ -325,7 +332,11 @@ export function Karakterer({
                         <td
                           key={v.id}
                           className="py-1.5 text-center"
-                          onPointerEnter={(ev) => visPop(ev, v, e)}
+                          // En kolonne du fører inn selv, viser alt i
+                          // cella; kortet ville ligget over raden under.
+                          onPointerEnter={
+                            v.fortInn ? undefined : (ev) => visPop(ev, v, e)
+                          }
                           onPointerLeave={() => setPop(null)}
                         >
                           {v.fortInn ? (
@@ -480,7 +491,11 @@ export function Karakterer({
         {pop && (
           <div
             className="pointer-events-none absolute z-10 w-[260px] rounded-xl bg-ark px-3 py-2.5 text-liten shadow-[0_12px_32px_rgba(28,28,26,.18),0_0_0_1px_rgba(28,28,26,.07)]"
-            style={{ left: Math.max(0, pop.x), top: pop.y }}
+            style={{
+              left: Math.max(0, pop.x),
+              top: pop.y,
+              transform: pop.over ? "translateY(-100%)" : undefined,
+            }}
           >
             <b className="font-medium">{pop.tittel}</b>
             <div className="mt-1 text-blekk-dempet">{pop.tekst}</div>

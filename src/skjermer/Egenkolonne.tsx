@@ -254,10 +254,12 @@ export function Egencelle({
   const felt =
     "rounded-md bg-transparent px-1 py-1 outline-none placeholder:text-blekk-svakest hover:bg-flate-svak focus:bg-ark focus:shadow-[inset_0_0_0_1.5px_var(--color-aksent)]";
 
+  /** Svaret er false når karakteren ikke finnes på skalaen. */
   async function lagre(endring: Parameters<typeof settCelle>[2]) {
-    if (!(await settCelle(v.id, elevId, endring)))
-      visToast(`«${endring.kode}» finnes ikke på skalaen`);
+    const ok = await settCelle(v.id, elevId, endring);
+    if (!ok) visToast(`«${endring.kode}» finnes ikke på skalaen`);
     onLagret();
+    return ok;
   }
 
   if (v.innforing === "avkrysning")
@@ -281,8 +283,13 @@ export function Egencelle({
       defaultValue={r?.kode ?? ""}
       placeholder="–"
       onBlur={(e) => {
-        const ny = e.target.value.trim();
-        if (ny !== (r?.kode ?? "")) void lagre({ kode: ny });
+        const felt = e.target;
+        const ny = felt.value.trim();
+        if (ny === (r?.kode ?? "")) return;
+        // Det som ikke ble lagret, skal ikke bli stående som om det var det.
+        void lagre({ kode: ny }).then((ok) => {
+          if (!ok) felt.value = r?.kode ?? "";
+        });
       }}
       onKeyDown={taster("a")}
       className={`${felt} w-10 text-center text-[14px] font-semibold tabular-nums`}

@@ -90,7 +90,9 @@ export async function finnFjoraret(
                   WHERE vo.vurdering_id = v.id AND vo.slettet IS NULL),
                 v.frist) AS dato
          FROM vurdering v
-        WHERE v.skolear_fag_id = $1 AND v.slettet IS NULL
+        -- Kolonner ført inn i Karakterer (43.2) ligger ikke i noen økt, og
+        -- ville blitt vanlige vurderinger her.
+        WHERE v.skolear_fag_id = $1 AND v.slettet IS NULL AND v.fort_inn = 0
         ORDER BY dato`,
       [f.skolearFagId],
     ),

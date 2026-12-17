@@ -454,7 +454,10 @@ export type Vurderingsvalg = {
   oktIder: string[];
 };
 
-/** Vurderingene i faget, til «Vurdering»-valget på økta. */
+/**
+ * Vurderingene i faget, til «Vurdering»-valget på økta. Kolonner ført inn i
+ * Karakterer (43.2) er holdt utenfor Økta og knyttes ikke til økter.
+ */
 export async function hentVurderingsvalg(
   skolearFagId: string,
 ): Promise<Vurderingsvalg[]> {
@@ -469,7 +472,7 @@ export async function hentVurderingsvalg(
             (SELECT group_concat(vo.okt_id) FROM vurdering_okt vo
               WHERE vo.vurdering_id = v.id AND vo.slettet IS NULL) AS oktIder
        FROM vurdering v
-      WHERE v.skolear_fag_id = $1 AND v.slettet IS NULL
+      WHERE v.skolear_fag_id = $1 AND v.slettet IS NULL AND v.fort_inn = 0
       ORDER BY v.frist IS NULL, v.frist, v.tittel`,
     [skolearFagId],
   );
