@@ -17,7 +17,10 @@ dummybase, og mot en tom base for oppsettet). Arbeidet ligger på grenen
 
 - **Øktkortet:** kortene under Klassekart (K) og Vurdering (V) gikk ut over
   arket; de festes nå til høyre i raden. «Lær navnene» fra økta dekker hele
-  vinduet.
+  vinduet. Med elevpanelet åpent i et smalt vindu (1024) ble elevlista
+  klemt til «A…»; panelet tar nå høyst 62 %, lista viser navnet, og
+  skåreknappene i panelet følger ordet og brytes (også for skalaer med
+  flere verdier enn trafikklyset).
 - **Karakterer:** egne kolonner har ikke svevekort (det la seg over cellene
   du skrev i); en karakter som ikke finnes på skalaen, blir ikke stående i
   cella. Kolonnene står ikke under «Knytt til en vurdering» i økta og blir
@@ -41,8 +44,10 @@ dummybase, og mot en tom base for oppsettet). Arbeidet ligger på grenen
 - Sett, ikke rettet: se rapporten til Fredrik 21.12 (veiviseren kan ikke
   gjenopptas etter at skoleåret er laget; skoleruta må fylles ut for hånd;
   «Avlys økta» gjør ingenting når året er fullt; nå-streken går gjennom
-  tittelen på økta som pågår; en React-advarsel fra notat-editoren sett én
-  gang under utvikling og ikke gjenskapt).
+  tittelen på økta som pågår). En React-advarsel fra notat-editoren
+  («Cannot update a component while rendering») dukket opp to ganger i
+  benken og lot seg ikke gjenskape; stakken går gjennom WebKits
+  fjernstyring, så den er trolig et utslag av benken, ikke appen.
 
 ## Egne kolonner og deling med eleven, §43 (10.12)
 

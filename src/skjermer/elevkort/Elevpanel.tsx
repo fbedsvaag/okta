@@ -207,7 +207,7 @@ export function Elevpanel({
       aria-label={`Elevkort: ${elev.fornavn} ${elev.etternavn}`}
       // Esc lukker panelet, ikke økta (Arkstabel lar det være).
       data-esc-forst
-      className="flex w-[600px] shrink-0 flex-col overflow-auto border-l border-linje-svak px-8 pb-6 pt-5 text-[calc(14px*var(--tekst-skala))]"
+      className="flex w-[600px] max-w-[62%] shrink-0 flex-col overflow-auto border-l border-linje-svak px-8 pb-6 pt-5 text-[calc(14px*var(--tekst-skala))]"
     >
       {/* Hodet (40.2): bildet, navnet størst på kortet, og hvem eleven er. */}
       <div className="flex items-center gap-3.5">
@@ -259,7 +259,9 @@ export function Elevpanel({
             </span>
           )}
         </div>
-        <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.45fr)] gap-1.5">
+        {/* Bredden følger ordet, og knappene brytes til ny linje når det
+            blir trangt eller skalaen har flere verdier enn trafikklyset. */}
+        <div className="flex flex-wrap gap-1.5">
           {denne.valg.map((v) => {
             const pa = denne.valgt === v.id;
             return (
@@ -267,14 +269,14 @@ export function Elevpanel({
                 key={v.id}
                 aria-pressed={pa}
                 onClick={() => denne.onVelg(v.id)}
-                className={`flex h-9 items-center gap-2 rounded-vanlig px-2.5 text-left ${
+                className={`flex h-9 flex-1 items-center gap-2 whitespace-nowrap rounded-vanlig px-2.5 text-left ${
                   pa
                     ? "bg-valgt font-medium shadow-[inset_0_0_0_1.5px_var(--color-aksent)]"
                     : "bg-ark shadow-[inset_0_0_0_1px_var(--color-linje)] hover:bg-flate"
                 }`}
               >
                 <Skarprikk slag={v.slag} storrelse={12} />
-                <span className="min-w-0 flex-1 truncate">{v.navn}</span>
+                <span className="flex-1">{v.navn}</span>
                 {v.tast && <Tast>{v.tast}</Tast>}
               </button>
             );

@@ -601,7 +601,9 @@ export function OktPanel({
               tabIndex={0}
               onKeyDown={tastetrykk}
               aria-label="Elevliste: skår med talltastene"
-              className="uten-fokusring min-w-0 flex-1 overflow-auto px-[22px] pt-3 outline-none"
+              // @container: med elevpanelet åpent i et smalt vindu er lista
+              // smal. Da viker tellingen, «Lær navnene» og notatet for navnet.
+              className="uten-fokusring @container min-w-0 flex-1 overflow-auto px-[22px] pt-3 outline-none"
             >
               {/*
                 «Elever, 9 av 16 skåret, 1 elev med fravær» og filteret til høyre
@@ -612,7 +614,7 @@ export function OktPanel({
                   Elever
                 </span>
                 {elever.length > 0 && (
-                  <span className="tabular-nums">
+                  <span className="hidden whitespace-nowrap tabular-nums @[660px]:inline">
                     {antallSkaret - antallBorte} av{" "}
                     {elever.length - antallBorte} skåret, {antallBorte}{" "}
                     {antallBorte === 1 ? "elev" : "elever"} med fravær
@@ -622,7 +624,7 @@ export function OktPanel({
                 {elever.length > 0 && (
                   <button
                     onClick={() => setLaerNavn(true)}
-                    className="text-[calc(13px*var(--tekst-skala))] text-blekk-dempet hover:text-blekk"
+                    className="hidden whitespace-nowrap text-[calc(13px*var(--tekst-skala))] text-blekk-dempet hover:text-blekk @[440px]:inline"
                   >
                     Lær navnene
                   </button>
@@ -1099,7 +1101,7 @@ function ElevRad({
             onApneElev();
           }}
           title={`${elev.fornavn} ${elev.etternavn}: åpne eleven`}
-          className={`max-w-[60%] shrink-0 truncate text-left hover:text-aksent ${
+          className={`max-w-full shrink-0 truncate text-left hover:text-aksent @[420px]:max-w-[60%] ${
             borte
               ? "text-blekk-svak"
               : eksplisitt || markert
@@ -1123,7 +1125,7 @@ function ElevRad({
                 ? `Forrige økt: ${elev.forrigeNotat}`
                 : "Legg til notat (N)")
             }
-            className="min-w-0 flex-1 truncate text-left text-[calc(12px*var(--tekst-skala))] italic"
+            className="hidden min-w-0 flex-1 truncate text-left text-[calc(12px*var(--tekst-skala))] italic @[420px]:block"
           >
             {elev.notat ? (
               <span className="text-blekk-dempet">{elev.notat}</span>
