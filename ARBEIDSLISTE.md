@@ -773,10 +773,14 @@ Tegningene ligger i `docs/lerret/`. Fila står i parentes.
 - [ ] **17.6 Tellende minutter per økt** i fagoppsettet: en økt 08:30–11:45 er
   195 min, men skal kunne telle som 180 i timeregnskapet. Valgfritt felt;
   tomt betyr faktisk lengde. Gjelder Timer på fagsiden og årsplanen.
-- [ ] **17.7 Fagsøket i oppsettet**: søket mot Udir virker ikke for nye
+- [x] **17.7 Fagsøket i oppsettet**: søket mot Udir virker ikke for nye
   brukere. Finn feilen. Søk skal være standardvalget i oppsettet og stå
   øverst, med en tydelig tekst om at faginfo og kompetansemål hentes derfra.
   Ingen elevdata sendes med søket.
+  Funnet 21.12: søket virket, men rangerte alfabetisk og viste 25 treff.
+  «norsk» ga «Norsk 1. årstrinn» og tjuefire til, og ingen av norskfagene i
+  videregående. Fagene i videregående kommer nå først, så korteste navn;
+  alle ordene må finnes («vg3 norsk»). Søket sto alt øverst med teksten.
 - [ ] **17.8 Spørsmål:** vises «borte sist» i «Følg opp i økta» alltid når
   en elev var borte forrige økt? Eieren vil beholde det.
 
@@ -790,9 +794,10 @@ Tegningene ligger i `docs/lerret/`. Fila står i parentes.
   testdataene. Interne navn i kode og database (tabeller, kolonner,
   `kildeType: "mentorgruppe"`) kan stå, så ingen migrering trengs. En
   kalender brukeren allerede har satt opp, beholder navnet sitt.
-- [ ] **18.2 Ingen skolenavn.** Fjern BPG fra eksempler, tester og
+- [x] **18.2 Ingen skolenavn.** Fjern BPG fra eksempler, tester og
   dokumentasjon (`docs/oppsettfil.md`, `oppsettfil.test.ts`,
   `docs/klassekart.md`). Bruk «Eksempelskolen».
+  Gjort 21.12, også i Del med kollegaer. SPEC §8.2 har eksempelet ennå.
 - [ ] **18.3 Hjemmeside** (Hjemmeside, lerret runde 17): en statisk side på
   GitHub Pages fra repoet, i `site/`. Nøytral, for lærere. Seksjoner: hero
   med nedlasting, fire tillitspunkter, skåring, planlegging, innsats over

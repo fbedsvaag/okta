@@ -1,13 +1,48 @@
 # Status
 
-Pr. 2026-12-10 (§28–41 og kartleggingens gruppe A og B bygget; siste utgivelse 0.6.1, intern pre-release for Apple Silicon). Beskriver hvor appen faktisk står, ikke hva
+Pr. 2026-12-21 (§28–41 og kartleggingens gruppe A og B bygget; siste utgivelse 0.6.1, intern pre-release for Apple Silicon). Beskriver hvor appen faktisk står, ikke hva
 den skal bli. Fila eies fritt, i motsetning til SPEC.md.
 
-**954 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
+**985 tester i `npm test` og 22 i `cargo test` (Mac), alle grønne.
 `tsc --noEmit` er ren. `npm run build` går gjennom. 43 migrasjoner.** Testene kjører på GitHub ved hver push (`tester.yml`, Mac).
 
 Utseendet står i `DESIGN.md`, som beskriver appen slik den er bygget.
 Lerretet (`docs/lerret/`) er fasit for det som er tegnet.
+
+## Gjennomgang etter feil og ujevnheter (17.–21.12)
+
+Appen er gått gjennom skjerm for skjerm i prøvebenken (WebKit mot en fersk
+dummybase, og mot en tom base for oppsettet). Arbeidet ligger på grenen
+`opprydding-17-12`, én commit per ting. Ikke prøvd i en bygget app.
+
+- **Øktkortet:** kortene under Klassekart (K) og Vurdering (V) gikk ut over
+  arket; de festes nå til høyre i raden. «Lær navnene» fra økta dekker hele
+  vinduet.
+- **Karakterer:** egne kolonner har ikke svevekort (det la seg over cellene
+  du skrev i); en karakter som ikke finnes på skalaen, blir ikke stående i
+  cella. Kolonnene står ikke under «Knytt til en vurdering» i økta og blir
+  ikke med i «Hent fra i fjor».
+- **Økter:** Esc lukker Ny økt og Ny serie uansett fokus; Ny økt foreslår i
+  dag når året er lagt ut; periodekolonnen vokser med vinduet. Ny serie
+  sier fra når skoleruta ikke har ferier.
+- **Oppsettet:** fagsøket setter fagene i videregående først (17.7) og
+  tåler flere ord; forslaget til første og siste skoledag er alltid en
+  mandag og en fredag; nye fag får farge fra ulike familier; «✓ Lagt til»
+  i søket; kjønn i forhåndsvisningen er ikke et varsel.
+- **Elevkortet:** «over grensen» over 10 %, «forfalt 11.12», og måneden vi
+  er i rulles inn i Innsats gjennom året.
+- **Fagoversikt:** «Går godt» tar ikke med den som har vært mer borte enn
+  til stede.
+- **Samtaler:** «+ Legg til dag» lukker menyen; en ny dag er neste
+  skoledag (i dag ga «5 av 16 holdt» med en gang); «Åpne timeplanen» på I
+  dag går til en side med tittel.
+- **Året som tavle:** «mål 1, 2, 4» i stedet for Udirs koder.
+- 18.2: «BPG» er borte fra appen, testene og docs (SPEC §8.2 har det ennå).
+- Sett, ikke rettet: se rapporten til Fredrik 21.12 (veiviseren kan ikke
+  gjenopptas etter at skoleåret er laget; skoleruta må fylles ut for hånd;
+  «Avlys økta» gjør ingenting når året er fullt; nå-streken går gjennom
+  tittelen på økta som pågår; en React-advarsel fra notat-editoren sett én
+  gang under utvikling og ikke gjenskapt).
 
 ## Egne kolonner og deling med eleven, §43 (10.12)
 
