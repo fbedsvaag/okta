@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import type { Skolear } from "../data/skolear";
 import type { FagIAr } from "../data/fag";
 import { hentOkter, type Okt } from "../data/okter";
-import { Bryter, Fagfirkant, Ikon } from "../ui/felles";
+import { Bryter, Fagfirkant } from "../ui/felles";
 import { Tomside } from "../ui/Tomside";
 import { Markdown } from "../ui/Notattekst";
 import { vekslBoks } from "../ui/markdown";
@@ -163,11 +163,13 @@ export function IDag({
                 samtaler.every((s) => s.erMentor),
               )}
             </p>
+            {/* Vurderinger og samtaler har dagens samtaler øverst, under
+                «Nå». «samtaler» uten en trekning ga en side uten tittel. */}
             <button
-              onClick={() => onGaTil("samtaler")}
+              onClick={() => onGaTil("vurderinger")}
               className="self-start text-liten text-blekk-dempet hover:text-blekk"
             >
-              Åpne timeplanen <Ikon navn="pil" />
+              Åpne timeplanen
             </button>
           </div>
         )}
