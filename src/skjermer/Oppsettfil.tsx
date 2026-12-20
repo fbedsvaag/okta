@@ -108,11 +108,11 @@ export function DelOppsett({
           <Felt
             verdi={skole}
             settVerdi={setSkole}
-            plassholder="BPG"
+            plassholder="Eksempelskolen"
             bredde="w-40"
           />
           <p className="mt-1.5 text-liten text-blekk-dempet">
-            Står i filnavnet og hos mottakeren: «Fra BPG». Valgfritt.
+            Står i filnavnet og hos mottakeren: «Fra Eksempelskolen». Valgfritt.
           </p>
         </div>
       </div>

@@ -6,7 +6,7 @@ redesign», runde 7, og markupen ligger som referanse i `docs/lerret/`
 (`Klassekart.dc.html`, `KlassekartGrupper.dc.html`, `KlassekartRom.dc.html`).
 
 Bestemt av eieren 06.10: kjønn blir et valgfritt felt på eleven; ingen import
-fra det gamle BPG Klassekart; alt bygges i én bolk.
+fra det gamle klassekartverktøyet; alt bygges i én bolk.
 
 ---
 

@@ -50,7 +50,7 @@ Fridager tar med `helligdag` når den typen finnes (ARBEIDSLISTE §5.9).
 ### Format
 
 Én fil, UTF-8, JSON, endelse `.okta`. Filnavn foreslås som
-`<skole>-oppsett <skoleår>.okta`, for eksempel `BPG-oppsett 2026-27.okta`.
+`<skole>-oppsett <skoleår>.okta`, for eksempel `Eksempelskolen-oppsett 2026-27.okta`.
 
 ```json
 {
@@ -58,7 +58,7 @@ Fridager tar med `helligdag` når den typen finnes (ARBEIDSLISTE §5.9).
   "versjon": 1,
   "laget": "2026-10-05T18:00:00+02:00",
   "laget_av": "Fredrik Bedsvaag",
-  "skole": "BPG",
+  "skole": "Eksempelskolen",
   "skolear": { "navn": "2026/27", "start": "2026-08-19", "slutt": "2027-06-18" },
   "fridager": [
     { "navn": "Høstferie", "type": "ferie", "fra": "2026-09-28", "til": "2026-10-02" }

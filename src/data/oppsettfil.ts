@@ -176,7 +176,7 @@ export async function lagOppsett(valg: {
   };
 }
 
-/** «BPG-oppsett 2026-27.okta» */
+/** «Eksempelskolen-oppsett 2026-27.okta» */
 export function filnavn(o: Oppsett): string {
   const ar = (o.skolear?.navn ?? "").replace(/\//g, "-");
   const skole = o.skole ? `${o.skole}-` : "";

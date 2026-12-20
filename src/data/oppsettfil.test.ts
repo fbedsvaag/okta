@@ -69,7 +69,7 @@ beforeEach(() => base.nullstill());
 describe("eksport", () => {
   it("tar med skoleåret, fridagene, fagene, øktlengden og egne skalaer", async () => {
     await kilde();
-    const o = await lagOppsett({ skole: "BPG", deler: ALT });
+    const o = await lagOppsett({ skole: "Eksempelskolen", deler: ALT });
     expect(o.format).toBe("okta-oppsett");
     expect(o.laget_av).toBe("Fredrik Bedsvaag");
     expect(o.skolear).toEqual({
@@ -91,7 +91,7 @@ describe("eksport", () => {
     // Farge og rom er med vilje ikke med.
     expect(JSON.stringify(o)).not.toContain("#2f5d8a");
     expect(JSON.stringify(o)).not.toContain("214");
-    expect(filnavn(o)).toBe("BPG-oppsett 2026-27.okta");
+    expect(filnavn(o)).toBe("Eksempelskolen-oppsett 2026-27.okta");
   });
 
   it("tar bare med delene som er krysset av", async () => {
@@ -122,7 +122,7 @@ describe("eksport", () => {
     await settElevbilde(elev, "data:image/jpeg;base64,AAAA", "InSchool");
 
     const tekst = JSON.stringify(
-      await lagOppsett({ skole: "BPG", deler: ALT }),
+      await lagOppsett({ skole: "Eksempelskolen", deler: ALT }),
     );
     for (const s of [
       "Carmela",
@@ -146,7 +146,7 @@ describe("eksport leser aldri elevtabellene", () => {
       return ekte(sql, args);
     }) as typeof base.select;
     try {
-      await lagOppsett({ skole: "BPG", deler: ALT });
+      await lagOppsett({ skole: "Eksempelskolen", deler: ALT });
     } finally {
       base.select = ekte;
     }
@@ -164,7 +164,7 @@ describe("lesing", () => {
     versjon: 1,
     laget: "2026-10-05T18:00:00+02:00",
     laget_av: "Fredrik Bedsvaag",
-    skole: "BPG",
+    skole: "Eksempelskolen",
     skolear: { navn: "2026/27", start: "2026-08-19", slutt: "2027-06-18" },
     fridager: [
       {
@@ -245,7 +245,7 @@ describe("import", () => {
   async function fil() {
     await kilde();
     const tekst = JSON.stringify(
-      await lagOppsett({ skole: "BPG", deler: ALT }),
+      await lagOppsett({ skole: "Eksempelskolen", deler: ALT }),
     );
     base.nullstill();
     const r = lesOppsett(tekst);
