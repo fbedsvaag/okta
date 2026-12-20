@@ -202,8 +202,12 @@ export function Fagoversikt({
       return { elev: e, ruter, snitt: snitt(ruter) };
     });
     const medSnitt = liste.filter((x) => x.snitt !== null);
+    // Den som har vært mer borte enn til stede, går ikke «godt» på to
+    // grønne: snittet regnes bare av øktene eleven var i.
+    const mestTilStede = (ruter: Rute[]) =>
+      ruter.filter((r) => r === "o").length * 2 < ruter.length;
     const godt = [...medSnitt]
-      .filter((x) => (x.snitt ?? 0) >= 0.75)
+      .filter((x) => (x.snitt ?? 0) >= 0.75 && mestTilStede(x.ruter))
       .sort((a, b) => (b.snitt ?? 0) - (a.snitt ?? 0))
       .slice(0, 3);
     const oppfolging = [...medSnitt]

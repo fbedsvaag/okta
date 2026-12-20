@@ -657,8 +657,17 @@ export function Okter({
                 <NyOkt
                   fag={fag}
                   startFagId={filterFag || fag[0]?.id}
+                  // Mens året legges ut, fortsetter man etter siste økt.
+                  // Er året lagt ut forbi i dag, er en ny økt som regel en
+                  // ekstra time nå, ikke en dag etter skoleslutt.
                   sisteDato={
-                    okter.length > 0 ? okter[okter.length - 1].dato : undefined
+                    okter.length > 0 &&
+                    !(
+                      okter[0].dato <= iDag() &&
+                      iDag() <= okter[okter.length - 1].dato
+                    )
+                      ? okter[okter.length - 1].dato
+                      : undefined
                   }
                   onLagret={async (id) => {
                     setLagerNy(false);
