@@ -1,7 +1,7 @@
 import { Delinnsats } from "./elevkort/Delinnsats";
 import { Plassholder, visesElevbilder } from "../ui/Elevfoto";
 import { ElevSamarbeid } from "./ElevSamarbeid";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useArk } from "../ui/Arkstabel";
 import { Elevbilde } from "../ui/Elevbilde";
 import {
@@ -1211,17 +1211,31 @@ function Innsatslinje({
     const m = mandag(r.dato);
     perUke.set(m, [...(perUke.get(m) ?? []), r]);
   }
+  // Året er bredere enn kortet. Utpå våren ville måneden vi er i, ligget
+  // utenfor til høyre uten noe som viser det: rull den inn.
+  const rekke = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = rekke.current;
+    const naa = el?.querySelector<HTMLElement>("[data-naa]");
+    if (!el || !naa) return;
+    const hoyre = naa.offsetLeft - el.offsetLeft + naa.offsetWidth;
+    if (hoyre > el.clientWidth) el.scrollLeft = hoyre - el.clientWidth;
+  }, [rad.skolearFagId, skolear.id]);
   return (
     <div className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-x-3.5 pb-1 pt-3">
       <span className="flex h-[9px] items-center gap-[7px] text-[calc(13.5px*var(--tekst-skala))] font-semibold">
         <Fagfirkant farge={rad.farge} />
         {rad.fagKode}
       </span>
-      <div className="flex gap-[5px] overflow-x-auto">
+      <div ref={rekke} className="flex gap-[5px] overflow-x-auto">
         {maneder.map((m) => {
           const naa = idag.slice(0, 7) === m.maned;
           return (
-            <span key={m.maned} className="flex flex-col gap-1">
+            <span
+              key={m.maned}
+              data-naa={naa || undefined}
+              className="flex flex-col gap-1"
+            >
               <span className="flex gap-[1.5px]">
                 {m.uker.map((u) => (
                   <span key={u} className="flex w-[17.5px] gap-[1.5px]">

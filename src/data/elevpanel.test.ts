@@ -73,5 +73,8 @@ describe("fravaerstekst (40.9)", () => {
       tekst: "2 av 21 økter, 10 %, på grensen",
       grensen: true,
     });
+    expect(fravaerstekst(15, 48, 0.134).tekst).toBe(
+      "15 av 48 økter, 13 %, over grensen",
+    );
   });
 });

@@ -94,7 +94,10 @@ export function sist(ruter: HeatmapRute[], dato: string): string | null {
   return forrige ? SIST[merkeFor(forrige)!] : null;
 }
 
-/** «0 av 21 økter, 0 %», og om det er på grensen (10 % eller mer). */
+/**
+ * «0 av 21 økter, 0 %», og om det er på grensen (10 %) eller over den.
+ * «På grensen» om 13 % ville sagt for lite.
+ */
 export function fravaerstekst(
   borte: number,
   okter: number,
@@ -102,9 +105,7 @@ export function fravaerstekst(
 ): { tekst: string; grensen: boolean } {
   const pst = andel === null ? (okter ? borte / okter : 0) : andel;
   const grensen = pst >= 0.1;
-  const prosent = `${Math.round(pst * 100)} %`;
-  return {
-    tekst: `${borte} av ${okter} økter, ${prosent}${grensen ? ", på grensen" : ""}`,
-    grensen,
-  };
+  const hele = Math.round(pst * 100);
+  const merke = !grensen ? "" : hele > 10 ? ", over grensen" : ", på grensen";
+  return { tekst: `${borte} av ${okter} økter, ${hele} %${merke}`, grensen };
 }

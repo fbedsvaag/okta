@@ -27,6 +27,7 @@ import { Notat } from "../../ui/Notat";
 import { useSisteSvar } from "../../ui/sisteSvar";
 import { idag as dagensDato } from "../../db";
 import { Stille } from "./deler";
+import { kortDato } from "../../data/delinnsats";
 
 function Bolk({
   tittel,
@@ -345,7 +346,7 @@ function Notatrad({
           {apent && (
             <span className={forfalt ? "text-feil" : "text-aksent"}>
               {notat.frist
-                ? `${forfalt ? "forfalt" : "frist"} ${notat.frist}`
+                ? `${forfalt ? "forfalt" : "frist"} ${kortDato(notat.frist)}`
                 : "følges opp"}
             </span>
           )}
