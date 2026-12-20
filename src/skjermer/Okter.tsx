@@ -127,6 +127,17 @@ export function Okter({
   const [sok, setSok] = useState("");
   const [lagerNy, setLagerNy] = useState(false);
   const [lagerSerie, setLagerSerie] = useState(false);
+  // Esc lukker Ny økt og Ny serie også når ingen av feltene har fokus.
+  useEffect(() => {
+    if (!lagerNy && !lagerSerie) return;
+    const tast = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      setLagerNy(false);
+      setLagerSerie(false);
+    };
+    window.addEventListener("keydown", tast);
+    return () => window.removeEventListener("keydown", tast);
+  }, [lagerNy, lagerSerie]);
   const arkstabel = useArk();
   const [perioder, setPerioder] = useState<Periode[]>([]);
   // Om årsplanen grupperes under perioder på papiret. Valget hører til
@@ -1277,7 +1288,8 @@ function Liste({
     "78px",
     ...(visFag ? ["64px"] : []),
     "minmax(0,1fr)",
-    "120px",
+    // Perioden med fullt navn når det er plass (44.3), aldri under 120 px.
+    "minmax(120px,0.35fr)",
     "128px",
     ...(vis.has("varighet") ? ["64px"] : []),
     ...(vis.has("sted") ? ["72px"] : []),
@@ -2062,6 +2074,7 @@ function NyOkt({
         plassholder="09:15"
         bredde="w-28"
         onEnter={lagre}
+        autoFocus
       />
       <Felt
         etikett="Varighet"
