@@ -18,6 +18,7 @@ import { opprettOkt } from "../data/okter";
 import type { FagIAr } from "../data/fag";
 import { Felt, Knapp } from "../ui/felles";
 import { Velger } from "../ui/Velger";
+import { useArk } from "../ui/Arkstabel";
 
 /**
  * Serieopprettelse av økter, SPEC §4.2.
@@ -56,6 +57,9 @@ export function NySerie({
   const [fra, setFra] = useState(skolearStart);
   const [til, setTil] = useState(skolearSlutt);
   const [fridager, setFridager] = useState<Fridag[]>([]);
+  // Skoleruta uten ferier: serien ville lagt økter i høstferien og jula.
+  const [utenFerier, setUtenFerier] = useState(false);
+  const ark = useArk();
   const [global, setGlobal] = useState("180");
   const [dager, setDager] = useState<Seriedag[] | null>(null);
   const [jobber, setJobber] = useState(false);
@@ -66,7 +70,10 @@ export function NySerie({
   const aNokkel = `a_uke:${skolearId}`;
 
   useEffect(() => {
-    void hentFridager(skolearId).then(setFridager);
+    void hentFridager(skolearId).then((f) => {
+      setFridager(f);
+      setUtenFerier(!f.some((x) => x.type === "ferie"));
+    });
     void hentInnstilling("standard_varighet_min").then((v) =>
       setGlobal(v ?? "180"),
     );
@@ -193,6 +200,19 @@ export function NySerie({
         Legg inn en hel termin på én gang. Helger og røde dager hoppes over
         automatisk; ferier og planleggingsdager hentes fra skoleåret.
       </p>
+
+      {utenFerier && (
+        <p className="mb-3 text-brod text-varsel">
+          Skoleruta har ingen ferier ennå, så serien vil legge økter i
+          høstferien, jula, vinterferien og påska.{" "}
+          <button
+            onClick={() => ark.gaTil("skoleruta")}
+            className="text-aksent hover:underline"
+          >
+            Legg inn feriene først
+          </button>
+        </p>
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="block">
