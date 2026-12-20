@@ -8,7 +8,7 @@ import {
   settInnstillingI,
 } from "./skolear";
 import { LAERERNAVN } from "./arsplanark";
-import { ALLE_FAGFARGER } from "../ui/farger";
+import { FAGFARGER_TIL_NYE } from "../ui/farger";
 import { lesRubrikk } from "./muntlig";
 import { lesEgen as lesEgenpalett } from "../ui/palett";
 
@@ -668,7 +668,7 @@ export async function importerOppsett(
       navn: f.navn,
       alias: f.alias,
       grep_kode: f.grep_kode,
-      farge: ALLE_FAGFARGER[(n + i) % ALLE_FAGFARGER.length],
+      farge: FAGFARGER_TIL_NYE[(n + i) % FAGFARGER_TIL_NYE.length],
     });
 
   if (p.settOktlengde)

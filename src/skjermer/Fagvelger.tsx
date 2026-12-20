@@ -18,11 +18,14 @@ export function Fagvelger({
   onVelg,
   onLukk,
   autoFocus = true,
+  valgte = [],
 }: {
   onVelg: (fag: GrepFag) => void;
   /** uten: søket står fast, uten Lukk (standardvalget i oppsettet, 17.7) */
   onLukk?: () => void;
   autoFocus?: boolean;
+  /** fagkodene som alt er lagt til: de står som «Lagt til» i treffene (36.3) */
+  valgte?: string[];
 }) {
   const [sok, setSok] = useState("");
   const [treff, setTreff] = useState<GrepFag[]>([]);
@@ -86,22 +89,32 @@ export function Fagvelger({
 
       {treff.length > 0 && (
         <ul className="mt-2 max-h-72 overflow-y-auto divide-y divide-linje-svak">
-          {treff.map((f) => (
-            <li key={f.opplaeringsfag}>
-              <button
-                onClick={() => onVelg(f)}
-                className="flex w-full items-baseline gap-2 py-1.5 text-left text-brod hover:bg-flate"
-              >
-                <span className="w-24 shrink-0 font-mono text-liten tabular-nums text-blekk-dempet">
-                  {f.fagkode ?? f.opplaeringsfag}
-                </span>
-                <Kappet verdi={f.navn} klasse="flex-1" />
-                <span className="shrink-0 text-liten tabular-nums text-blekk-svak">
-                  {f.kompetansemaal.length} mål
-                </span>
-              </button>
-            </li>
-          ))}
+          {treff.map((f) => {
+            const lagtTil = valgte.includes(f.fagkode ?? f.opplaeringsfag);
+            return (
+              <li key={f.opplaeringsfag}>
+                <button
+                  onClick={() => onVelg(f)}
+                  disabled={lagtTil}
+                  className="flex w-full items-baseline gap-2 py-1.5 text-left text-brod hover:bg-flate disabled:cursor-default disabled:hover:bg-transparent"
+                >
+                  <span className="w-24 shrink-0 font-mono text-liten tabular-nums text-blekk-dempet">
+                    {f.fagkode ?? f.opplaeringsfag}
+                  </span>
+                  <Kappet verdi={f.navn} klasse="flex-1" />
+                  {lagtTil ? (
+                    <span className="shrink-0 text-liten text-lys-gronn">
+                      ✓ Lagt til
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-liten tabular-nums text-blekk-svak">
+                      {f.kompetansemaal.length} mål
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

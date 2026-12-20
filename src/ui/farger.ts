@@ -69,6 +69,21 @@ export const FAGFARGER: Record<string, readonly string[]> = {
 export const ALLE_FAGFARGER: readonly string[] =
   Object.values(FAGFARGER).flat();
 
+/**
+ * Rekkefølgen nye fag får farge i: én fra hver familie om gangen (blå,
+ * brun, grønn, rosa, lilla), så neste i hver. Tatt rett fra rekka over
+ * fikk de tre første fagene tre bruntoner som er vanskelige å skille.
+ * De klare fargene kommer sist; de ligger nærmest trafikklyset.
+ */
+export const FAGFARGER_TIL_NYE: readonly string[] = [
+  ...Array.from({ length: 6 }, (_, i) =>
+    (["Hav", "Jord", "Skog", "Bær", "Skumring"] as const).map(
+      (familie) => FAGFARGER[familie][i],
+    ),
+  ).flat(),
+  ...FAGFARGER.Klar,
+];
+
 /** Den første fagfargen ingen andre fag bruker (ellers neste i rekka). */
 export function ledigFagfarge(
   brukt: (string | null)[],
@@ -76,8 +91,8 @@ export function ledigFagfarge(
 ): string {
   const sett = new Set(brukt.map((f) => f?.toLowerCase()));
   return (
-    ALLE_FAGFARGER.find((f) => !sett.has(f)) ??
-    ALLE_FAGFARGER[n % ALLE_FAGFARGER.length]
+    FAGFARGER_TIL_NYE.find((f) => !sett.has(f)) ??
+    FAGFARGER_TIL_NYE[n % FAGFARGER_TIL_NYE.length]
   );
 }
 

@@ -477,6 +477,7 @@ function StegFag({
       <div className="mt-5">
         <Fagvelger
           autoFocus={forslag.length === 0}
+          valgte={fag.map((f) => f.fagkode)}
           onVelg={(f) => void leggTilFraUdir(f)}
         />
       </div>

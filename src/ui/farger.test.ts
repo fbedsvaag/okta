@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ALLE_FAGFARGER,
   FAGFARGER,
+  FAGFARGER_TIL_NYE,
   ledigFagfarge,
   lignerTrafikklys,
   skalategn,
@@ -66,7 +67,14 @@ describe("fagfargene (17.3)", () => {
   });
 
   it("et nytt fag får den første ledige", () => {
-    expect(ledigFagfarge([])).toBe("#9a5a2c");
-    expect(ledigFagfarge(["#9a5a2c", null])).toBe("#b5703a");
+    expect(ledigFagfarge([])).toBe("#2e6a8e");
+    expect(ledigFagfarge(["#2e6a8e", null])).toBe("#9a5a2c");
+  });
+
+  it("de første fagene får hver sin fargefamilie, og alle 36 brukes", () => {
+    const familie = (hex: string) =>
+      Object.entries(FAGFARGER).find(([, f]) => f.includes(hex))?.[0];
+    expect(new Set(FAGFARGER_TIL_NYE.slice(0, 5).map(familie)).size).toBe(5);
+    expect([...FAGFARGER_TIL_NYE].sort()).toEqual([...ALLE_FAGFARGER].sort());
   });
 });

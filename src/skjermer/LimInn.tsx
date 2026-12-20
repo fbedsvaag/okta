@@ -247,7 +247,8 @@ export function LimInn({
         <p className="mt-1 text-brod text-blekk-dempet">
           {nye.length} nye, {koblet.length} kobles til faget, {over.length}{" "}
           hoppes over
-          {hoppet > 0 && `, ${hoppet} overskriftslinjer ignorert`}
+          {hoppet > 0 &&
+            `, ${hoppet} ${hoppet === 1 ? "overskriftslinje" : "overskriftslinjer"} ignorert`}
         </p>
 
         {/*
@@ -260,13 +261,12 @@ export function LimInn({
               Kjønn er gjettet fra fornavnet med SSBs navneliste, som følger med
               appen. Ingenting sendes ut. Brukes bare til «bland jenter og
               gutter» i klassekartet, og vises aldri på utskrift eller eksport.
-              Klikk for å bytte.
+              Klikk for å bytte. Kjønn kan stå tomt.
             </span>
-            <span
-              className={maVelges > 0 ? "text-varsel" : "text-blekk-dempet"}
-            >
+            {/* Ikke et varsel: kjønn er valgfritt (SPEC §7). */}
+            <span className="text-blekk-dempet">
               {maVelges > 0
-                ? `${maVelges} må velges, ${gjettet} gjettet`
+                ? `${maVelges} uten forslag, ${gjettet} gjettet`
                 : gjettet > 0
                   ? `${gjettet} gjettet, resten bekreftet`
                   : "Alle bekreftet"}
