@@ -943,6 +943,7 @@ export function OktPanel({
       )}
       {laerNavn && (
         <LaerNavn
+          overArk
           elever={elever}
           tittel={[
             okt.fagKode,

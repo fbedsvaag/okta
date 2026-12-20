@@ -60,11 +60,17 @@ type Foran = "bilde" | "navn";
 export function LaerNavn({
   elever,
   tittel,
+  overArk = false,
   onLukk,
 }: {
   elever: Navnekortelev[];
   /** «HIS3, 1STA og 1STB» */
   tittel: string;
+  /**
+   * Åpnet fra et ark (økta): da dekkes hele vinduet. Ellers står
+   * sidemenyen, og arket ville stukket fram i den.
+   */
+  overArk?: boolean;
   onLukk: () => void;
 }) {
   const bilder = useElevbilder();
@@ -301,7 +307,7 @@ export function LaerNavn({
       data-esc-forst
       role="dialog"
       aria-label="Lær navnene"
-      className="fixed inset-y-0 left-[232px] right-0 z-[60] flex flex-col bg-ark text-[calc(14px*var(--tekst-skala))]"
+      className={`fixed inset-y-0 right-0 z-[60] flex flex-col bg-ark text-[calc(14px*var(--tekst-skala))] ${overArk ? "left-0" : "left-[232px]"}`}
     >
       <div className="flex h-16 shrink-0 items-center gap-4 border-b border-linje-svak px-8">
         <span className="text-[22px] font-medium tracking-[-.01em]">
