@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -49,6 +55,21 @@ export function Klikkbar({
       window.removeEventListener("mousedown", ut);
       window.removeEventListener("keydown", tast, true);
     };
+  }, [pos]);
+  // Menyen holdes innenfor vinduet, også når knappen står helt til høyre
+  // eller nederst.
+  useLayoutEffect(() => {
+    const el = meny.current;
+    if (!pos || !el) return;
+    const left = Math.max(
+      8,
+      Math.min(pos.left, window.innerWidth - el.offsetWidth - 8),
+    );
+    const top = Math.max(
+      8,
+      Math.min(pos.top, window.innerHeight - el.offsetHeight - 8),
+    );
+    if (left !== pos.left || top !== pos.top) setPos({ top, left });
   }, [pos]);
   return (
     <>

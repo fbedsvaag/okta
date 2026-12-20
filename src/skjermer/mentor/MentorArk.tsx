@@ -67,6 +67,7 @@ import { kortDag, MENTORORD } from "../../data/vurderingsoversikt";
 import {
   Dagmeny,
   iDag,
+  plussDag,
   oktdato,
   tilTidsplandager,
   usePlanoppsett,
@@ -1410,6 +1411,8 @@ function mentoroppsett(a: {
         ...d,
       }),
     settTider: (m, p) => endreRunde(a.runde.id, { samtaleMin: m, pauseMin: p }),
-    standardDato: iDag(),
+    // Neste skoledag: en dag lagt på i dag står som holdt så fort klokka
+    // har passert tidene.
+    standardDato: plussDag(iDag()),
   });
 }

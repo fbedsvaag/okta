@@ -374,12 +374,15 @@ export function Generator({
               </Klikkbar>
             ))}
             <Klikkbar tekst="+" brikke tittel="Legg til en dag">
-              <Nydagmeny
-                dager={k.dager}
-                okter={okter}
-                iOkt={iOkt}
-                nyDag={nyDag}
-              />
+              {(lukk) => (
+                <Nydagmeny
+                  dager={k.dager}
+                  okter={okter}
+                  iOkt={iOkt}
+                  nyDag={nyDag}
+                  lukk={lukk}
+                />
+              )}
             </Klikkbar>
           </div>
         </div>
@@ -630,11 +633,14 @@ export function Nydagmeny({
   okter,
   iOkt,
   nyDag,
+  lukk,
 }: {
   dager: Samtaledag[];
   okter?: Planoppsett["okter"];
   iOkt: (oktId: string) => Promise<void>;
   nyDag: () => Promise<void>;
+  /** lukker menyen når dagen er lagt til */
+  lukk?: () => void;
 }) {
   const k = { dager };
   return (
@@ -642,7 +648,10 @@ export function Nydagmeny({
       {okter && (
         <Velger
           verdi=""
-          settVerdi={(id) => void iOkt(id)}
+          settVerdi={(id) => {
+            void iOkt(id);
+            lukk?.();
+          }}
           plassholder="Legg i en økt …"
           bredde="w-full"
           etikett="Legg samtalene i en økt"
@@ -662,7 +671,12 @@ export function Nydagmeny({
             }))}
         />
       )}
-      <Lenke onKlikk={() => void nyDag()}>
+      <Lenke
+        onKlikk={() => {
+          void nyDag();
+          lukk?.();
+        }}
+      >
         {okter ? "+ Egen dag, utenfor en økt" : "+ Ny dag"}
       </Lenke>
     </div>

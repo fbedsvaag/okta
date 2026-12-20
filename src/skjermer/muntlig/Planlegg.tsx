@@ -32,6 +32,7 @@ import type { Muntligdata } from "./MuntligArk";
 import {
   Dagmeny,
   iDag,
+  plussDag,
   Nydagmeny,
   oktdato,
   usePlanoppsett,
@@ -102,7 +103,9 @@ export function useMuntligOppsett(
       }),
     settTider: (min, pause) =>
       settMuntlig(data.vurdering.id, { samtaleMin: min, pauseMin: pause }),
-    standardDato: data.vurdering.oktDato ?? data.vurdering.frist ?? iDag(),
+    // Uten økt og frist: neste skoledag, ikke en dag som alt er i gang.
+    standardDato:
+      data.vurdering.oktDato ?? data.vurdering.frist ?? plussDag(iDag()),
     okter: okterValg,
     trekk: {
       na: data.oppsett.trekkNa,
@@ -201,12 +204,15 @@ export function Planlegg({
           liten
           tekst={<span className="text-aksent">+ Legg til dag</span>}
         >
-          <Nydagmeny
-            dager={data.dager}
-            okter={okterValg}
-            iOkt={h.iOkt}
-            nyDag={h.nyDag}
-          />
+          {(lukk) => (
+            <Nydagmeny
+              dager={data.dager}
+              okter={okterValg}
+              iOkt={h.iOkt}
+              nyDag={h.nyDag}
+              lukk={lukk}
+            />
+          )}
         </Klikkbar>
         {data.dager.length === 0 && (
           <p className={hint}>
