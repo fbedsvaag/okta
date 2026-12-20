@@ -42,6 +42,7 @@ export function ArsTavle({
   stripe,
   perioder,
   koblinger,
+  malkoder,
   vurderinger,
 }: {
   fag: FagIAr;
@@ -49,6 +50,8 @@ export function ArsTavle({
   perioder: Periode[];
   /** kompetansemålene per periode */
   koblinger: Map<string, string[]>;
+  /** fagets kompetansemål i rekkefølge: målet vises med nummeret sitt */
+  malkoder: string[];
   vurderinger: Map<string, OktVurdering[]>;
 }) {
   const kol = useMemo(() => kolonner(stripe, perioder), [stripe, perioder]);
@@ -248,7 +251,11 @@ export function ArsTavle({
       >
         {kol.map((k, i) => {
           const farge = k.periode?.farge ?? "var(--color-linje-sterk)";
-          const mal = k.periode ? (koblinger.get(k.periode.id) ?? []) : [];
+          // Målnumrene, som i Tidslinja («mål 1, 2, 4»), ikke Udirs koder.
+          const mal = (k.periode ? (koblinger.get(k.periode.id) ?? []) : [])
+            .map((kode) => malkoder.indexOf(kode) + 1)
+            .filter((n) => n > 0)
+            .sort((a, b) => a - b);
           const forste = k.okter[0];
           const siste = k.okter[k.okter.length - 1];
           return (
@@ -288,8 +295,11 @@ export function ArsTavle({
                   {kort(forste.dato)} → {kort(siste.dato)}
                 </div>
                 {mal.length > 0 && (
-                  <div className="mt-1 text-etikett tabular-nums text-blekk-svak">
-                    {mal.join(", ")}
+                  <div
+                    className="mt-1 text-etikett tabular-nums text-blekk-svak"
+                    title="Kompetansemål knyttet til perioden"
+                  >
+                    mål {mal.join(", ")}
                   </div>
                 )}
               </header>

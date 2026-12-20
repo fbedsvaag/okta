@@ -455,6 +455,7 @@ export function Aret({ skolear, fag }: { skolear: Skolear; fag: FagIAr }) {
           stripe={stripe}
           perioder={perioder}
           koblinger={koblinger}
+          malkoder={(maal ?? []).map((m) => m.kode)}
           vurderinger={vurderinger}
         />
       </>
