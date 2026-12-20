@@ -17,6 +17,27 @@ it("rangerer treff på starten av navnet først", async () => {
   expect(treff[0].navn.toLowerCase().startsWith("norsk")).toBe(true);
 });
 
+it("fagene i videregående kommer før grunnskolens (17.7)", async () => {
+  const koder = (await sokFag("norsk")).map((f) => f.fagkode);
+  // De fem vanlige norskfagene i videregående, før alt annet.
+  expect(koder.slice(0, 5).sort()).toEqual([
+    "NOR1260",
+    "NOR1262",
+    "NOR1264",
+    "NOR1267",
+    "NOR1270",
+  ]);
+  // Grunnskolens fag finnes fortsatt, etter dem.
+  const alle = (await sokFag("norsk", 500)).map((f) => f.fagkode);
+  expect(alle.indexOf("NOR0201")).toBeGreaterThan(alle.indexOf("NOR1267"));
+});
+
+it("alle ordene må finnes, i hvilken som helst rekkefølge", async () => {
+  const treff = await sokFag("vg3 norsk studieforberedende");
+  expect(treff[0]?.fagkode).toBe("NOR1267");
+  expect((await sokFag("historie vg3"))[0]?.navn).toMatch(/^Historie/);
+});
+
 it("slår opp igjen et lagret fag", async () => {
   expect((await finnFag("SAM3045"))?.navn).toBe("Markedsføring og ledelse 1");
   expect(await finnFag(null)).toBeNull();

@@ -15,6 +15,7 @@ const {
   opprettSkolear,
   settAktivtSkolear,
   slettSkolear,
+  foreslatteDatoer,
 } = await import("./skolear");
 
 /** Pekeren slik den faktisk står i basen, uten liveness-sjekken oppå. */
@@ -117,5 +118,19 @@ describe("veiviseren etter at siste år er slettet", () => {
 
     expect(await hentAktivtSkolearId()).toBe(tredje);
     expect(await hentSkolear()).toHaveLength(1);
+  });
+});
+
+describe("foreslåtte datoer for et nytt skoleår", () => {
+  it("første skoledag er en mandag, siste en fredag", () => {
+    expect(foreslatteDatoer("2026/27")).toEqual({
+      start: "2026-08-17",
+      slutt: "2027-06-18",
+    });
+    expect(foreslatteDatoer("2027/28")).toEqual({
+      start: "2027-08-16",
+      slutt: "2028-06-16",
+    });
+    expect(foreslatteDatoer("neste år")).toEqual({ start: "", slutt: "" });
   });
 });

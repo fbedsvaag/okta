@@ -127,7 +127,16 @@ export function foreslatteDatoer(navn: string): {
 } {
   const startAr = Number(navn.slice(0, 4));
   if (Number.isNaN(startAr)) return { start: "", slutt: "" };
-  return { start: `${startAr}-08-17`, slutt: `${startAr + 1}-06-20` };
+  // Midt i august til rundt 20. juni, men alltid på en skoledag: første
+  // mandag fra 14. august, og siste fredag til og med 22. juni. De faste
+  // datoene 17.8 og 20.6 traff en søndag annethvert år.
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const start = new Date(startAr, 7, 14, 12);
+  while (start.getDay() !== 1) start.setDate(start.getDate() + 1);
+  const slutt = new Date(startAr + 1, 5, 22, 12);
+  while (slutt.getDay() !== 5) slutt.setDate(slutt.getDate() - 1);
+  return { start: iso(start), slutt: iso(slutt) };
 }
 
 /**
