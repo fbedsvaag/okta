@@ -1142,7 +1142,7 @@ Tegning: `docs/lerret/Hoyreklikk.dc.html`. Bygger videre på kontekstmenyen fra 
 
 - [x] **33.1 Komponenten.** Åpnes ved pekeren, snus ved kanten, esc / klikk utenfor lukker. ↑↓ ↵, → åpner undermeny. Hurtigtasten til høyre på hver linje. Overskrift med navnet når menyen gjelder én ting. Farlige valg nederst i rødt, uten bekreftelsesboks: «Angre»-melding i 8 sekunder. 140 ms inn, ingen sprett. ctrl-klikk gir det samme. Bygget 30.11: `Kontekstmeny` og `Menyvalg` i `ui/felles.tsx` har tittel, tast, hint, farge og undermeny; Esc lukker bare menyen. Toasten med Angre står i 8 s.
 - [x] **33.2 Slå av nettleserens meny** (Inspiser, Last inn på nytt) i release. I tekstfelt og editoren vises vår meny med Klipp ut / Kopier / Lim inn / Lim inn som ren tekst. Bygget 30.11 (`ui/Tekstmeny.tsx`): Lim inn leser utklippstavla med `navigator.clipboard`; macOS kan vise en «Lim inn»-boble første gang. Nettleserens meny er av bare i den ferdige appen, ikke under utvikling.
-- [ ] **33.3 Samme handlinger som ⋯ og ⌘K.** Høyreklikk er aldri eneste vei. Én liste med handlinger per ting, som menyen, ⋯-knappen og ⌘K leser fra.
+- [ ] **33.3 Samme handlinger som ⋯ og ⌘K.** Høyreklikk er aldri eneste vei. Én liste med handlinger per ting, som menyen, ⋯-knappen og ⌘K leser fra. **Til Claude Design (21.12):** tegnes der før det bygges; hvilke handlinger hver ting har, og hvordan de vises i ⋯ og ⌘K.
 - [x] **33.4 Elev i øktkortet:** Rød 1 · Gul 2 · Grønn 3 · Borte 4 (38.7) · Notat N · Åpne elevkort ↵ (over, §29) · Legg i Følg opp F. Bygget 30.11: ↵ og F virker også rett i lista. «Legg i Følg opp» lager et notat som skal følges opp, med Angre.
 - [x] **33.5 Økt i Økter-lista:** Åpne · Planlegg · Bytt med neste økt ⌥↓ · Flytt innholdet til › (neste økt, neste uke, dato) · Dupliser ⌘D · Avlys økta (datoen står, innholdet skyves) · Kopier «Til elevene» · Slett innholdet. Delvis 30.11: Åpne, Planlegg, Bytt med neste økt, Kopier «Til elevene» og Slett (med Angre, uten «Er du sikker?»). Gjenstår: Flytt innholdet til ›, Dupliser (trenger dato) og Avlys (innholdet skyves). Bygget 10.12: «Flytt innholdet til ›» (neste økt, neste uke og de seks neste; står det noe der, bytter de to som på tavla, perioden står og fristen følger), «Dupliser til ›» og ⌘D (innholdet kopieres til en tom økt; planen teller ikke som innhold, fordi nye økter får standardplanen) og «Avlys økta» (innholdet rykker fram til første tomme økt, skårede hoppes over). Alt med Angre. `data/oktflytt.ts`, `omfordel` i `data/tavle.ts`.
 - [ ] **33.6 Vurdering:** Før karakterer · Endre frist · Dupliser til et annet fag › · Kopier til Teams · Eksporter tidsplan · Arkiver · Slett. Delvis 10.12: «Før karakterer» (Åpne for muntlig og mentor), «Endre frist ›» med fagets neste økter og «Ingen frist», «Dupliser til et annet fag ›» (oppsett, rubrikk og oppgavekort, uten frist og resultater) og Slett, alt med Angre (`data/vurderingmeny.ts`). Kopier til Teams (karakter og kommentar per elev) bygget 10.12. Gjenstår: Eksporter tidsplan (tidsplanen bygges inne i muntlig-siden og må flyttes til datalaget først, se 33.3), og Arkiver (vurderinger kan ikke arkiveres i dag).
@@ -1331,3 +1331,14 @@ og denne fila kan den oppdatere fritt.
 
 **Store funksjoner får spec-seksjon før kode.** Det er der uenighet er billig
 å oppdage.
+
+## Tilbakemeldinger 21.12 (etter gjennomgangen 17.–21.12)
+
+Står som notater, ikke bestilt som arbeid ennå.
+
+- **Veiviseren kan ikke gjenopptas** etter at skoleåret er laget: greit slik.
+- **Skoleruta fylles ut for hånd:** greit, så lenge en kollega kan sende sin i en oppsettfil (fridagene følger med der i dag).
+- **«Avlys økta» når året er fullt:** greit slik.
+- **Nå-streken** går gjennom tittelen på økta som pågår. Bør kanskje markeres bedre; ikke avgjort hvordan.
+- **Felles handlingsliste for høyreklikk (33.3):** jobb for Claude Design, se notatet der.
+- **Hjemmesiden (42.2):** tas senere.
