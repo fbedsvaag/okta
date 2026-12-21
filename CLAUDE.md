@@ -11,6 +11,9 @@ Den beskriver hva appen skal gjøre. Er noe uklart om hva brukeren vil, spør.
 Brukeren er ikke utvikler. Forklar valgene dine underveis på norsk, med vanlige
 ord. Kjør ikke lange sekvenser uten å si hva du gjør.
 
+Les også `docs/claude-notater.md`: arbeidsmåten, prøvebenken og hvordan
+interne versjoner lages.
+
 ## Ufravikelige regler
 
 1. **Null nettverkskall i appen, med ett avgrenset unntak.** Ingen telemetri,
